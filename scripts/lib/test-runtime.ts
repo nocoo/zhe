@@ -15,9 +15,11 @@ async function freePort(): Promise<number> {
 export async function prepareTestRuntime(defaultPort: number): Promise<void> {
   prepareTestEnvironment();
   const id = randomUUID();
+  const publicPort = String(process.env.ZHE_TEST_APP_PORT || defaultPort);
   process.env.ZHE_RUN_ID = id;
-  process.env.ZHE_TEST_WORKER_PORT = String(await freePort());
-  process.env.ZHE_TEST_APP_PORT = String(process.env.ZHE_TEST_APP_PORT || defaultPort);
+  process.env.ZHE_TEST_APP_PORT = publicPort;
+  process.env.ZHE_TEST_WORKER_PORT = publicPort;
+  process.env.ZHE_TEST_ORIGIN_PORT = String(await freePort());
   const output = resolve(".next-test", id);
   await mkdir(output, { recursive: true });
   const dirs = [

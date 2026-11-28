@@ -142,8 +142,8 @@ export async function seedLink(
   const userId = options.userId ?? TEST_USER.id;
   const isCustom = options.isCustom ?? true;
   const clicks = options.clicks ?? 0;
-  const expiresAt = options.expiresAt ?? null;
-  const now = new Date().toISOString();
+  const expiresAt = options.expiresAt ? Date.parse(options.expiresAt) : null;
+  const now = Date.now();
 
   const rows = await queryD1<{ id: number }>(
     `INSERT INTO links (user_id, folder_id, original_url, slug, is_custom, clicks, expires_at, created_at)

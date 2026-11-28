@@ -4,9 +4,10 @@ import { prepareTestEnvironment } from "./scripts/lib/test-environment";
 
 prepareTestEnvironment();
 const E2E_PORT = Number(process.env.ZHE_TEST_APP_PORT ?? 27006);
+const ORIGIN_PORT = Number(process.env.ZHE_TEST_ORIGIN_PORT ?? 27007);
 const E2E_BASE = `http://localhost:${E2E_PORT}`;
 
-const WORKER_PORT = Number(process.env.ZHE_TEST_WORKER_PORT ?? 8788);
+const WORKER_PORT = Number(process.env.ZHE_TEST_WORKER_PORT ?? E2E_PORT);
 const R2_PORT = WORKER_PORT;
 const WORKER_URL = `http://127.0.0.1:${WORKER_PORT}`;
 const runId = localRunId();
@@ -70,8 +71,8 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: `bun run next build && bun run next start -p ${E2E_PORT}`,
-    url: E2E_BASE,
+    command: `bun run next build && bun run next start -p ${ORIGIN_PORT}`,
+    url: `http://127.0.0.1:${ORIGIN_PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 180_000,
     stdout: "pipe",

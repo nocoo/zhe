@@ -23,7 +23,9 @@ import {
 
 const PROJECT_ROOT = process.cwd();
 const API_E2E_PORT = Number(process.env.ZHE_TEST_APP_PORT ?? 17006);
+const ORIGIN_PORT = Number(process.env.ZHE_TEST_ORIGIN_PORT ?? 17007);
 const BASE_URL = `http://localhost:${API_E2E_PORT}`;
+const ORIGIN_URL = `http://127.0.0.1:${ORIGIN_PORT}`;
 const HEALTH_TIMEOUT_MS = 60_000;
 const HEALTH_POLL_MS = 100;
 
@@ -73,8 +75,8 @@ async function verifyTestMarker(): Promise<boolean> {
 // ---------------------------------------------------------------------------
 
 function startServer(): ChildProcess {
-  console.log(`[api-e2e] Starting built Next.js server on port ${API_E2E_PORT}...`);
-  const child = spawn("bun", ["run", "next", "start", "-p", String(API_E2E_PORT)], {
+  console.log(`[api-e2e] Starting built Next.js origin on port ${ORIGIN_PORT}...`);
+  const child = spawn("bun", ["run", "next", "start", "-p", String(ORIGIN_PORT)], {
     env: {
       ...process.env,
       PLAYWRIGHT: "1",
@@ -143,16 +145,18 @@ async function main(): Promise<void> {
   console.log("\n━━━ L2: Real HTTP API E2E tests (local stack) ━━━\n");
 
   // Port-busy check before spawning anything heavy
-  try {
-    const res = await fetch(`${BASE_URL}/api/health`);
-    if (res.ok) {
-      console.warn(
-        `⚠️  [api-e2e] Port ${API_E2E_PORT} already in use. Kill the existing server first.`,
-      );
-      process.exit(1);
+  for (const checkUrl of [`${BASE_URL}/api/health`, `${ORIGIN_URL}/api/health`]) {
+    try {
+      const res = await fetch(checkUrl);
+      if (res.ok) {
+        console.warn(
+          `⚠️  [api-e2e] ${checkUrl} already responding. Kill the existing server first.`,
+        );
+        process.exit(1);
+      }
+    } catch {
+      // expected — port is free
     }
-  } catch {
-    // expected — port is free
   }
 
   let stack: LocalStack | null = null;

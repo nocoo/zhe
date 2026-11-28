@@ -303,7 +303,7 @@ export async function startLocalStack(opts: StartOptions = {}): Promise<LocalSta
     )
     .replace(
       'ORIGIN_URL = "http://127.0.0.1:17006"',
-      `ORIGIN_URL = "http://127.0.0.1:${process.env.ZHE_LOCAL_APP_PORT || process.env.ZHE_TEST_APP_PORT || 17006}"`,
+      `ORIGIN_URL = "http://127.0.0.1:${process.env.ZHE_LOCAL_APP_PORT || process.env.ZHE_TEST_ORIGIN_PORT || process.env.ZHE_TEST_APP_PORT || 17006}"`,
     );
   await fs.writeFile(
     WORKER_CONFIG,

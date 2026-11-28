@@ -1,25 +1,31 @@
 /**
- * API E2E Tests — real HTTP
- *
- * Tests the full request → response cycle of API route handlers
- * via real HTTP requests to a running Next.js dev server.
+ * API E2E Tests — real HTTP through the local Wrangler Worker entrypoint
  *
  * Scenarios:
- * 1. GET /api/health — liveness/health check
- * 2. GET /api/lookup — slug resolution
- * 3. POST /api/record-click — click analytics
- * 4. Full redirect flow — lookup → record-click → verify
+ * 1. GET /api/health — forwarded by Worker to Next.js origin
+ * 2. Edge 307 redirect + KV backfill + D1 click analytics (source='worker')
+ * 3. Edge 404 HTML for nonexistent and expired slugs
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils";
-import { apiGet, apiPostWorker, jsonResponse } from "./helpers/http";
+import { apiGet, jsonResponse, url } from "./helpers/http";
 import { cleanupTestData, queryD1, resetAndSeedUser, seedLink, testSlug } from "./helpers/seed";
 
 const TEST_USER_ID = "api-root-test-user";
 
-// ---------------------------------------------------------------------------
-// Setup: ensure test user exists, clean up before/after
-// ---------------------------------------------------------------------------
+async function waitForClickCount(slug: string, expected: number): Promise<void> {
+  const deadline = Date.now() + 5_000;
+  while (Date.now() < deadline) {
+    const rows = await queryD1<{ clicks: number }>("SELECT clicks FROM links WHERE slug = ?", [
+      slug,
+    ]);
+    if (rows[0]?.clicks === expected) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const rows = await queryD1<{ clicks: number }>("SELECT clicks FROM links WHERE slug = ?", [slug]);
+  expect(unwrap(rows[0]).clicks).toBe(expected);
+}
+
 beforeAll(async () => {
   await resetAndSeedUser(TEST_USER_ID);
 });
@@ -28,11 +34,8 @@ afterAll(async () => {
   await cleanupTestData(TEST_USER_ID);
 });
 
-// ============================================================
-// Scenario 1: Health Check
-// ============================================================
 describe("GET /api/health", () => {
-  it("returns status ok with version and timestamp", async () => {
+  it("returns status ok with version and timestamp via Worker proxy", async () => {
     const res = await apiGet("/api/health");
     const { status, body } = await jsonResponse<{
       status: string;
@@ -47,187 +50,70 @@ describe("GET /api/health", () => {
   });
 });
 
-// ============================================================
-// Scenario 2: Slug Lookup
-// ============================================================
-describe("GET /api/lookup", () => {
-  it("returns 400 when slug parameter is missing", async () => {
-    const res = await apiGet("/api/lookup");
-    const { status, body } = await jsonResponse<{ error: string }>(res);
+describe("Edge short link redirects & analytics", () => {
+  it("resolves D1 miss → 307, backfills KV, records worker analytics, and serves 2nd hit from KV", async () => {
+    const slug = testSlug("edge-flow");
+    const { id: linkId } = await seedLink({
+      slug,
+      originalUrl: "https://example.com/edge-target",
+      userId: TEST_USER_ID,
+    });
 
-    expect(status).toBe(400);
-    expect(body.error).toBe("Missing slug");
+    // 1st hit: KV miss → Worker D1 query → 307 + KV backfill + D1 analytics
+    const res1 = await fetch(url(`/${slug}`), {
+      redirect: "manual",
+      headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0" },
+    });
+    expect(res1.status).toBe(307);
+    expect(res1.headers.get("location")).toBe("https://example.com/edge-target");
+    await waitForClickCount(slug, 1);
+
+    const analyticsRows = await queryD1<{
+      source: string | null;
+      device: string | null;
+      browser: string | null;
+    }>("SELECT source, device, browser FROM analytics WHERE link_id = ?", [linkId]);
+    expect(analyticsRows).toHaveLength(1);
+    expect(analyticsRows[0]).toMatchObject({
+      source: "worker",
+      device: "desktop",
+      browser: "Chrome",
+    });
+
+    // 2nd hit: served from KV (even if origin were offline) + records 2nd click directly to D1
+    const res2 = await fetch(url(`/${slug}`), {
+      redirect: "manual",
+      headers: {
+        "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/605",
+      },
+    });
+    expect(res2.status).toBe(307);
+    expect(res2.headers.get("location")).toBe("https://example.com/edge-target");
+    await waitForClickCount(slug, 2);
   });
 
-  it("returns 404 when slug does not exist", async () => {
-    const res = await apiGet("/api/lookup?slug=nonexistent-never-exists");
-    const { status, body } = await jsonResponse<{ found: boolean }>(res);
-
-    expect(status).toBe(404);
-    expect(body.found).toBe(false);
+  it("returns edge 404 HTML for a non-existent slug", async () => {
+    const res = await fetch(url("/nonexistent-never-exists"), { redirect: "manual" });
+    expect(res.status).toBe(404);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    const html = await res.text();
+    expect(html).toContain("404");
+    expect(html).toContain("返回首页");
   });
 
-  it("returns the link when slug exists", async () => {
-    const slug = testSlug("lookup");
-    await seedLink({ slug, originalUrl: "https://github.com", userId: TEST_USER_ID });
-
-    const res = await apiGet(`/api/lookup?slug=${slug}`);
-    const { status, body } = await jsonResponse<{
-      found: boolean;
-      originalUrl: string;
-      slug: string;
-      expiresAt: string | null;
-    }>(res);
-
-    expect(status).toBe(200);
-    expect(body.found).toBe(true);
-    expect(body.originalUrl).toBe("https://github.com");
-    expect(body.slug).toBe(slug);
-    expect(body.expiresAt).toBeNull();
-  });
-
-  it("returns 404 for an expired link", async () => {
-    const slug = testSlug("expired");
+  it("returns edge 404 HTML for an expired slug", async () => {
+    const slug = testSlug("edge-expired");
     await seedLink({
       slug,
       originalUrl: "https://expired.example.com",
-      expiresAt: new Date(Date.now() - 86_400_000).toISOString(), // expired yesterday
+      expiresAt: new Date(Date.now() - 86_400_000).toISOString(),
       userId: TEST_USER_ID,
     });
 
-    const res = await apiGet(`/api/lookup?slug=${slug}`);
-    const { status, body } = await jsonResponse<{ found: boolean; expired: boolean }>(res);
-
-    expect(status).toBe(404);
-    expect(body.found).toBe(false);
-    expect(body.expired).toBe(true);
-  });
-});
-
-// ============================================================
-// Scenario 3: Record Click
-// ============================================================
-describe("POST /api/record-click", () => {
-  it("returns 400 when linkId is missing", async () => {
-    const res = await apiPostWorker("/api/record-click", {});
-    const { status, body } = await jsonResponse<{ error: string }>(res);
-
-    expect(status).toBe(400);
-    expect(body.error).toContain("linkId");
-  });
-
-  it("returns 400 when linkId is not a number", async () => {
-    const res = await apiPostWorker("/api/record-click", { linkId: "abc" });
-
-    expect(res.status).toBe(400);
-  });
-
-  it("records a click successfully with full metadata", async () => {
-    const { id: linkId, slug } = await seedLink({
-      slug: testSlug("click-full"),
-      userId: TEST_USER_ID,
-    });
-
-    const res = await apiPostWorker("/api/record-click", {
-      linkId,
-      device: "desktop",
-      browser: "Chrome",
-      os: "macOS",
-      country: "US",
-      city: "San Francisco",
-      referer: "https://twitter.com",
-    });
-    const { status, body } = await jsonResponse<{ success: boolean }>(res);
-
-    expect(status).toBe(200);
-    expect(body.success).toBe(true);
-
-    // Verify click count via D1 query (black-box: check DB side effect)
-    const rows = await queryD1<{ clicks: number }>("SELECT clicks FROM links WHERE slug = ?", [
-      slug,
-    ]);
-    expect(rows[0]).toBeDefined();
-    expect(unwrap(rows[0]).clicks).toBe(1);
-  });
-
-  it("records a click with minimal metadata", async () => {
-    const { id: linkId } = await seedLink({ slug: testSlug("click-min"), userId: TEST_USER_ID });
-
-    const res = await apiPostWorker("/api/record-click", { linkId });
-    const { status, body } = await jsonResponse<{ success: boolean }>(res);
-
-    expect(status).toBe(200);
-    expect(body.success).toBe(true);
-  });
-});
-
-// ============================================================
-// Scenario 4: Full Redirect Flow (lookup → record-click → verify)
-// ============================================================
-describe("Redirect flow (lookup → analytics)", () => {
-  let flowSlug: string;
-  let flowLinkId: number;
-
-  beforeEach(async () => {
-    flowSlug = testSlug("flow");
-    const seeded = await seedLink({
-      slug: flowSlug,
-      originalUrl: "https://example.com/target",
-      userId: TEST_USER_ID,
-    });
-    flowLinkId = seeded.id;
-  });
-
-  it("complete flow: seed link → lookup → record click → verify analytics", async () => {
-    // Step 1: Lookup the slug
-    const lookupRes = await apiGet(`/api/lookup?slug=${flowSlug}`);
-    const { body: lookupBody } = await jsonResponse<{
-      found: boolean;
-      originalUrl: string;
-      id: number;
-    }>(lookupRes);
-
-    expect(lookupRes.status).toBe(200);
-    expect(lookupBody.found).toBe(true);
-    expect(lookupBody.originalUrl).toBe("https://example.com/target");
-
-    // Step 2: Record a click
-    const clickRes = await apiPostWorker("/api/record-click", {
-      linkId: lookupBody.id,
-      device: "mobile",
-      browser: "Safari",
-      os: "iOS",
-      country: "JP",
-      city: "Tokyo",
-      referer: null,
-    });
-    expect(clickRes.status).toBe(200);
-
-    // Step 3: Verify click count incremented
-    const rows = await queryD1<{ clicks: number }>("SELECT clicks FROM links WHERE slug = ?", [
-      flowSlug,
-    ]);
-    expect(rows[0]).toBeDefined();
-    expect(unwrap(rows[0]).clicks).toBe(1);
-  });
-
-  it("multiple clicks increment counter correctly", async () => {
-    // Record 3 clicks
-    for (let i = 0; i < 3; i++) {
-      const res = await apiPostWorker("/api/record-click", {
-        linkId: flowLinkId,
-        device: i % 2 === 0 ? "desktop" : "mobile",
-        browser: "Chrome",
-        os: "Windows",
-        country: "US",
-      });
-      expect(res.status).toBe(200);
-    }
-
-    // Verify
-    const rows = await queryD1<{ clicks: number }>("SELECT clicks FROM links WHERE slug = ?", [
-      flowSlug,
-    ]);
-    expect(unwrap(rows[0]).clicks).toBe(3);
+    const res = await fetch(url(`/${slug}`), { redirect: "manual" });
+    expect(res.status).toBe(404);
+    const html = await res.text();
+    expect(html).toContain("404");
+    expect(html).toContain("返回首页");
   });
 });

@@ -150,7 +150,11 @@ const server = createServer(async (req, res) => {
       res.writeHead(410).end("Media instance expired");
       return;
     }
-    const upstreamTarget = isMedia ? instance.resourceTarget : instance.target;
+    const upstreamTarget = isMedia
+      ? instance.resourceTarget
+      : instance.mode === "prod"
+        ? instance.target
+        : instance.resourceTarget;
     const upstreamPath = isMedia ? path.slice(mediaPrefix.length) : path;
     const headers = new Headers();
     for (const [key, value] of Object.entries(req.headers)) {
@@ -160,7 +164,10 @@ const server = createServer(async (req, res) => {
       )
         headers.set(key, Array.isArray(value) ? value.join(", ") : value);
     }
-    headers.set("host", new URL(isMedia ? upstreamTarget : origin).host);
+    headers.set(
+      "host",
+      new URL(isMedia || instance.mode !== "prod" ? upstreamTarget : origin).host,
+    );
     headers.set("x-forwarded-host", new URL(origin).host);
     headers.set("x-forwarded-proto", new URL(origin).protocol.slice(0, -1));
     const response = await fetch(`${upstreamTarget}${upstreamPath}`, {
