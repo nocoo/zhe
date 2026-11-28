@@ -6,7 +6,11 @@ import { screenshotTarget } from "@/cli/src/connector/screenshot-core";
 import type { Link } from "@/models/types";
 
 /** Poll only missing previews, and merge into the latest link to preserve local edits. */
-export function useScreenshotPreviews(links: Link[], onUpdate: (link: Link) => void) {
+export function useScreenshotPreviews(
+  links: Link[],
+  onUpdate: (link: Link) => void,
+  enabled = true,
+) {
   const latest = useRef(links);
   latest.current = links;
   const targetsKey = JSON.stringify(
@@ -15,6 +19,7 @@ export function useScreenshotPreviews(links: Link[], onUpdate: (link: Link) => v
       .map((link) => [link.id, link.originalUrl]),
   );
   useEffect(() => {
+    if (!enabled) return;
     const targets = new Map<number, string>(JSON.parse(targetsKey));
     const ids = [...targets.keys()];
     if (!ids.length) return;
@@ -59,5 +64,5 @@ export function useScreenshotPreviews(links: Link[], onUpdate: (link: Link) => v
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [targetsKey, onUpdate]);
+  }, [targetsKey, onUpdate, enabled]);
 }

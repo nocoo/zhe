@@ -6,6 +6,8 @@ import { canonicalGitHubRepo } from "@/cli/src/connector/github-core";
 import type { GitHubBookmark } from "@/lib/connector/github-jobs";
 import type { Link } from "@/models/types";
 
+const TERMINAL_STATES = new Set<GitHubBookmark["state"]>(["complete", "failed", "unavailable"]);
+
 function syncMetadata(
   items: Map<number, GitHubBookmark>,
   links: Link[],
@@ -30,6 +32,7 @@ function syncMetadata(
 export function useGitHubBookmarks(links: Link[], onUpdate: (link: Link) => void) {
   const [bookmarks, setBookmarks] = useState(new Map<number, GitHubBookmark>());
   const pollRef = useRef(() => {});
+  const allTerminalRef = useRef(false);
   const latest = useRef(links);
   latest.current = links;
   const targetsKey = JSON.stringify(
@@ -43,9 +46,17 @@ export function useGitHubBookmarks(links: Link[], onUpdate: (link: Link) => void
     const ids = [...targets.keys()];
     let cancelled = false;
     let running = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    allTerminalRef.current = false;
+    if (!ids.length) {
+      setBookmarks(new Map());
+      return;
+    }
     const poll = async () => {
       if (cancelled || running || document.hidden) return;
       running = true;
+      let pollSucceeded = false;
+      let allTerminal = false;
       try {
         const next = new Map<number, GitHubBookmark>();
         for (let offset = 0; offset < ids.length; offset += 80) {
@@ -56,24 +67,42 @@ export function useGitHubBookmarks(links: Link[], onUpdate: (link: Link) => void
           }
         }
         if (cancelled) return;
+        pollSucceeded = true;
+        allTerminal = ids.every((id) => {
+          const item = next.get(id);
+          return item !== undefined && TERMINAL_STATES.has(item.state);
+        });
+        allTerminalRef.current = allTerminal;
         setBookmarks(next);
         syncMetadata(next, latest.current, onUpdate);
       } catch {
         /* Preserve the last successful snapshot until the next poll. */
       } finally {
         running = false;
+        if (!cancelled && (!pollSucceeded || !allTerminal)) {
+          timer = setTimeout(poll, 15_000);
+        }
       }
     };
-    pollRef.current = () => {
+    const triggerNow = () => {
+      clearTimeout(timer);
+      allTerminalRef.current = false;
       void poll();
     };
+    const visible = () => {
+      if (!document.hidden && !allTerminalRef.current) {
+        clearTimeout(timer);
+        void poll();
+      }
+    };
+    pollRef.current = triggerNow;
     void poll();
-    const timer = ids.length ? setInterval(poll, 15_000) : undefined;
-    document.addEventListener("visibilitychange", poll);
+    document.addEventListener("visibilitychange", visible);
     return () => {
       cancelled = true;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", poll);
+      pollRef.current = () => {};
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, [targetsKey, onUpdate]);
   return { bookmarks, refresh };

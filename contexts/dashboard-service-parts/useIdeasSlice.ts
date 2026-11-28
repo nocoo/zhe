@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { getIdeas } from "@/actions/ideas";
 import type { IdeaListItem } from "@/lib/db/scoped";
 
@@ -12,33 +12,38 @@ import type { IdeaListItem } from "@/lib/db/scoped";
 export function useIdeasSlice() {
   const [ideas, setIdeas] = useState<IdeaListItem[]>([]);
   const [ideasLoading, setIdeasLoading] = useState(false);
-  const [ideasLoaded, setIdeasLoaded] = useState(false);
+  const loadedRef = useRef(false);
+  const loadingRef = useRef(false);
 
   const ensureIdeasLoaded = useCallback(async () => {
-    if (ideasLoaded || ideasLoading) return;
+    if (loadedRef.current || loadingRef.current) return;
+    loadingRef.current = true;
     setIdeasLoading(true);
     try {
       const result = await getIdeas();
       if (result.success && result.data) {
         setIdeas(result.data);
-        setIdeasLoaded(true);
+        loadedRef.current = true;
       }
     } catch (error) {
       console.error("Failed to load ideas:", error);
     } finally {
+      loadingRef.current = false;
       setIdeasLoading(false);
     }
-  }, [ideasLoaded, ideasLoading]);
+  }, []);
 
   const refreshIdeas = useCallback(async () => {
+    loadingRef.current = true;
     setIdeasLoading(true);
     try {
       const result = await getIdeas();
       if (result.success && result.data) setIdeas(result.data);
-      setIdeasLoaded(true);
+      loadedRef.current = true;
     } catch (error) {
       console.error("Failed to refresh ideas:", error);
     } finally {
+      loadingRef.current = false;
       setIdeasLoading(false);
     }
   }, []);

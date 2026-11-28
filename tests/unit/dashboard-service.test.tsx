@@ -34,7 +34,11 @@ import { getLinks } from "@/actions/links";
 // getIdeas / getTodos are mocked above and used by DashboardServiceProvider
 import "@/actions/ideas";
 import "@/actions/todos";
-import { DashboardServiceProvider, useDashboardService } from "@/contexts/dashboard-service";
+import {
+  DashboardServiceProvider,
+  useDashboardActions,
+  useDashboardService,
+} from "@/contexts/dashboard-service";
 
 // ── Helpers ──
 
@@ -537,6 +541,46 @@ describe("DashboardService", () => {
       expect(result.current.handleTagUpdated).toBe(first.handleTagUpdated);
       expect(result.current.handleLinkTagAdded).toBe(first.handleLinkTagAdded);
       expect(result.current.handleLinkTagRemoved).toBe(first.handleLinkTagRemoved);
+    });
+
+    it("useDashboardActions context object maintains referential identity across state mutations", async () => {
+      let hook!: ReturnType<typeof renderHook<ReturnType<typeof useDashboardActions>, unknown>>;
+      await act(async () => {
+        hook = renderHook(() => useDashboardActions(), {
+          wrapper: wrapper(),
+        });
+      });
+      const initialActions = hook.result.current;
+
+      act(() => {
+        initialActions.handleLinkCreated(makeLink({ id: 99, slug: "ref-test" }));
+        initialActions.handleFolderCreated(makeFolder({ id: "f-ref" }));
+        initialActions.handleTagCreated(makeTag({ id: "t-ref" }));
+        initialActions.handleIdeaCreated({
+          id: 1,
+          title: "Idea",
+          excerpt: "ex",
+          tagIds: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+        initialActions.handleTodoCreated({
+          id: 1,
+          parentId: null,
+          position: 0,
+          title: "Todo",
+          done: false,
+          hasContent: false,
+          excerpt: null,
+          tagNames: [],
+          dueAt: null,
+          emoji: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+      });
+
+      expect(hook.result.current).toBe(initialActions);
     });
   });
 

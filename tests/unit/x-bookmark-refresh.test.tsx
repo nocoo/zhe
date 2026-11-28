@@ -36,6 +36,7 @@ const tweet = normalizeXPost(
 )?.tweet;
 if (!tweet) throw new Error("Invalid synthetic tweet");
 const bookmark: XBookmark = { linkId: 1, state: "complete", tweet, errorCode: null, updatedAt: 1 };
+const pendingBookmark: XBookmark = { ...bookmark, state: "pending" };
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
@@ -45,8 +46,11 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("automatic X card refresh", () => {
-  it("batches only X links, refreshes completed content, and updates searchable metadata", async () => {
+  it("batches only X links, refreshes active content, and stops when all items reach terminal state", async () => {
     const update = vi.fn();
+    vi.mocked(loadXBookmarks)
+      .mockResolvedValueOnce({ success: true, data: [pendingBookmark] })
+      .mockResolvedValueOnce({ success: true, data: [bookmark] });
     const { result } = renderHook(() =>
       useXBookmarks([link, { ...link, id: 2, originalUrl: "https://example.com" }], update),
     );
@@ -60,9 +64,19 @@ describe("automatic X card refresh", () => {
       await vi.advanceTimersByTimeAsync(15_000);
     });
     expect(loadXBookmarks).toHaveBeenCalledTimes(2);
+
+    // Now terminal ("complete") — polling stops automatically and ignores visibilitychange
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(loadXBookmarks).toHaveBeenCalledTimes(2);
   });
-  it("refreshes immediately on demand and continues the regular polling schedule", async () => {
+  it("refreshes immediately on demand and continues polling while non-terminal", async () => {
     const update = vi.fn();
+    vi.mocked(loadXBookmarks).mockResolvedValue({ success: true, data: [pendingBookmark] });
     const { result, unmount } = renderHook(() => useXBookmarks([link], update));
     await act(async () => {});
     await act(async () => {
@@ -74,6 +88,14 @@ describe("automatic X card refresh", () => {
     });
     expect(loadXBookmarks).toHaveBeenCalledTimes(3);
     unmount();
+  });
+  it("skips polling entirely when enabled=false", async () => {
+    const update = vi.fn();
+    renderHook(() => useXBookmarks([link], update, false));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(loadXBookmarks).not.toHaveBeenCalled();
   });
   it("ignores late responses after unmount and does not resurrect deleted cards", async () => {
     let finish: (value: { success: boolean; data: XBookmark[] }) => void = () => {};
@@ -92,9 +114,10 @@ describe("automatic X card refresh", () => {
   });
   it("keeps a saved correction when an older poll response arrives", async () => {
     const update = vi.fn();
+    vi.mocked(loadXBookmarks).mockResolvedValue({ success: true, data: [pendingBookmark] });
     const { result } = renderHook(() => useXBookmarks([link], update));
     await act(async () => {});
-    const corrected = { ...bookmark, updatedAt: 2 };
+    const corrected = { ...pendingBookmark, updatedAt: 2 };
     act(() => result.current[1](new Map([[1, corrected]])));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15_000);
@@ -143,7 +166,7 @@ describe("automatic X card refresh", () => {
     };
     const matchingBookmark: XBookmark = {
       linkId: 2,
-      state: "complete",
+      state: "pending",
       tweet,
       errorCode: null,
       updatedAt: 1,

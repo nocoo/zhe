@@ -75,31 +75,49 @@ describe("GitHub summary polling", () => {
     expect(update).toHaveBeenLastCalledWith({ ...current, metaDescription: "新原始简介" });
   });
 
-  it("refreshes and syncs metadata, skips hidden pages, and retains good snapshots on failure", async () => {
+  it("refreshes and syncs metadata, skips hidden pages, stops on terminal state, and retains good snapshots on failure", async () => {
     vi.useFakeTimers();
     const update = vi.fn();
+    const pendingBookmark: GitHubBookmark = { ...bookmark, state: "pending" };
+    vi.mocked(loadGitHubBookmarks).mockResolvedValue({
+      success: true,
+      data: [pendingBookmark],
+    });
     const { result } = renderHook(() => useGitHubBookmarks([link], update));
     await act(async () => {});
-    expect(result.current.bookmarks.get(1)).toEqual(bookmark);
+    expect(result.current.bookmarks.get(1)).toEqual(pendingBookmark);
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({ metaTitle: repository.fullName }),
     );
     vi.mocked(loadGitHubBookmarks).mockResolvedValueOnce({ success: false });
     await act(async () => result.current.refresh());
-    expect(result.current.bookmarks.get(1)).toEqual(bookmark);
+    expect(result.current.bookmarks.get(1)).toEqual(pendingBookmark);
     Object.defineProperty(document, "hidden", { configurable: true, value: true });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15_000);
     });
     expect(loadGitHubBookmarks).toHaveBeenCalledTimes(2);
     Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    vi.mocked(loadGitHubBookmarks).mockResolvedValueOnce({ success: true, data: [bookmark] });
     await act(async () => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     expect(loadGitHubBookmarks).toHaveBeenCalledTimes(3);
+
+    // Terminal state stops scheduled polling and visibilitychange re-polling
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(45_000);
+    });
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(loadGitHubBookmarks).toHaveBeenCalledTimes(3);
+
+    // Manual refresh still works on demand
     vi.mocked(loadGitHubBookmarks).mockRejectedValueOnce(new Error("offline"));
     await act(async () => result.current.refresh());
     expect(result.current.bookmarks.get(1)).toEqual(bookmark);
+    expect(loadGitHubBookmarks).toHaveBeenCalledTimes(4);
   });
   it("batches only repository links and rejects stale source URLs", async () => {
     const update = vi.fn();

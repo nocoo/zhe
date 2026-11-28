@@ -125,4 +125,13 @@ describe("completed screenshot updates", () => {
     expect(loadScreenshotPreviews).toHaveBeenCalledTimes(3);
     expect(update).toHaveBeenCalledWith({ ...link, screenshotUrl: preview.screenshotUrl });
   });
+
+  it("skips polling entirely when enabled=false", async () => {
+    const update = vi.fn();
+    renderHook(() => useScreenshotPreviews([link], update, false));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(loadScreenshotPreviews).not.toHaveBeenCalled();
+  });
 });

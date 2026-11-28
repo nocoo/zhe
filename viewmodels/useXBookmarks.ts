@@ -6,6 +6,8 @@ import { canonicalXPost } from "@/cli/src/connector/core";
 import type { XBookmark } from "@/lib/connector/jobs";
 import type { Link } from "@/models/types";
 
+const TERMINAL_STATES = new Set<XBookmark["state"]>(["complete", "failed", "unavailable"]);
+
 function syncMetadata(
   items: Map<number, XBookmark>,
   links: Link[],
@@ -21,9 +23,10 @@ function syncMetadata(
   }
 }
 
-export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void) {
+export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void, enabled = true) {
   const [bookmarks, setBookmarks] = useState(new Map<number, XBookmark>());
   const pollRef = useRef(() => {});
+  const allTerminalRef = useRef(false);
   const refresh = useCallback(() => pollRef.current(), []);
   const latest = useRef(links);
   latest.current = links;
@@ -34,9 +37,11 @@ export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void) {
     })
     .join(",");
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    allTerminalRef.current = false;
     const targets = new Map(
       key
         .split(",")
@@ -54,6 +59,8 @@ export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void) {
     const poll = async () => {
       if (running || cancelled || document.hidden) return;
       running = true;
+      let pollSucceeded = false;
+      let allTerminal = false;
       try {
         const next = new Map<number, XBookmark>();
         for (let offset = 0; offset < ids.length; offset += 80) {
@@ -65,6 +72,12 @@ export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void) {
           }
         }
         if (cancelled) return;
+        pollSucceeded = true;
+        allTerminal = ids.every((id) => {
+          const item = next.get(id);
+          return item !== undefined && TERMINAL_STATES.has(item.state);
+        });
+        allTerminalRef.current = allTerminal;
         setBookmarks((current) => {
           for (const [id, item] of next) {
             const saved = current.get(id);
@@ -78,16 +91,23 @@ export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void) {
         // Leave the last good cards visible; retry on the next foreground poll.
       } finally {
         running = false;
-        if (!cancelled) timer = setTimeout(poll, 15_000);
+        if (!cancelled && (!pollSucceeded || !allTerminal)) {
+          timer = setTimeout(poll, 15_000);
+        }
       }
     };
+    const triggerNow = () => {
+      clearTimeout(timer);
+      allTerminalRef.current = false;
+      void poll();
+    };
     const visible = () => {
-      if (!document.hidden) {
+      if (!document.hidden && !allTerminalRef.current) {
         clearTimeout(timer);
         void poll();
       }
     };
-    pollRef.current = visible;
+    pollRef.current = triggerNow;
     void poll();
     document.addEventListener("visibilitychange", visible);
     return () => {
@@ -96,6 +116,6 @@ export function useXBookmarks(links: Link[], onUpdate: (link: Link) => void) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [key, onUpdate]);
+  }, [key, onUpdate, enabled]);
   return [bookmarks, setBookmarks, refresh] as const;
 }

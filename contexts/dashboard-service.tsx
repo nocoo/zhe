@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useMemo } from "react";
 import type { IdeaListItem, TodoTreeNode } from "@/lib/db/scoped";
 import type { Folder, Link, LinkTag, Tag } from "@/models/types";
@@ -102,14 +103,48 @@ export function DashboardServiceProvider({
   initialFolders,
   children,
 }: DashboardServiceProviderProps) {
+  const pathname = usePathname() ?? "/dashboard";
+  const pollXBookmarks = pathname === "/dashboard" || pathname === "/dashboard/x";
+  const pollScreenshots = pathname === "/dashboard";
+
   const core = useDashboardCore(initialFolders);
+  const {
+    handleLinkCreated,
+    handleLinkDeleted,
+    handleLinkUpdated,
+    refreshLinks,
+    handleFolderCreated,
+    handleFolderDeleted,
+    handleFolderUpdated,
+    handleTagCreated,
+    handleTagDeleted,
+    handleTagUpdated,
+    handleLinkTagAdded,
+    handleLinkTagRemoved,
+  } = core;
+
   const [xBookmarks, setXBookmarks, refreshXBookmarks] = useXBookmarks(
     core.links,
-    core.handleLinkUpdated,
+    handleLinkUpdated,
+    pollXBookmarks,
   );
-  useScreenshotPreviews(core.links, core.handleLinkUpdated);
+  useScreenshotPreviews(core.links, handleLinkUpdated, pollScreenshots);
   const ideasSlice = useIdeasSlice();
+  const {
+    ensureIdeasLoaded,
+    refreshIdeas,
+    handleIdeaCreated,
+    handleIdeaDeleted,
+    handleIdeaUpdated,
+  } = ideasSlice;
   const todosSlice = useTodosSlice();
+  const {
+    ensureTodosLoaded,
+    refreshTodos,
+    handleTodoCreated,
+    handleTodoDeleted,
+    handleTodoUpdated,
+  } = todosSlice;
   const siteUrl = typeof window !== "undefined" ? window.location.origin : "";
 
   // ── Stable state value (changes when data changes) ──
@@ -143,31 +178,55 @@ export function DashboardServiceProvider({
   // ── Stable actions value (never changes — all callbacks have [] deps) ──
   const actionsValue = useMemo<DashboardActions>(
     () => ({
-      handleLinkCreated: core.handleLinkCreated,
-      handleLinkDeleted: core.handleLinkDeleted,
-      handleLinkUpdated: core.handleLinkUpdated,
-      refreshLinks: core.refreshLinks,
+      handleLinkCreated,
+      handleLinkDeleted,
+      handleLinkUpdated,
+      refreshLinks,
       refreshXBookmarks,
-      handleFolderCreated: core.handleFolderCreated,
-      handleFolderDeleted: core.handleFolderDeleted,
-      handleFolderUpdated: core.handleFolderUpdated,
-      handleTagCreated: core.handleTagCreated,
-      handleTagDeleted: core.handleTagDeleted,
-      handleTagUpdated: core.handleTagUpdated,
-      handleLinkTagAdded: core.handleLinkTagAdded,
-      handleLinkTagRemoved: core.handleLinkTagRemoved,
-      ensureIdeasLoaded: ideasSlice.ensureIdeasLoaded,
-      refreshIdeas: ideasSlice.refreshIdeas,
-      handleIdeaCreated: ideasSlice.handleIdeaCreated,
-      handleIdeaDeleted: ideasSlice.handleIdeaDeleted,
-      handleIdeaUpdated: ideasSlice.handleIdeaUpdated,
-      ensureTodosLoaded: todosSlice.ensureTodosLoaded,
-      refreshTodos: todosSlice.refreshTodos,
-      handleTodoCreated: todosSlice.handleTodoCreated,
-      handleTodoDeleted: todosSlice.handleTodoDeleted,
-      handleTodoUpdated: todosSlice.handleTodoUpdated,
+      handleFolderCreated,
+      handleFolderDeleted,
+      handleFolderUpdated,
+      handleTagCreated,
+      handleTagDeleted,
+      handleTagUpdated,
+      handleLinkTagAdded,
+      handleLinkTagRemoved,
+      ensureIdeasLoaded,
+      refreshIdeas,
+      handleIdeaCreated,
+      handleIdeaDeleted,
+      handleIdeaUpdated,
+      ensureTodosLoaded,
+      refreshTodos,
+      handleTodoCreated,
+      handleTodoDeleted,
+      handleTodoUpdated,
     }),
-    [core, ideasSlice, todosSlice, refreshXBookmarks],
+    [
+      handleLinkCreated,
+      handleLinkDeleted,
+      handleLinkUpdated,
+      refreshLinks,
+      refreshXBookmarks,
+      handleFolderCreated,
+      handleFolderDeleted,
+      handleFolderUpdated,
+      handleTagCreated,
+      handleTagDeleted,
+      handleTagUpdated,
+      handleLinkTagAdded,
+      handleLinkTagRemoved,
+      ensureIdeasLoaded,
+      refreshIdeas,
+      handleIdeaCreated,
+      handleIdeaDeleted,
+      handleIdeaUpdated,
+      ensureTodosLoaded,
+      refreshTodos,
+      handleTodoCreated,
+      handleTodoDeleted,
+      handleTodoUpdated,
+    ],
   );
 
   return (
