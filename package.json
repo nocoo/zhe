@@ -34,7 +34,7 @@
     "@nocoo/basalt": "^3.6.0",
     "@nocoo/next-ai": "^0.4.0",
     "@tailwindcss/typography": "0.5.20",
-    "ai": "7.0.178",
+    "ai": "7.0.183",
     "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",
     "nanoid": "6.0.2",
@@ -107,7 +107,7 @@
     "@ai-sdk/anthropic": "4.0.110",
     "@ai-sdk/openai": "4.0.125",
     "@ai-sdk/provider": "4.0.39",
-    "ai": "7.0.178",
+    "ai": "7.0.183",
     "zod": "4.6.6"
   }
 }
