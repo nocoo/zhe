@@ -66,7 +66,6 @@ export async function claimScreenshot(
     `UPDATE screenshot_jobs SET state='failed',error_code='interrupted',lease_until=0,r2_key=NULL,public_url=NULL,sha256=NULL,updated_at=?
       WHERE user_id=? AND state='running' AND attempts>=5 AND lease_until<=? AND ${ACTIVE_KEY_SQL}`,
     [now, auth.userId, now, ...activeKeyParams(auth, now)],
-    { connectorUserId: auth.userId },
   );
   for (let i = 0; i < 20; i++) {
     const [candidate] = await executeD1Query<ScreenshotRow>(
@@ -105,7 +104,6 @@ export async function claimScreenshot(
         ...activeKeyParams(auth, now),
         ...connectorIdleParams(auth, now),
       ],
-      { connectorUserId: auth.userId },
     );
     if (!row) return null;
     if (target)
@@ -133,7 +131,6 @@ export async function renewScreenshot(
       await executeD1Query(
         `UPDATE screenshot_jobs SET lease_until=?,updated_at=? WHERE ${LIVE_LEASE_SQL} RETURNING link_id`,
         [now + LEASE_MS, now, ...leaseParams(auth, id, token, now)],
-        { connectorUserId: auth.userId },
       )
     ).length > 0
   );
@@ -167,7 +164,6 @@ export async function failScreenshot(
           now,
           ...leaseParams(auth, id, token, now),
         ],
-        { connectorUserId: auth.userId },
       )
     ).length > 0
   );
@@ -237,30 +233,27 @@ export async function writeScreenshot(
     await enqueueR2Deletion(job.r2_key, auth.userId, now);
     await uploadBufferToR2(job.r2_key, bytes, "image/webp");
     const finished = Math.max(now, Date.now());
-    const result = await executeD1Batch(
-      [
-        {
-          sql: `UPDATE links SET screenshot_url=? WHERE id=? AND user_id=? AND original_url=? AND ${MISSING_PREVIEW_SQL}
+    const result = await executeD1Batch([
+      {
+        sql: `UPDATE links SET screenshot_url=? WHERE id=? AND user_id=? AND original_url=? AND ${MISSING_PREVIEW_SQL}
           AND EXISTS(SELECT 1 FROM screenshot_jobs WHERE ${LIVE_LEASE_SQL} AND sha256=?) RETURNING id`,
-          params: [
-            job.public_url,
-            id,
-            auth.userId,
-            job.source_url,
-            ...leaseParams(auth, id, token, finished),
-            digest,
-          ],
-        },
-        {
-          sql: `UPDATE screenshot_jobs SET state='complete',error_code=NULL,lease_until=0,updated_at=?
+        params: [
+          job.public_url,
+          id,
+          auth.userId,
+          job.source_url,
+          ...leaseParams(auth, id, token, finished),
+          digest,
+        ],
+      },
+      {
+        sql: `UPDATE screenshot_jobs SET state='complete',error_code=NULL,lease_until=0,updated_at=?
           WHERE ${LEASE_SQL} AND sha256=?
           AND EXISTS(SELECT 1 FROM links WHERE id=screenshot_jobs.link_id AND user_id=screenshot_jobs.user_id
             AND original_url=screenshot_jobs.source_url AND screenshot_url=screenshot_jobs.public_url) RETURNING link_id`,
-          params: [finished, ...leaseParams(auth, id, token, finished), digest],
-        },
-      ],
-      { connectorUserId: auth.userId },
-    );
+        params: [finished, ...leaseParams(auth, id, token, finished), digest],
+      },
+    ]);
     if ((result[1]?.length ?? 0) > 0) return true;
     await enqueueR2Deletion(job.r2_key, auth.userId);
     return false;

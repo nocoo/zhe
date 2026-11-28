@@ -31,7 +31,6 @@ export async function claimConnectorJob(
         ${SOURCES.map((source) => `SELECT lease_until FROM ${TABLES[source]} WHERE user_id=? AND state='running'`).join(" UNION ALL ")}
       )`,
     SOURCES.flatMap(() => [auth.userId, auth.userId]).concat(SOURCES.map(() => auth.userId)),
-    { connectorUserId: auth.userId, connectorCache: { key: "readiness" } },
   );
   if (readiness.some((row) => row.source === "busy" && (row.ready_at ?? 0) > now)) return null;
   const ready = new Set(
@@ -48,7 +47,6 @@ export async function claimConnectorJob(
         FROM ${TABLES[source]} WHERE user_id=? AND attempts>0`,
     ).join(" UNION ALL "),
     SOURCES.map(() => auth.userId),
-    { connectorUserId: auth.userId, connectorCache: { key: "history" } },
   );
   const lastRun = new Map(history.map(({ source, last_run }) => [source, last_run]));
   sources.sort((a, b) => (lastRun.get(a) ?? 0) - (lastRun.get(b) ?? 0));
@@ -71,6 +69,5 @@ export async function connectorStates(userId: string): Promise<{ state: string; 
       UNION ALL SELECT state FROM screenshot_jobs WHERE user_id=?
     ) GROUP BY state`,
     [userId, userId, userId],
-    { connectorUserId: userId, connectorCache: { key: "states" } },
   );
 }

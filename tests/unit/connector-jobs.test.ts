@@ -33,7 +33,6 @@ import {
 } from "@/app/api/v1/connector/screenshot/jobs/[id]/route";
 import { normalizeXPost, type XCapture } from "@/cli/src/connector/core";
 import * as authContext from "@/lib/auth-context";
-import { connectorKeyActive } from "@/lib/connector/auth";
 import {
   claimGitHubBookmark,
   completeGitHubBookmark,
@@ -373,10 +372,6 @@ describe("incremental Connector scheduling", () => {
     expect(await claimConnectorJob(identity, ["x", "github", "screenshot"])).toBeNull();
     expect(query).toHaveBeenCalledTimes(1);
     expect(batch).not.toHaveBeenCalled();
-    expect(query.mock.calls[0]?.[2]).toEqual({
-      connectorUserId: "owner",
-      connectorCache: { key: "readiness" },
-    });
   });
 
   it("finds a changed old link without rescanning unaffected links", async () => {
@@ -1098,14 +1093,13 @@ describe("Connector HTTP boundary uses the same CLI authentication", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).expiresAt).toBeNull();
     expect((await loadConnectorSummary()).lastSeenAt).toBe(now);
-    expect(await connectorKeyActive(identity, now + 365 * 86400_000)).toBe(true);
-    expect(await connectorKeyActive({ ...identity, userId: "other" }, now)).toBe(false);
+    vi.spyOn(Date, "now").mockReturnValue(now + 365 * 86400_000);
+    expect((await status(apiRequest())).status).toBe(200);
   });
   it("requires authentication, scope and unexpired capability", async () => {
     expect((await status(new NextRequest("https://zhe.to/api/v1/connector"))).status).toBe(401);
     expect((await status(apiRequest())).status).toBe(200);
     db.prepare("UPDATE api_keys SET scopes='links:read' WHERE id=?").run(identity.keyId);
-    expect(await connectorKeyActive(identity, now)).toBe(false);
     expect((await status(apiRequest())).status).toBe(403);
     db.prepare("UPDATE api_keys SET scopes='connector:write',expires_at=0 WHERE id=?").run(
       identity.keyId,
@@ -1117,8 +1111,8 @@ describe("Connector HTTP boundary uses the same CLI authentication", () => {
     const expiresAt = (Math.floor(now / 1000) + 60) * 1000;
     db.prepare("UPDATE api_keys SET expires_at=? WHERE id=?").run(expiresAt / 1000, identity.keyId);
     expect((await (await status(apiRequest())).json()).expiresAt).toBe(expiresAt);
-    expect(await connectorKeyActive(identity, expiresAt - 1)).toBe(true);
-    expect(await connectorKeyActive(identity, expiresAt)).toBe(false);
+    vi.spyOn(Date, "now").mockReturnValue(expiresAt - 1);
+    expect((await status(apiRequest())).status).toBe(200);
     vi.spyOn(Date, "now").mockReturnValue(expiresAt);
     expect((await status(apiRequest())).status).toBe(401);
     expect((await loadConnectorSummary()).lastSeenAt).toBeNull();
@@ -1237,7 +1231,6 @@ describe("shared CLI authorization", () => {
       Math.floor(now / 1000),
       identity.keyId,
     );
-    expect(await connectorKeyActive(identity, now)).toBe(false);
     expect(await renewXBookmark(identity, job.linkId, job.leaseToken, now)).toBe(false);
     expect(await stageXCapture(identity, job.linkId, job.leaseToken, capture, now)).toBe(false);
     expect(await completeXBookmark(identity, job.linkId, job.leaseToken, now)).toBe(false);

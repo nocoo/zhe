@@ -122,7 +122,5 @@ export async function retryEnrichmentTasks(userId: string, ids: number[], now = 
       },
     ];
   });
-  return (await executeD1Batch<{ linkId: number }>(statements, { connectorUserId: userId }))
-    .flat()
-    .map((row) => row.linkId);
+  return (await executeD1Batch<{ linkId: number }>(statements)).flat().map((row) => row.linkId);
 }

@@ -10,14 +10,11 @@ export async function discoverConnectorLinks(
 ): Promise<void> {
   // D1 serializes this batch with link mutations: no change can be acknowledged
   // without its corresponding job insert. Failed batches leave discovery intact.
-  await executeD1Batch(
-    [
-      { sql, params },
-      {
-        sql: `DELETE FROM connector_discovery WHERE user_id=? AND source=? AND ${ACTIVE_KEY_SQL}`,
-        params: [auth.userId, source, ...activeKeyParams(auth, now)],
-      },
-    ],
-    { connectorUserId: auth.userId },
-  );
+  await executeD1Batch([
+    { sql, params },
+    {
+      sql: `DELETE FROM connector_discovery WHERE user_id=? AND source=? AND ${ACTIVE_KEY_SQL}`,
+      params: [auth.userId, source, ...activeKeyParams(auth, now)],
+    },
+  ]);
 }

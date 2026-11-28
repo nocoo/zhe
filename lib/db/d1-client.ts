@@ -7,8 +7,6 @@
  * than the deprecated HTTP API path.
  */
 
-import type { ConnectorCacheOptions } from "@/models/connector-cache";
-
 /** Timeout for Worker proxy requests (ms). */
 const PROXY_FETCH_TIMEOUT_MS = 10_000;
 
@@ -53,7 +51,7 @@ async function fetchWithRetry(url: string, init: RequestInit, label: string): Pr
 }
 
 /** Request/response format for Worker D1 proxy. */
-interface D1ProxyRequest extends ConnectorCacheOptions {
+interface D1ProxyRequest {
   sql: string;
   params: unknown[];
 }
@@ -66,7 +64,7 @@ interface D1ProxyResponse {
 }
 
 /** Request/response format for batch endpoint. */
-interface D1BatchRequest extends ConnectorCacheOptions {
+interface D1BatchRequest {
   statements: Array<{ sql: string; params?: unknown[] }>;
 }
 
@@ -101,11 +99,7 @@ function getProxyCredentials(): { url: string; secret: string } {
  * - UNIQUE constraint errors → "UNIQUE constraint failed" (for caller detection)
  * - All other errors → "D1 query failed" (sanitized)
  */
-export async function executeD1Query<T>(
-  sql: string,
-  params: unknown[] = [],
-  options: ConnectorCacheOptions = {},
-): Promise<T[]> {
+export async function executeD1Query<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   const { url, secret } = getProxyCredentials();
   const endpoint = url.endsWith("/") ? `${url}api/d1-query` : `${url}/api/d1-query`;
 
@@ -117,7 +111,7 @@ export async function executeD1Query<T>(
         "Content-Type": "application/json",
         Authorization: `Bearer ${secret}`,
       },
-      body: JSON.stringify({ sql, params, ...options } satisfies D1ProxyRequest),
+      body: JSON.stringify({ sql, params } satisfies D1ProxyRequest),
       signal: AbortSignal.timeout(PROXY_FETCH_TIMEOUT_MS),
     },
     "D1 query",
@@ -148,10 +142,7 @@ export async function executeD1Query<T>(
  *
  * Returns an array of result arrays, one per statement.
  */
-export async function executeD1Batch<T>(
-  statements: D1Statement[],
-  options: Pick<ConnectorCacheOptions, "connectorUserId"> = {},
-): Promise<T[][]> {
+export async function executeD1Batch<T>(statements: D1Statement[]): Promise<T[][]> {
   if (statements.length === 0) {
     return [];
   }
@@ -167,7 +158,7 @@ export async function executeD1Batch<T>(
         "Content-Type": "application/json",
         Authorization: `Bearer ${secret}`,
       },
-      body: JSON.stringify({ statements, ...options } satisfies D1BatchRequest),
+      body: JSON.stringify({ statements } satisfies D1BatchRequest),
       signal: AbortSignal.timeout(PROXY_FETCH_TIMEOUT_MS),
     },
     "D1 batch",
