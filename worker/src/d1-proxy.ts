@@ -43,7 +43,7 @@ interface D1BatchResponse {
 }
 
 /** Verify Authorization: Bearer <D1_PROXY_SECRET>. Returns null on success, or a 401 Response. */
-function verifyAuth(request: Request, env: Env): Response | null {
+export function verifyAuth(request: Request, env: Env): Response | null {
   const authHeader = request.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {
     return Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
@@ -55,7 +55,7 @@ function verifyAuth(request: Request, env: Env): Response | null {
   return null;
 }
 
-async function parseJson<T>(request: Request): Promise<T | Response> {
+export async function parseJson<T>(request: Request): Promise<T | Response> {
   try {
     return (await request.json()) as T;
   } catch {

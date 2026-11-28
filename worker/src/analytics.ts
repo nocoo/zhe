@@ -58,7 +58,7 @@ export function parseOS(ua: string): string {
 }
 
 /**
- * Send a non-blocking click analytics event to the origin.
+ * Send a non-blocking click analytics event directly to D1.
  * Uses ctx.waitUntil() so it doesn't delay the redirect response.
  */
 export function recordClickAsync(
@@ -67,33 +67,30 @@ export function recordClickAsync(
   linkId: number,
   request: Request,
 ): void {
+  const now = Date.now();
   const ua = request.headers.get("user-agent") || "";
-  const cfCountry = request.headers.get("CF-IPCountry");
+  const cfCountry = request.headers.get("CF-IPCountry") || null;
   const cfCity = (request as unknown as { cf?: { city?: string } }).cf?.city || null;
-
-  const body = {
-    linkId,
-    device: parseDevice(ua),
-    browser: parseBrowser(ua),
-    os: parseOS(ua),
-    country: cfCountry || null,
-    city: cfCity,
-    referer: request.headers.get("referer") || null,
-    source: "worker",
-  };
-
-  const originBase = env.ORIGIN_URL.replace(/\/$/, "");
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${env.WORKER_SECRET}`,
-  };
+  const referer = request.headers.get("referer") || null;
 
   ctx.waitUntil(
-    fetch(`${originBase}/api/record-click`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-    }).catch((err) => {
+    env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO analytics (link_id, country, city, device, browser, os, referer, source, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(
+        linkId,
+        cfCountry,
+        cfCity,
+        parseDevice(ua),
+        parseBrowser(ua),
+        parseOS(ua),
+        referer,
+        "worker",
+        now,
+      ),
+      env.DB.prepare("UPDATE links SET clicks = clicks + 1 WHERE id = ?").bind(linkId),
+    ]).catch((err) => {
       console.error("Failed to record click:", err);
     }),
   );

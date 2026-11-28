@@ -16,11 +16,19 @@ export async function forwardToOrigin(request: Request, env: Env): Promise<Respo
   const url = new URL(request.url);
   const target = `${originBase}${url.pathname}${url.search}`;
 
+  const isLocal = url.hostname === "127.0.0.1" || url.hostname === "localhost";
+  const forwardedProto = isLocal
+    ? request.headers.get("X-Forwarded-Proto") || url.protocol.slice(0, -1)
+    : "https";
+  const forwardedHost = isLocal
+    ? request.headers.get("X-Forwarded-Host") || url.host
+    : url.hostname;
+
   const headers = new Headers(request.headers);
   headers.set("X-Forwarded-For", request.headers.get("CF-Connecting-IP") || "");
-  headers.set("X-Forwarded-Proto", "https");
-  headers.set("X-Forwarded-Host", url.hostname);
-  headers.set("X-Real-Host", url.hostname);
+  headers.set("X-Forwarded-Proto", forwardedProto);
+  headers.set("X-Forwarded-Host", forwardedHost);
+  headers.set("X-Real-Host", forwardedHost);
 
   const cfCountry = request.headers.get("CF-IPCountry");
   const cfCity = (request as unknown as { cf?: { city?: string } }).cf?.city;

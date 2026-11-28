@@ -23,11 +23,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 interface MockKV {
   get: ReturnType<typeof vi.fn>;
   put: ReturnType<typeof vi.fn>;
+  delete: ReturnType<typeof vi.fn>;
+  list: ReturnType<typeof vi.fn>;
 }
 
 interface MockD1PreparedStatement {
   bind: ReturnType<typeof vi.fn>;
   all: ReturnType<typeof vi.fn>;
+  first: ReturnType<typeof vi.fn>;
 }
 
 interface MockD1Database {
@@ -118,6 +121,8 @@ function makeEnv(overrides?: Partial<MockEnv>): MockEnv {
     LINKS_KV: {
       get: vi.fn().mockResolvedValue(null),
       put: vi.fn().mockResolvedValue(undefined),
+      delete: vi.fn().mockResolvedValue(undefined),
+      list: vi.fn().mockResolvedValue({ keys: [], list_complete: true }),
     },
     DB: {
       prepare: vi.fn().mockImplementation(
@@ -125,6 +130,7 @@ function makeEnv(overrides?: Partial<MockEnv>): MockEnv {
           ({
             bind: vi.fn().mockReturnThis(),
             all: vi.fn().mockResolvedValue({ results: [], meta: { changes: 0, last_row_id: 0 } }),
+            first: vi.fn().mockResolvedValue(null),
           }) as MockD1PreparedStatement,
       ),
       batch: vi.fn().mockResolvedValue([]),
@@ -270,7 +276,7 @@ describe("zhe-edge Worker — fetch handler", () => {
 
   describe("KV redirect", () => {
     it("returns 307 redirect when KV has matching slug", async () => {
-      stubOriginFetch(); // for analytics call
+      const fetchMock = stubOriginFetch();
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue({
         id: 42,
@@ -283,10 +289,10 @@ describe("zhe-edge Worker — fetch handler", () => {
       expect(env.LINKS_KV.get).toHaveBeenCalledWith("abc", "json");
       expect(res.status).toBe(307);
       expect(res.headers.get("Location")).toMatch(/^https:\/\/example\.com\/target\/?$/);
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it("fires analytics via waitUntil on KV hit", async () => {
-      stubOriginFetch();
+    it("fires D1 analytics via waitUntil on KV hit", async () => {
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue({
         id: 42,
@@ -304,11 +310,21 @@ describe("zhe-edge Worker — fetch handler", () => {
       );
 
       expect(ctx.waitUntil).toHaveBeenCalledTimes(1);
+      await ctx.waitUntil.mock.calls[0][0];
+      expect(env.DB.batch).toHaveBeenCalledTimes(1);
     });
 
-    it("sends correct analytics payload to /api/record-click", async () => {
-      const fetchMock = stubOriginFetch();
+    it("writes correct analytics payload directly to D1", async () => {
       const env = makeEnv();
+      const bindCalls: unknown[][] = [];
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn((...args: unknown[]) => {
+          bindCalls.push(args);
+          return {};
+        }),
+        all: vi.fn(),
+        first: vi.fn(),
+      }));
       env.LINKS_KV.get.mockResolvedValue({
         id: 99,
         originalUrl: "https://example.com",
@@ -328,203 +344,143 @@ describe("zhe-edge Worker — fetch handler", () => {
         ctx,
       );
 
-      // Execute the waitUntil promise
-      const waitUntilPromise = ctx.waitUntil.mock.calls[0][0];
-      await waitUntilPromise;
+      await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
-      // Find the analytics call (not the origin forward)
-      const analyticsCall = fetchMock.mock.calls.find((call: unknown[]) =>
-        (call[0] as string).includes("/api/record-click"),
-      );
-      expect(analyticsCall).toBeDefined();
-
-      const [url, opts] = analyticsCall as [string, Record<string, unknown>];
-      expect(url).toBe("https://origin.zhe.to/api/record-click");
-      expect(opts.method).toBe("POST");
-
-      const headers = opts.headers as Record<string, string>;
-      expect(headers.Authorization).toBe("Bearer test-worker-secret");
-
-      const body = JSON.parse(opts.body as string);
-      expect(body.linkId).toBe(99);
-      expect(body.device).toBe("mobile");
-      expect(body.browser).toBe("Safari");
-      expect(body.os).toBe("iOS");
-      expect(body.country).toBe("SG");
-      expect(body.referer).toBe("https://twitter.com");
+      expect(env.DB.batch).toHaveBeenCalledTimes(1);
+      expect(bindCalls[0]).toEqual([
+        99,
+        "SG",
+        null,
+        "mobile",
+        "Safari",
+        "iOS",
+        "https://twitter.com",
+        "worker",
+        expect.any(Number),
+      ]);
+      expect(bindCalls[1]).toEqual([99]);
     });
 
-    it("forwards expired KV hit to origin (shows real 404 page)", async () => {
-      const fetchMock = stubOriginFetch(404, "<html>404 page</html>");
+    it("evicts expired KV hit and returns edge 404 without forwarding to origin", async () => {
+      const fetchMock = stubOriginFetch(200, "origin");
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue({
         id: 1,
         originalUrl: "https://expired.example.com",
-        expiresAt: Date.now() - 60_000, // expired 1 min ago
+        expiresAt: Date.now() - 60_000,
       });
+      const ctx = makeCtx();
 
-      const res = await worker.fetch(makeRequest("/expired"), env, makeCtx());
+      const res = await worker.fetch(makeRequest("/expired"), env, ctx);
+      await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
-      // Should forward to origin so user sees the real 404 page
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(env.LINKS_KV.delete).toHaveBeenCalledWith("expired");
       expect(res.status).toBe(404);
+      const html = await res.text();
+      expect(html).toContain("<h1>404</h1>");
+      expect(html).toContain("返回首页");
     });
 
     it("does NOT expire link when expiresAt is in the future", async () => {
-      stubOriginFetch();
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue({
         id: 1,
         originalUrl: "https://valid.example.com",
-        expiresAt: Date.now() + 3_600_000, // 1 hour from now
+        expiresAt: Date.now() + 3_600_000,
       });
 
       const res = await worker.fetch(makeRequest("/valid"), env, makeCtx());
 
       expect(res.status).toBe(307);
-      // Response.redirect normalizes URL (may append trailing slash)
       expect(res.headers.get("Location")).toMatch(/^https:\/\/valid\.example\.com\/?$/);
     });
 
-    it("calls lookup API on KV miss and redirects on hit", async () => {
-      const fetchMock = vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            found: true,
-            id: 7,
-            originalUrl: "https://from-lookup.com",
-            expiresAt: null,
-          }),
-          { status: 200 },
-        ),
-      );
-      globalThis.fetch = fetchMock;
+    it("queries native D1 on KV miss and redirects on hit without calling origin", async () => {
+      const fetchMock = stubOriginFetch();
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue(null);
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn(),
+        first: vi.fn().mockResolvedValue({
+          id: 7,
+          original_url: "https://from-d1.com",
+          expires_at: null,
+        }),
+      }));
 
       const res = await worker.fetch(makeRequest("/unknown"), env, makeCtx());
 
       expect(env.LINKS_KV.get).toHaveBeenCalledWith("unknown", "json");
-      // Should call lookup API
-      const lookupCall = fetchMock.mock.calls.find((call: unknown[]) =>
-        (call[0] as string).includes("/api/lookup"),
-      );
-      expect(lookupCall).toBeDefined();
-      expect((lookupCall as unknown[])[0]).toContain("/api/lookup?slug=unknown");
-      // Should 307 redirect from lookup hit
+      expect(fetchMock).not.toHaveBeenCalled();
       expect(res.status).toBe(307);
-      expect(res.headers.get("Location")).toMatch(/^https:\/\/from-lookup\.com\/?$/);
+      expect(res.headers.get("Location")).toMatch(/^https:\/\/from-d1\.com\/?$/);
     });
 
-    it("falls back through lookup when the API returns an empty hit", async () => {
-      const fetchMock = vi
-        .fn()
-        .mockResolvedValueOnce(
-          new Response(JSON.stringify({ found: true, id: 7 }), { status: 200 }),
-        )
-        .mockResolvedValueOnce(new Response("origin", { status: 200 }));
-      globalThis.fetch = fetchMock;
+    it("backfills KV on D1 hit with bounded native expiration", async () => {
+      const futureMs = Date.now() + 7_200_000;
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue(null);
-
-      const res = await worker.fetch(makeRequest("/weird"), env, makeCtx());
-      expect(res.status).toBe(200);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-    });
-
-    it("backfills KV on lookup API hit with native expiration", async () => {
-      const futureMs = Date.now() + 7_200_000; // 2 hours from now
-      const fetchMock = vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            found: true,
-            id: 7,
-            originalUrl: "https://from-lookup.com",
-            expiresAt: futureMs,
-          }),
-          { status: 200 },
-        ),
-      );
-      globalThis.fetch = fetchMock;
-      const env = makeEnv();
-      env.LINKS_KV.get.mockResolvedValue(null);
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn(),
+        first: vi.fn().mockResolvedValue({
+          id: 7,
+          original_url: "https://from-d1.com",
+          expires_at: futureMs,
+        }),
+      }));
       const ctx = makeCtx();
 
       await worker.fetch(makeRequest("/backfill"), env, ctx);
 
-      // waitUntil should be called for both analytics and KV backfill
-      expect(ctx.waitUntil).toHaveBeenCalled();
-      // Verify KV put was called via waitUntil (KV backfill with expiration)
-      const waitUntilArgs = ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]);
-      await Promise.all(waitUntilArgs);
+      await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
       expect(env.LINKS_KV.put).toHaveBeenCalledWith(
         "backfill",
-        JSON.stringify({ id: 7, originalUrl: "https://from-lookup.com", expiresAt: futureMs }),
+        JSON.stringify({ id: 7, originalUrl: "https://from-d1.com", expiresAt: futureMs }),
         { expiration: Math.floor(futureMs / 1000) },
       );
     });
 
-    it("backfills KV without expiration when expiresAt is null", async () => {
-      const fetchMock = vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            found: true,
-            id: 8,
-            originalUrl: "https://no-expiry.com",
-            expiresAt: null,
-          }),
-          { status: 200 },
-        ),
-      );
-      globalThis.fetch = fetchMock;
+    it("backfills KV with 7-day default TTL when expiresAt is null", async () => {
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue(null);
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn(),
+        first: vi.fn().mockResolvedValue({
+          id: 8,
+          original_url: "https://no-expiry.com",
+          expires_at: null,
+        }),
+      }));
       const ctx = makeCtx();
 
       await worker.fetch(makeRequest("/no-exp"), env, ctx);
 
-      const waitUntilArgs = ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]);
-      await Promise.all(waitUntilArgs);
+      await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
       expect(env.LINKS_KV.put).toHaveBeenCalledWith(
         "no-exp",
         JSON.stringify({ id: 8, originalUrl: "https://no-expiry.com", expiresAt: null }),
-        undefined,
+        { expirationTtl: 7 * 24 * 60 * 60 },
       );
     });
 
-    it("passes through non-404 origin responses without writing a tombstone", async () => {
-      const fetchMock = vi.fn().mockImplementation((url: string) => {
-        if (url.includes("/api/lookup")) {
-          return Promise.resolve(new Response(JSON.stringify({ found: false }), { status: 200 }));
-        }
-        return Promise.resolve(new Response("upstream outage", { status: 503 }));
-      });
-      globalThis.fetch = fetchMock;
-      const env = makeEnv();
-      env.LINKS_KV.get.mockResolvedValue(null);
-
-      const res = await worker.fetch(makeRequest("/unavailable"), env, makeCtx());
-      expect(res.status).toBe(503);
-      expect(mockCache.put).not.toHaveBeenCalled();
-    });
-
-    it("returns origin 404 page and writes tombstone on lookup API miss", async () => {
-      const fetchMock = vi.fn().mockImplementation((url: string) => {
-        if (url.includes("/api/lookup")) {
-          return Promise.resolve(new Response(JSON.stringify({ found: false }), { status: 404 }));
-        }
-        // forwardToOrigin — returns the real 404 page
-        return Promise.resolve(new Response("<html>404 page</html>", { status: 404 }));
-      });
-      globalThis.fetch = fetchMock;
+    it("returns edge 404 HTML and writes tombstone on D1 miss", async () => {
+      const fetchMock = stubOriginFetch();
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue(null);
       const ctx = makeCtx();
 
       const res = await worker.fetch(makeRequest("/nonexist"), env, ctx);
 
+      expect(fetchMock).not.toHaveBeenCalled();
       expect(res.status).toBe(404);
-      // Should write tombstone via cache.put
+      const html = await res.text();
+      expect(html).toContain("<h1>404</h1>");
+      expect(html).toContain("返回首页");
+
       await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
       expect(mockCache.put).toHaveBeenCalledTimes(1);
       const [cacheKey, tombstone] = mockCache.put.mock.calls[0];
@@ -533,42 +489,63 @@ describe("zhe-edge Worker — fetch handler", () => {
       expect(tombstone.headers.get("Cache-Control")).toBe("max-age=60");
     });
 
-    it("does not write tombstone on lookup API error", async () => {
-      const fetchMock = vi.fn().mockImplementation((url: string) => {
-        if (url.includes("/api/lookup")) {
-          return Promise.resolve(
-            new Response(JSON.stringify({ error: "DB error" }), { status: 500 }),
-          );
-        }
-        // forwardToOrigin fallback
-        return Promise.resolve(new Response("origin", { status: 200 }));
-      });
-      globalThis.fetch = fetchMock;
+    it("returns edge 404 and writes tombstone when D1 row is expired", async () => {
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue(null);
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn(),
+        first: vi.fn().mockResolvedValue({
+          id: 9,
+          original_url: "https://expired-d1.com",
+          expires_at: Date.now() - 10_000,
+        }),
+      }));
+      const ctx = makeCtx();
 
-      await worker.fetch(makeRequest("/dberr"), env, makeCtx());
-
-      // Should fall back to forwardToOrigin — fetch called twice (lookup + forward)
-      expect(fetchMock).toHaveBeenCalledTimes(2);
-      // Should NOT write tombstone
-      expect(mockCache.put).not.toHaveBeenCalled();
+      const res = await worker.fetch(makeRequest("/expired-d1"), env, ctx);
+      expect(res.status).toBe(404);
+      await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
+      expect(mockCache.put).toHaveBeenCalledTimes(1);
     });
 
-    it("falls back to forwardToOrigin when KV error and lookup API fails", async () => {
+    it("returns 503 and does not write tombstone on D1 error", async () => {
       const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      const fetchMock = vi
-        .fn()
-        .mockRejectedValueOnce(new Error("Lookup network error")) // lookup API fails
-        .mockResolvedValueOnce(new Response("origin", { status: 200 })); // forwardToOrigin succeeds
-      globalThis.fetch = fetchMock;
+      const fetchMock = stubOriginFetch();
+      const env = makeEnv();
+      env.LINKS_KV.get.mockResolvedValue(null);
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn(),
+        first: vi.fn().mockRejectedValue(new Error("D1 unavailable")),
+      }));
+
+      const res = await worker.fetch(makeRequest("/dberr"), env, makeCtx());
+
+      expect(res.status).toBe(503);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockCache.put).not.toHaveBeenCalled();
+      consoleSpy.mockRestore();
+    });
+
+    it("falls back to D1 when KV lookup errors", async () => {
+      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
       const env = makeEnv();
       env.LINKS_KV.get.mockRejectedValue(new Error("KV unavailable"));
+      env.DB.prepare.mockImplementation(() => ({
+        bind: vi.fn().mockReturnThis(),
+        all: vi.fn(),
+        first: vi.fn().mockResolvedValue({
+          id: 11,
+          original_url: "https://recovered.com",
+          expires_at: null,
+        }),
+      }));
 
       const res = await worker.fetch(makeRequest("/broken"), env, makeCtx());
 
-      // Should fall through to forwardToOrigin
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(307);
+      expect(res.headers.get("Location")).toMatch(/^https:\/\/recovered\.com\/?$/);
       consoleSpy.mockRestore();
     });
   });
@@ -640,14 +617,7 @@ describe("zhe-edge Worker — fetch handler", () => {
       expect(mockCache.match).not.toHaveBeenCalled();
     });
 
-    it("tombstone wraps origin 404 page with Cache-Control max-age=60", async () => {
-      const fetchMock = vi.fn().mockImplementation((url: string) => {
-        if (url.includes("/api/lookup")) {
-          return Promise.resolve(new Response(JSON.stringify({ found: false }), { status: 404 }));
-        }
-        return Promise.resolve(new Response("<html>404 page</html>", { status: 404 }));
-      });
-      globalThis.fetch = fetchMock;
+    it("tombstone wraps edge 404 page with Cache-Control max-age=60", async () => {
       const env = makeEnv();
       env.LINKS_KV.get.mockResolvedValue(null);
       const ctx = makeCtx();
@@ -694,22 +664,10 @@ describe("zhe-edge Worker — scheduled handler", () => {
   it("handles malformed cron responses and unreadable error bodies", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("/cleanup")) {
-        return Promise.resolve({
-          ok: false,
-          status: 500,
-          text: () => Promise.reject(new Error("unreadable body")),
-        });
-      }
-      if (url.includes("/sync-kv")) {
-        return Promise.resolve({
-          ok: false,
-          status: 503,
-          text: () => Promise.reject(new Error("unreadable body")),
-        });
-      }
-      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: () => Promise.reject(new Error("unreadable body")),
     });
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
@@ -719,12 +677,11 @@ describe("zhe-edge Worker — scheduled handler", () => {
     await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
     expect(consoleSpy).toHaveBeenCalledWith("Cleanup cron failed (500): ");
-    expect(consoleSpy).toHaveBeenCalledWith("Sync-kv cron failed (503): ");
     logSpy.mockRestore();
     consoleSpy.mockRestore();
   });
 
-  it("tolerates non-JSON success bodies from cron endpoints", async () => {
+  it("tolerates non-JSON success bodies from cron endpoint", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const fetchMock = vi.fn().mockResolvedValue(new Response("plain-text", { status: 200 }));
     globalThis.fetch = fetchMock;
@@ -735,18 +692,14 @@ describe("zhe-edge Worker — scheduled handler", () => {
     await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
     expect(logSpy).toHaveBeenCalledWith("Cleanup cron result:", "{}");
-    expect(logSpy).toHaveBeenCalledWith("Sync-kv cron result:", "{}");
     logSpy.mockRestore();
   });
 
   it("logs successful cron results", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("/cleanup")) {
-        return Promise.resolve(new Response(JSON.stringify({ cleaned: 2 }), { status: 200 }));
-      }
-      return Promise.resolve(new Response(JSON.stringify({ synced: 1 }), { status: 200 }));
-    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ cleaned: 2 }), { status: 200 }));
     globalThis.fetch = fetchMock;
 
     const env = makeEnv();
@@ -755,11 +708,10 @@ describe("zhe-edge Worker — scheduled handler", () => {
     await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
     expect(logSpy).toHaveBeenCalledWith("Cleanup cron result:", JSON.stringify({ cleaned: 2 }));
-    expect(logSpy).toHaveBeenCalledWith("Sync-kv cron result:", JSON.stringify({ synced: 1 }));
     logSpy.mockRestore();
   });
 
-  it("calls both cleanup and sync-kv with Bearer auth", async () => {
+  it("calls cleanup endpoint with Bearer auth", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
@@ -769,34 +721,24 @@ describe("zhe-edge Worker — scheduled handler", () => {
     const ctx = makeCtx();
     await worker.scheduled(makeScheduledController(), env, ctx);
 
-    // Should have two waitUntil calls (cleanup + sync-kv)
-    expect(ctx.waitUntil).toHaveBeenCalledTimes(2);
-
-    // Execute both waitUntil promises
+    expect(ctx.waitUntil).toHaveBeenCalledTimes(1);
     await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
-    const urls = fetchMock.mock.calls.map((call: unknown[]) => call[0] as string);
-    expect(urls).toContain("https://origin.zhe.to/api/cron/cleanup");
-    expect(urls).toContain("https://origin.zhe.to/api/cron/sync-kv");
-
-    // Both should have Bearer auth
-    for (const call of fetchMock.mock.calls) {
-      const opts = call[1] as { method: string; headers: Record<string, string> };
-      expect(opts.method).toBe("POST");
-      expect(opts.headers.Authorization).toBe("Bearer test-worker-secret");
-    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, opts] = fetchMock.mock.calls[0] as [
+      string,
+      { method: string; headers: Record<string, string> },
+    ];
+    expect(url).toBe("https://origin.zhe.to/api/cron/cleanup");
+    expect(opts.method).toBe("POST");
+    expect(opts.headers.Authorization).toBe("Bearer test-worker-secret");
   });
 
   it("logs error when cleanup endpoint returns non-200", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("/cleanup")) {
-        return Promise.resolve(new Response("Internal Server Error", { status: 500 }));
-      }
-      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
-    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("Internal Server Error", { status: 500 }));
     globalThis.fetch = fetchMock;
 
     const env = makeEnv();
@@ -810,12 +752,7 @@ describe("zhe-edge Worker — scheduled handler", () => {
 
   it("does not throw when cleanup fetch fails (network error)", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("/cleanup")) {
-        return Promise.reject(new Error("Network unreachable"));
-      }
-      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
-    });
+    const fetchMock = vi.fn().mockRejectedValue(new Error("Network unreachable"));
     globalThis.fetch = fetchMock;
 
     const env = makeEnv();
@@ -825,44 +762,6 @@ describe("zhe-edge Worker — scheduled handler", () => {
     await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
 
     expect(consoleSpy).toHaveBeenCalledWith("Cleanup cron fetch error:", expect.any(Error));
-  });
-
-  it("logs error when sync-kv endpoint returns non-200", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("/sync-kv")) {
-        return Promise.resolve(new Response("Service Unavailable", { status: 503 }));
-      }
-      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
-    });
-    globalThis.fetch = fetchMock;
-
-    const env = makeEnv();
-    const ctx = makeCtx();
-    await worker.scheduled(makeScheduledController(), env, ctx);
-
-    await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
-
-    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Sync-kv cron failed (503)"));
-  });
-
-  it("handles network error for sync-kv gracefully", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("/sync-kv")) {
-        return Promise.reject(new Error("Connection refused"));
-      }
-      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
-    });
-    globalThis.fetch = fetchMock;
-
-    const env = makeEnv();
-    const ctx = makeCtx();
-    await worker.scheduled(makeScheduledController(), env, ctx);
-
-    await Promise.all(ctx.waitUntil.mock.calls.map((call: unknown[]) => call[0]));
-
-    expect(consoleSpy).toHaveBeenCalledWith("Sync-kv cron fetch error:", expect.any(Error));
   });
 });
 

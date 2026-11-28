@@ -59,11 +59,21 @@ describe("parseOS", () => {
 });
 
 describe("recordClickAsync", () => {
-  it("posts analytics to the origin without blocking the redirect", async () => {
+  it("batches analytics insert and link click increment directly into D1 without blocking", async () => {
     const waitUntil = vi.fn((promise: Promise<unknown>) => void promise);
     const ctx = { waitUntil } as unknown as ExecutionContext;
-    const fetchMock = vi.fn().mockResolvedValue(new Response("ok"));
-    vi.stubGlobal("fetch", fetchMock);
+    const bindCalls: unknown[][] = [];
+    const prepareCalls: string[] = [];
+    const prepare = vi.fn((sql: string) => {
+      prepareCalls.push(sql);
+      return {
+        bind: vi.fn((...args: unknown[]) => {
+          bindCalls.push(args);
+          return { sql, args };
+        }),
+      };
+    });
+    const batch = vi.fn().mockResolvedValue([]);
 
     const request = new Request("https://zhe.to/abc", {
       headers: {
@@ -74,51 +84,38 @@ describe("recordClickAsync", () => {
     });
     Object.assign(request, { cf: { city: "Seattle" } });
 
-    recordClickAsync(
-      ctx,
-      { ORIGIN_URL: "https://origin.zhe.to/", WORKER_SECRET: "secret" } as Env,
-      42,
-      request,
-    );
+    recordClickAsync(ctx, { DB: { prepare, batch } } as unknown as Env, 42, request);
 
     expect(waitUntil).toHaveBeenCalledOnce();
     await waitUntil.mock.calls[0][0];
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://origin.zhe.to/api/record-click",
-      expect.objectContaining({
-        method: "POST",
-        headers: expect.objectContaining({
-          Authorization: "Bearer secret",
-          "Content-Type": "application/json",
-        }),
-      }),
-    );
-
-    const body = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
-    expect(body).toMatchObject({
-      linkId: 42,
-      device: "mobile",
-      browser: "Chrome",
-      os: "iOS",
-      country: "US",
-      city: "Seattle",
-      referer: "https://example.com/",
-      source: "worker",
-    });
-
-    vi.unstubAllGlobals();
+    expect(prepareCalls[0]).toContain("INSERT INTO analytics");
+    expect(prepareCalls[1]).toBe("UPDATE links SET clicks = clicks + 1 WHERE id = ?");
+    expect(bindCalls[0]).toEqual([
+      42,
+      "US",
+      "Seattle",
+      "mobile",
+      "Chrome",
+      "iOS",
+      "https://example.com/",
+      "worker",
+      expect.any(Number),
+    ]);
+    expect(bindCalls[1]).toEqual([42]);
+    expect(batch).toHaveBeenCalledTimes(1);
   });
 
-  it("logs and swallows origin failures", async () => {
+  it("logs and swallows D1 batch failures", async () => {
     const waitUntil = vi.fn((promise: Promise<unknown>) => void promise);
     const ctx = { waitUntil } as unknown as ExecutionContext;
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+    const prepare = vi.fn(() => ({ bind: vi.fn(() => ({})) }));
+    const batch = vi.fn().mockRejectedValue(new Error("D1 unavailable"));
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     recordClickAsync(
       ctx,
-      { ORIGIN_URL: "https://origin.zhe.to", WORKER_SECRET: "secret" } as Env,
+      { DB: { prepare, batch } } as unknown as Env,
       1,
       new Request("https://zhe.to/x"),
     );
@@ -126,7 +123,6 @@ describe("recordClickAsync", () => {
     await waitUntil.mock.calls[0][0];
     expect(errorSpy).toHaveBeenCalledWith("Failed to record click:", expect.any(Error));
 
-    vi.unstubAllGlobals();
     errorSpy.mockRestore();
   });
 });

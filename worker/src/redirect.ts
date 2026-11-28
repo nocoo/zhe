@@ -1,18 +1,35 @@
 /**
- * Slug-redirect pipeline: KV lookup → origin lookup-API fallback. Extracted
- * from handleFetch so the main fetch handler stays small.
+ * Slug-redirect pipeline: KV lookup → native D1 fallback + KV backfill.
+ * Runs 100% on Cloudflare edge without touching the origin server.
  */
 
 import { recordClickAsync } from "./analytics";
-import { forwardToOrigin } from "./forward";
+import { createNotFoundResponse } from "./not-found";
 import type { Env, KVLinkData } from "./types";
+
+export const KV_DEFAULT_TTL_SEC = 7 * 24 * 60 * 60;
+
+/**
+ * Compute KV put options honoring optional link expiration and a 7-day rolling TTL.
+ */
+export function buildKvPutOptions(
+  expiresAtMs: number | null,
+  nowSec = Math.floor(Date.now() / 1000),
+): KVNamespacePutOptions {
+  if (expiresAtMs != null) {
+    const expirationSec = Math.floor(expiresAtMs / 1000);
+    if (expirationSec > nowSec + 60) {
+      return { expiration: Math.min(expirationSec, nowSec + KV_DEFAULT_TTL_SEC) };
+    }
+  }
+  return { expirationTtl: KV_DEFAULT_TTL_SEC };
+}
 
 /**
  * Try resolving the slug via the edge KV namespace.
- *   - Hit & not expired → 307 redirect + fire-and-forget analytics
- *   - Hit but expired   → forward to origin (real 404 page)
- *   - Miss              → return null (caller will fall through)
- *   - KV error          → log + return null
+ *   - Hit & not expired → 307 redirect + fire-and-forget D1 analytics
+ *   - Hit but expired   → delete stale KV key + edge 404 response
+ *   - Miss / KV error   → return null (caller falls through to D1)
  */
 export async function tryKvLookup(
   slug: string,
@@ -25,7 +42,12 @@ export async function tryKvLookup(
     if (!kvData) return null;
 
     if (kvData.expiresAt && Date.now() > kvData.expiresAt) {
-      return forwardToOrigin(request, env);
+      ctx.waitUntil(
+        env.LINKS_KV.delete(slug).catch((err) => {
+          console.error(`KV delete error for expired slug "${slug}":`, err);
+        }),
+      );
+      return createNotFoundResponse();
     }
 
     recordClickAsync(ctx, env, kvData.id, request);
@@ -36,90 +58,60 @@ export async function tryKvLookup(
   }
 }
 
-interface LookupApiResponse {
-  found: boolean;
-  id?: number;
-  originalUrl?: string;
-  expiresAt?: number | null;
-  expired?: boolean;
-}
-
-/** Fire-and-forget: backfill KV for future edge hits, honouring expiration. */
-function backfillKv(ctx: ExecutionContext, env: Env, slug: string, data: LookupApiResponse): void {
-  const kvValue = JSON.stringify({
-    id: data.id,
-    originalUrl: data.originalUrl,
-    expiresAt: data.expiresAt ?? null,
-  });
-  const expirationSec = data.expiresAt != null ? Math.floor(data.expiresAt / 1000) : null;
-  const nowSec = Math.floor(Date.now() / 1000);
-  const kvOptions =
-    expirationSec != null && expirationSec > nowSec + 60
-      ? { expiration: expirationSec }
-      : undefined;
-  ctx.waitUntil(env.LINKS_KV.put(slug, kvValue, kvOptions));
-}
-
-/** Cache a 404 origin response as a negative-cache tombstone (60s). */
-async function tombstone404(
-  originResponse: Response,
-  ctx: ExecutionContext,
-  cache: Cache,
-  negCacheKey: Request,
-): Promise<Response> {
-  if (originResponse.status !== 404) return originResponse;
-  const tomb = new Response(originResponse.body, {
-    status: 404,
-    headers: {
-      ...Object.fromEntries(originResponse.headers.entries()),
-      "Cache-Control": "max-age=60",
-    },
-  });
-  ctx.waitUntil(cache.put(negCacheKey, tomb.clone()));
-  return tomb;
+interface D1LinkRow {
+  id: number;
+  original_url: string;
+  expires_at: number | null;
 }
 
 /**
- * KV miss → call origin /api/lookup. On 200/404 we trust the verdict:
- *   - found → 307 redirect + backfill KV
- *   - not found → forward to origin (404 page) + cache tombstone
- *   - 5xx / network error → return null so caller falls back to forwardToOrigin
+ * KV miss → query native D1 directly:
+ *   - found & active → 307 redirect + click analytics + KV backfill
+ *   - not found / expired → edge 404 HTML + 60s negative cache tombstone
+ *   - D1 error → 503 without caching in negative cache
  */
-export async function tryOriginLookup(
+export async function tryD1Lookup(
   slug: string,
-  url: URL,
   ctx: ExecutionContext,
   env: Env,
   request: Request,
   cache: Cache,
   negCacheKey: Request,
-): Promise<Response | null> {
+): Promise<Response> {
   try {
-    const originBase = env.ORIGIN_URL.replace(/\/$/, "");
-    const lookupRes = await fetch(`${originBase}/api/lookup?slug=${encodeURIComponent(slug)}`, {
-      headers: { "X-Forwarded-Host": url.hostname },
-    });
+    const row = await env.DB.prepare(
+      "SELECT id, original_url, expires_at FROM links WHERE slug = ? LIMIT 1",
+    )
+      .bind(slug)
+      .first<D1LinkRow>();
 
-    if (!lookupRes.ok && lookupRes.status !== 404) return null;
-
-    const lookupData = (await lookupRes.json()) as LookupApiResponse;
-
-    if (lookupData.found && lookupData.originalUrl) {
-      if (lookupData.id != null) {
-        recordClickAsync(ctx, env, lookupData.id, request);
-      }
-      backfillKv(ctx, env, slug, lookupData);
-      return Response.redirect(lookupData.originalUrl, 307);
+    if (row && (!row.expires_at || Date.now() <= row.expires_at)) {
+      recordClickAsync(ctx, env, row.id, request);
+      const kvValue = JSON.stringify({
+        id: row.id,
+        originalUrl: row.original_url,
+        expiresAt: row.expires_at ?? null,
+      } satisfies KVLinkData);
+      ctx.waitUntil(
+        env.LINKS_KV.put(slug, kvValue, buildKvPutOptions(row.expires_at ?? null)).catch((err) => {
+          console.error(`KV backfill error for slug "${slug}":`, err);
+        }),
+      );
+      return Response.redirect(row.original_url, 307);
     }
 
-    if (!lookupData.found) {
-      const originResponse = await forwardToOrigin(request, env);
-      return tombstone404(originResponse, ctx, cache, negCacheKey);
-    }
-
-    return null;
+    const notFound = createNotFoundResponse();
+    ctx.waitUntil(
+      cache.put(negCacheKey, notFound.clone()).catch((err) => {
+        console.error(`Neg-cache put error for slug "${slug}":`, err);
+      }),
+    );
+    return notFound;
   } catch (err) {
-    console.error(`Lookup API error for slug "${slug}":`, err);
-    return null;
+    console.error(`D1 lookup error for slug "${slug}":`, err);
+    return new Response("Service temporarily unavailable", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 }

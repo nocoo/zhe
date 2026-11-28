@@ -67,4 +67,39 @@ describe("forwardToOrigin", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("preserves incoming X-Forwarded-Host and X-Forwarded-Proto on localhost/127.0.0.1", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("ok"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const request = new Request("http://127.0.0.1:8788/dashboard", {
+      headers: {
+        "X-Forwarded-Host": "zhe.dev.hexly.ai",
+        "X-Forwarded-Proto": "https",
+      },
+    });
+    await forwardToOrigin(request, { ORIGIN_URL: "http://127.0.0.1:7006" } as Env);
+
+    const headers = (fetchMock.mock.calls[0][1] as RequestInit).headers as Headers;
+    expect(headers.get("X-Forwarded-Proto")).toBe("https");
+    expect(headers.get("X-Forwarded-Host")).toBe("zhe.dev.hexly.ai");
+    expect(headers.get("X-Real-Host")).toBe("zhe.dev.hexly.ai");
+
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to local url.host and http when local request omits forwarded headers", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("ok"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const request = new Request("http://localhost:17006/dashboard");
+    await forwardToOrigin(request, { ORIGIN_URL: "http://127.0.0.1:17007" } as Env);
+
+    const headers = (fetchMock.mock.calls[0][1] as RequestInit).headers as Headers;
+    expect(headers.get("X-Forwarded-Proto")).toBe("http");
+    expect(headers.get("X-Forwarded-Host")).toBe("localhost:17006");
+    expect(headers.get("X-Real-Host")).toBe("localhost:17006");
+
+    vi.unstubAllGlobals();
+  });
 });
