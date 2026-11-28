@@ -502,14 +502,10 @@ export function applyLocalStackEnv(): void {
   process.env.D1_PROXY_URL = WORKER_URL;
   process.env.D1_PROXY_SECRET = D1_PROXY_SECRET;
 
-  process.env.CLOUDFLARE_KV_NAMESPACE_ID = "local";
   // D1 REST API creds — only seed/teardown used these; the new helpers use
   // the worker proxy. Clear to surface any straggler that still calls the
   // REST API path.
   delete process.env.CLOUDFLARE_D1_DATABASE_ID;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "local";
-  process.env.CLOUDFLARE_API_BASE_URL = WORKER_URL;
-  process.env.CLOUDFLARE_API_TOKEN = D1_PROXY_SECRET;
 
   // Shared worker secret
   process.env.WORKER_SECRET = WORKER_SECRET;

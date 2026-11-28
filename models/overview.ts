@@ -1,7 +1,5 @@
 // Pure business logic for overview / dashboard stats — no React, no server dependencies.
 
-import type { CronHistoryEntry } from "@/lib/cron-history";
-
 /** A single day's click count for trend charts */
 export interface ClickTrendPoint {
   date: string; // YYYY-MM-DD
@@ -109,16 +107,6 @@ export function buildFileTypeBreakdown(fileTypes: string[]): Record<string, numb
 
 /** KV cache status displayed on the dashboard overview. */
 export interface WorkerHealthStatus {
-  lastSyncTime: string | null; // ISO 8601 of most recent successful sync
-  kvKeyCount: number | null; // from last successful sync's `total` field
-}
-
-/** Derive WorkerHealthStatus from raw cron history entries. */
-export function deriveWorkerHealth(history: CronHistoryEntry[]): WorkerHealthStatus {
-  const lastSuccess = history.find((e) => e.status === "success");
-
-  return {
-    lastSyncTime: lastSuccess?.timestamp ?? null,
-    kvKeyCount: lastSuccess?.total ?? null,
-  };
+  mode: "edge";
+  kvKeyCount: number | null;
 }

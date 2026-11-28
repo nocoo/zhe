@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   isKVConfigured,
   type KVLinkData,
-  kvBulkDeleteLinks,
   kvBulkPutLinks,
   kvDeleteLink,
-  kvListKeys,
+  kvFullSync,
+  kvGetStatus,
   kvPutLink,
 } from "@/lib/kv/client";
 import { unwrap } from "../test-utils";
@@ -17,25 +17,19 @@ const mockFetch = vi.fn();
 global.fetch = mockFetch;
 
 const VALID_ENV = {
-  CLOUDFLARE_ACCOUNT_ID: "test-account-id",
-  CLOUDFLARE_KV_NAMESPACE_ID: "test-kv-namespace-id",
-  CLOUDFLARE_API_TOKEN: "test-api-token",
+  D1_PROXY_URL: "https://zhe-edge-test.workers.dev",
+  D1_PROXY_SECRET: "test-d1-proxy-secret",
 };
-
-const BASE_URL =
-  "https://api.cloudflare.com/client/v4/accounts/test-account-id/storage/kv/namespaces/test-kv-namespace-id";
 
 function setEnv(overrides: Partial<typeof VALID_ENV> = {}) {
   const env = { ...VALID_ENV, ...overrides };
-  process.env.CLOUDFLARE_ACCOUNT_ID = env.CLOUDFLARE_ACCOUNT_ID;
-  process.env.CLOUDFLARE_KV_NAMESPACE_ID = env.CLOUDFLARE_KV_NAMESPACE_ID;
-  process.env.CLOUDFLARE_API_TOKEN = env.CLOUDFLARE_API_TOKEN;
+  process.env.D1_PROXY_URL = env.D1_PROXY_URL;
+  process.env.D1_PROXY_SECRET = env.D1_PROXY_SECRET;
 }
 
 function clearEnv() {
-  delete process.env.CLOUDFLARE_ACCOUNT_ID;
-  delete process.env.CLOUDFLARE_KV_NAMESPACE_ID;
-  delete process.env.CLOUDFLARE_API_TOKEN;
+  delete process.env.D1_PROXY_URL;
+  delete process.env.D1_PROXY_SECRET;
 }
 
 const sampleData: KVLinkData = {
@@ -44,47 +38,31 @@ const sampleData: KVLinkData = {
   expiresAt: null,
 };
 
-// ─── isKVConfigured ─────────────────────────────────────────────────────────
-
 describe("isKVConfigured", () => {
   afterEach(() => clearEnv());
 
-  it("returns true when all env vars are set", () => {
+  it("returns true when proxy env vars are set", () => {
     setEnv();
     expect(isKVConfigured()).toBe(true);
   });
 
-  it("returns false when CLOUDFLARE_ACCOUNT_ID is missing", () => {
-    process.env.CLOUDFLARE_KV_NAMESPACE_ID = "ns";
-    process.env.CLOUDFLARE_API_TOKEN = "tok";
+  it("returns false when D1_PROXY_URL is missing", () => {
+    process.env.D1_PROXY_SECRET = "secret";
     expect(isKVConfigured()).toBe(false);
   });
 
-  it("returns false when CLOUDFLARE_KV_NAMESPACE_ID is missing", () => {
-    process.env.CLOUDFLARE_ACCOUNT_ID = "acct";
-    process.env.CLOUDFLARE_API_TOKEN = "tok";
+  it("returns false when D1_PROXY_SECRET is missing", () => {
+    process.env.D1_PROXY_URL = "https://worker.example.com";
     expect(isKVConfigured()).toBe(false);
   });
 
-  it("returns false when CLOUDFLARE_API_TOKEN is missing", () => {
-    process.env.CLOUDFLARE_ACCOUNT_ID = "acct";
-    process.env.CLOUDFLARE_KV_NAMESPACE_ID = "ns";
+  it("returns false when all env vars are missing or empty", () => {
     expect(isKVConfigured()).toBe(false);
-  });
-
-  it("returns false when all env vars are missing", () => {
-    expect(isKVConfigured()).toBe(false);
-  });
-
-  it("returns false when env vars are empty strings", () => {
-    process.env.CLOUDFLARE_ACCOUNT_ID = "";
-    process.env.CLOUDFLARE_KV_NAMESPACE_ID = "";
-    process.env.CLOUDFLARE_API_TOKEN = "";
+    process.env.D1_PROXY_URL = "";
+    process.env.D1_PROXY_SECRET = "";
     expect(isKVConfigured()).toBe(false);
   });
 });
-
-// ─── kvPutLink ──────────────────────────────────────────────────────────────
 
 describe("kvPutLink", () => {
   beforeEach(() => mockFetch.mockReset());
@@ -95,43 +73,28 @@ describe("kvPutLink", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("sends correct PUT request with JSON body", async () => {
-    setEnv();
+  it("sends POST /api/kv-sync put request", async () => {
+    setEnv({ D1_PROXY_URL: "https://zhe-edge-test.workers.dev/" });
     mockFetch.mockResolvedValueOnce({ ok: true });
 
     await kvPutLink("my-slug", sampleData);
 
     expect(mockFetch).toHaveBeenCalledOnce();
     const [url, init] = unwrap(mockFetch.mock.calls[0]);
-
-    expect(url).toBe(`${BASE_URL}/values/my-slug`);
-    expect(init.method).toBe("PUT");
+    expect(url).toBe("https://zhe-edge-test.workers.dev/api/kv-sync");
+    expect(init.method).toBe("POST");
     expect(init.headers).toEqual({
-      Authorization: "Bearer test-api-token",
+      Authorization: "Bearer test-d1-proxy-secret",
       "Content-Type": "application/json",
     });
-    expect(JSON.parse(init.body)).toEqual(sampleData);
+    expect(JSON.parse(init.body)).toEqual({ action: "put", slug: "my-slug", data: sampleData });
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it("URL-encodes the slug", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    await kvPutLink("hello world/test", sampleData);
-
-    const [url] = unwrap(mockFetch.mock.calls[0]);
-    expect(url).toBe(`${BASE_URL}/values/hello%20world%2Ftest`);
-  });
-
-  it("logs error but does not throw on non-ok response", async () => {
+  it("logs error without throwing on non-ok response or network error", async () => {
     setEnv();
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 403,
-      text: async () => "Forbidden",
-    });
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 403, text: async () => "Forbidden" });
 
     await expect(kvPutLink("slug", sampleData)).resolves.toBeUndefined();
     expect(consoleSpy).toHaveBeenCalledWith(
@@ -139,14 +102,8 @@ describe("kvPutLink", () => {
       403,
       "Forbidden",
     );
-    consoleSpy.mockRestore();
-  });
 
-  it("logs error but does not throw on network failure", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mockFetch.mockRejectedValueOnce(new Error("Network error"));
-
     await expect(kvPutLink("slug", sampleData)).resolves.toBeUndefined();
     expect(consoleSpy).toHaveBeenCalledWith(
       expect.stringContaining("KV put error"),
@@ -154,44 +111,7 @@ describe("kvPutLink", () => {
     );
     consoleSpy.mockRestore();
   });
-
-  it("appends expiration query param when expiresAt is in the future", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const futureMs = Date.now() + 3_600_000; // 1 hour from now
-    const data: KVLinkData = { id: 1, originalUrl: "https://example.com", expiresAt: futureMs };
-    await kvPutLink("exp-slug", data);
-
-    const [url] = unwrap(mockFetch.mock.calls[0]);
-    expect(url).toBe(`${BASE_URL}/values/exp-slug?expiration=${Math.floor(futureMs / 1000)}`);
-  });
-
-  it("does not append expiration when expiresAt is null", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    await kvPutLink("no-exp", { id: 1, originalUrl: "https://example.com", expiresAt: null });
-
-    const [url] = unwrap(mockFetch.mock.calls[0]);
-    expect(url).toBe(`${BASE_URL}/values/no-exp`);
-    expect(url).not.toContain("expiration");
-  });
-
-  it("does not append expiration when expiresAt is in the past", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const pastMs = Date.now() - 3_600_000; // 1 hour ago
-    await kvPutLink("past-slug", { id: 1, originalUrl: "https://example.com", expiresAt: pastMs });
-
-    const [url] = unwrap(mockFetch.mock.calls[0]);
-    expect(url).toBe(`${BASE_URL}/values/past-slug`);
-    expect(url).not.toContain("expiration");
-  });
 });
-
-// ─── kvDeleteLink ───────────────────────────────────────────────────────────
 
 describe("kvDeleteLink", () => {
   beforeEach(() => mockFetch.mockReset());
@@ -202,7 +122,7 @@ describe("kvDeleteLink", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("sends correct DELETE request", async () => {
+  it("sends POST /api/kv-sync delete request", async () => {
     setEnv();
     mockFetch.mockResolvedValueOnce({ ok: true });
 
@@ -210,38 +130,24 @@ describe("kvDeleteLink", () => {
 
     expect(mockFetch).toHaveBeenCalledOnce();
     const [url, init] = unwrap(mockFetch.mock.calls[0]);
-
-    expect(url).toBe(`${BASE_URL}/values/my-slug`);
-    expect(init.method).toBe("DELETE");
-    expect(init.headers).toEqual({
-      Authorization: "Bearer test-api-token",
-    });
-    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(url).toBe("https://zhe-edge-test.workers.dev/api/kv-sync");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({ action: "delete", slug: "my-slug" });
   });
 
-  it("logs error but does not throw on non-ok response", async () => {
+  it("logs error without throwing on non-ok response or network error", async () => {
     setEnv();
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 404,
-      text: async () => "Not Found",
-    });
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => "Err" });
 
     await expect(kvDeleteLink("slug")).resolves.toBeUndefined();
     expect(consoleSpy).toHaveBeenCalledWith(
       expect.stringContaining("KV delete failed"),
-      404,
-      "Not Found",
+      500,
+      "Err",
     );
-    consoleSpy.mockRestore();
-  });
 
-  it("logs error but does not throw on network failure", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mockFetch.mockRejectedValueOnce(new Error("timeout"));
-
     await expect(kvDeleteLink("slug")).resolves.toBeUndefined();
     expect(consoleSpy).toHaveBeenCalledWith(
       expect.stringContaining("KV delete error"),
@@ -251,360 +157,118 @@ describe("kvDeleteLink", () => {
   });
 });
 
-// ─── kvBulkPutLinks ─────────────────────────────────────────────────────────
-
 describe("kvBulkPutLinks", () => {
   beforeEach(() => mockFetch.mockReset());
   afterEach(() => clearEnv());
 
-  it("returns zeros when KV is not configured", async () => {
-    const result = await kvBulkPutLinks([{ slug: "a", data: sampleData }]);
-    expect(result).toEqual({ success: 0, failed: 0 });
-    expect(mockFetch).not.toHaveBeenCalled();
-  });
-
-  it("returns zeros for empty entries array", async () => {
-    setEnv();
-    const result = await kvBulkPutLinks([]);
-    expect(result).toEqual({ success: 0, failed: 0 });
-    expect(mockFetch).not.toHaveBeenCalled();
-  });
-
-  it("sends correct bulk PUT request", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const entries = [
-      { slug: "slug-a", data: { id: 1, originalUrl: "https://a.com", expiresAt: null } },
-      { slug: "slug-b", data: { id: 2, originalUrl: "https://b.com", expiresAt: 1700000000000 } },
-    ];
-
-    const result = await kvBulkPutLinks(entries);
-
-    expect(mockFetch).toHaveBeenCalledOnce();
-    const [url, init] = unwrap(mockFetch.mock.calls[0]);
-
-    expect(url).toBe(`${BASE_URL}/bulk`);
-    expect(init.method).toBe("PUT");
-    expect(init.headers).toEqual({
-      Authorization: "Bearer test-api-token",
-      "Content-Type": "application/json",
+  it("returns zeros when not configured or empty", async () => {
+    expect(await kvBulkPutLinks([{ slug: "a", data: sampleData }])).toEqual({
+      success: 0,
+      failed: 0,
     });
-
-    const body = JSON.parse(init.body);
-    expect(body).toEqual([
-      { key: "slug-a", value: JSON.stringify(unwrap(entries[0]).data) },
-      { key: "slug-b", value: JSON.stringify(unwrap(entries[1]).data) },
-    ]);
-    expect(init.signal).toBeInstanceOf(AbortSignal);
-
-    expect(result).toEqual({ success: 2, failed: 0 });
+    setEnv();
+    expect(await kvBulkPutLinks([])).toEqual({ success: 0, failed: 0 });
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("counts failed entries on non-ok response", async () => {
+  it("sends bulk-put chunks and aggregates counts", async () => {
     setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      text: async () => "Internal Server Error",
+      ok: true,
+      json: async () => ({ success: true, synced: 2, failed: 0 }),
     });
 
     const entries = [
       { slug: "a", data: sampleData },
-      { slug: "b", data: sampleData },
+      { slug: "b", data: { id: 2, originalUrl: "https://b.com", expiresAt: 1700000000000 } },
     ];
     const result = await kvBulkPutLinks(entries);
 
-    expect(result).toEqual({ success: 0, failed: 2 });
-    expect(consoleSpy).toHaveBeenCalled();
-    consoleSpy.mockRestore();
+    expect(result).toEqual({ success: 2, failed: 0 });
+    const [url, init] = unwrap(mockFetch.mock.calls[0]);
+    expect(url).toBe("https://zhe-edge-test.workers.dev/api/kv-sync");
+    expect(JSON.parse(init.body)).toEqual({ action: "bulk-put", entries });
   });
 
-  it("counts failed entries on network error", async () => {
+  it("counts failures on non-ok response or network error", async () => {
     setEnv();
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockRejectedValueOnce(new Error("network down"));
-
-    const entries = [{ slug: "x", data: sampleData }];
-    const result = await kvBulkPutLinks(entries);
-
-    expect(result).toEqual({ success: 0, failed: 1 });
-    expect(consoleSpy).toHaveBeenCalled();
-    consoleSpy.mockRestore();
-  });
-
-  it("includes expiration field when expiresAt is in the future", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const futureMs = Date.now() + 7_200_000; // 2 hours from now
-    const entries = [
-      {
-        slug: "no-exp",
-        data: { id: 1, originalUrl: "https://a.com", expiresAt: null } as KVLinkData,
-      },
-      {
-        slug: "has-exp",
-        data: { id: 2, originalUrl: "https://b.com", expiresAt: futureMs } as KVLinkData,
-      },
-    ];
-
-    await kvBulkPutLinks(entries);
-
-    const body = JSON.parse(unwrap(unwrap(mockFetch.mock.calls[0])[1]).body);
-    expect(body[0]).toEqual({ key: "no-exp", value: JSON.stringify(unwrap(entries[0]).data) });
-    expect(body[1]).toEqual({
-      key: "has-exp",
-      value: JSON.stringify(unwrap(entries[1]).data),
-      expiration: Math.floor(futureMs / 1000),
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => "Err" });
+    expect(await kvBulkPutLinks([{ slug: "a", data: sampleData }])).toEqual({
+      success: 0,
+      failed: 1,
     });
-  });
 
-  it("omits expiration field when expiresAt is null", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const entries = [
-      { slug: "a", data: { id: 1, originalUrl: "https://a.com", expiresAt: null } as KVLinkData },
-    ];
-
-    await kvBulkPutLinks(entries);
-
-    const body = JSON.parse(unwrap(unwrap(mockFetch.mock.calls[0])[1]).body);
-    expect(body[0]).toEqual({ key: "a", value: JSON.stringify(unwrap(entries[0]).data) });
-    expect(body[0]).not.toHaveProperty("expiration");
-  });
-
-  it("omits expiration field when expiresAt is in the past", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const pastMs = Date.now() - 3_600_000; // 1 hour ago
-    const entries = [
-      {
-        slug: "old",
-        data: { id: 1, originalUrl: "https://old.com", expiresAt: pastMs } as KVLinkData,
-      },
-    ];
-
-    await kvBulkPutLinks(entries);
-
-    const body = JSON.parse(unwrap(unwrap(mockFetch.mock.calls[0])[1]).body);
-    expect(body[0]).not.toHaveProperty("expiration");
+    mockFetch.mockRejectedValueOnce(new Error("down"));
+    expect(await kvBulkPutLinks([{ slug: "b", data: sampleData }])).toEqual({
+      success: 0,
+      failed: 1,
+    });
+    consoleSpy.mockRestore();
   });
 });
 
-// ─── kvListKeys ─────────────────────────────────────────────────────────────
-
-describe("kvListKeys", () => {
+describe("kvFullSync", () => {
   beforeEach(() => mockFetch.mockReset());
   afterEach(() => clearEnv());
 
-  it("returns empty array when KV is not configured", async () => {
-    const result = await kvListKeys();
-    expect(result).toEqual({ keys: [], error: false });
-    expect(mockFetch).not.toHaveBeenCalled();
+  it("returns error when not configured", async () => {
+    const res = await kvFullSync();
+    expect(res.error).toBe("KV not configured");
   });
 
-  it("sends correct GET request and returns key names", async () => {
+  it("returns Worker full-sync summary", async () => {
     setEnv();
     mockFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         success: true,
-        result: [{ name: "slug-a" }, { name: "slug-b" }],
-        result_info: {},
+        synced: 10,
+        failed: 0,
+        deleted: 2,
+        total: 10,
+        durationMs: 55,
       }),
     });
-
-    const result = await kvListKeys();
-
-    expect(mockFetch).toHaveBeenCalledOnce();
-    const [url, init] = unwrap(mockFetch.mock.calls[0]);
-
-    expect(url).toBe(`${BASE_URL}/keys`);
-    expect(init.method).toBe("GET");
-    expect(init.headers).toEqual({
-      Authorization: "Bearer test-api-token",
-    });
-    expect(init.signal).toBeInstanceOf(AbortSignal);
-
-    expect(result).toEqual({ keys: ["slug-a", "slug-b"], error: false });
+    const res = await kvFullSync();
+    expect(res).toEqual({ synced: 10, failed: 0, deleted: 2, total: 10, durationMs: 55 });
   });
 
-  it("handles pagination via cursor", async () => {
+  it("returns error on non-ok response or network exception", async () => {
     setEnv();
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          success: true,
-          result: [{ name: "key-1" }, { name: "key-2" }],
-          result_info: { cursor: "cursor-abc" },
-        }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          success: true,
-          result: [{ name: "key-3" }],
-          result_info: {},
-        }),
-      });
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => "fail" });
+    const res1 = await kvFullSync();
+    expect(res1.error).toContain("500");
 
-    const result = await kvListKeys();
-
-    expect(mockFetch).toHaveBeenCalledTimes(2);
-
-    // First call should not have cursor
-    const [url1] = unwrap(mockFetch.mock.calls[0]);
-    expect(url1).toBe(`${BASE_URL}/keys`);
-
-    // Second call should have cursor
-    const [url2] = unwrap(mockFetch.mock.calls[1]);
-    expect(url2).toBe(`${BASE_URL}/keys?cursor=cursor-abc`);
-
-    expect(result).toEqual({ keys: ["key-1", "key-2", "key-3"], error: false });
-  });
-
-  it("returns error flag on non-ok response", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      text: async () => "Internal Server Error",
-    });
-
-    const result = await kvListKeys();
-
-    expect(result).toEqual({ keys: [], error: true });
-    expect(consoleSpy).toHaveBeenCalledWith("KV list keys failed:", 500, "Internal Server Error");
-    consoleSpy.mockRestore();
-  });
-
-  it("returns error flag on unsuccessful response", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        success: false,
-        result: [],
-      }),
-    });
-
-    const result = await kvListKeys();
-
-    expect(result).toEqual({ keys: [], error: true });
-    expect(consoleSpy).toHaveBeenCalledWith("KV list keys returned unsuccessful response");
-    consoleSpy.mockRestore();
-  });
-
-  it("returns error flag on network error", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockRejectedValueOnce(new Error("network failure"));
-
-    const result = await kvListKeys();
-
-    expect(result).toEqual({ keys: [], error: true });
-    expect(consoleSpy).toHaveBeenCalledWith("KV list keys error:", expect.any(Error));
-    consoleSpy.mockRestore();
-  });
-
-  it("returns collected keys with error flag if pagination fails midway", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          success: true,
-          result: [{ name: "key-1" }],
-          result_info: { cursor: "next-cursor" },
-        }),
-      })
-      .mockRejectedValueOnce(new Error("timeout"));
-
-    const result = await kvListKeys();
-
-    // Should return keys collected before the error, with error flag
-    expect(result).toEqual({ keys: ["key-1"], error: true });
-    consoleSpy.mockRestore();
+    mockFetch.mockRejectedValueOnce(new Error("timeout"));
+    const res2 = await kvFullSync();
+    expect(res2.error).toBe("timeout");
   });
 });
 
-// ─── kvBulkDeleteLinks ──────────────────────────────────────────────────────
-
-describe("kvBulkDeleteLinks", () => {
+describe("kvGetStatus", () => {
   beforeEach(() => mockFetch.mockReset());
   afterEach(() => clearEnv());
 
-  it("returns zeros when KV is not configured", async () => {
-    const result = await kvBulkDeleteLinks(["slug-a", "slug-b"]);
-    expect(result).toEqual({ success: 0, failed: 0 });
-    expect(mockFetch).not.toHaveBeenCalled();
+  it("returns null when not configured", async () => {
+    expect(await kvGetStatus()).toEqual({ kvKeyCount: null });
   });
 
-  it("returns zeros for empty slugs array", async () => {
+  it("returns kvKeyCount from Worker /api/kv-status", async () => {
     setEnv();
-    const result = await kvBulkDeleteLinks([]);
-    expect(result).toEqual({ success: 0, failed: 0 });
-    expect(mockFetch).not.toHaveBeenCalled();
-  });
-
-  it("sends correct bulk DELETE request", async () => {
-    setEnv();
-    mockFetch.mockResolvedValueOnce({ ok: true });
-
-    const result = await kvBulkDeleteLinks(["slug-a", "slug-b", "slug-c"]);
-
-    expect(mockFetch).toHaveBeenCalledOnce();
-    const [url, init] = unwrap(mockFetch.mock.calls[0]);
-
-    expect(url).toBe(`${BASE_URL}/bulk`);
-    expect(init.method).toBe("DELETE");
-    expect(init.headers).toEqual({
-      Authorization: "Bearer test-api-token",
-      "Content-Type": "application/json",
-    });
-    expect(JSON.parse(init.body)).toEqual(["slug-a", "slug-b", "slug-c"]);
-    expect(init.signal).toBeInstanceOf(AbortSignal);
-
-    expect(result).toEqual({ success: 3, failed: 0 });
-  });
-
-  it("counts failed entries on non-ok response", async () => {
-    setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      text: async () => "Internal Server Error",
+      ok: true,
+      json: async () => ({ success: true, kvKeyCount: 18 }),
     });
-
-    const result = await kvBulkDeleteLinks(["a", "b"]);
-
-    expect(result).toEqual({ success: 0, failed: 2 });
-    expect(consoleSpy).toHaveBeenCalledWith(
-      "KV bulk delete failed (batch 0):",
-      500,
-      "Internal Server Error",
-    );
-    consoleSpy.mockRestore();
+    expect(await kvGetStatus()).toEqual({ kvKeyCount: 18 });
   });
 
-  it("counts failed entries on network error", async () => {
+  it("returns error flag on HTTP failure or network exception", async () => {
     setEnv();
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockFetch.mockRejectedValueOnce(new Error("network down"));
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+    expect(await kvGetStatus()).toEqual({ kvKeyCount: null, error: true });
 
-    const result = await kvBulkDeleteLinks(["x", "y", "z"]);
-
-    expect(result).toEqual({ success: 0, failed: 3 });
-    expect(consoleSpy).toHaveBeenCalledWith("KV bulk delete error (batch 0):", expect.any(Error));
-    consoleSpy.mockRestore();
+    mockFetch.mockRejectedValueOnce(new Error("offline"));
+    expect(await kvGetStatus()).toEqual({ kvKeyCount: null, error: true });
   });
 });

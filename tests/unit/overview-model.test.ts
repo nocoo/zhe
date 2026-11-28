@@ -1,12 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { CronHistoryEntry } from "@/lib/cron-history";
 import {
   buildClickTrend,
   buildFileTypeBreakdown,
   buildUploadTrend,
   type ClickTrendPoint,
-  deriveWorkerHealth,
   formatClickCount,
   formatStorageSize,
   type OverviewStats,
@@ -192,64 +190,13 @@ describe("overview model", () => {
     expect(entry.slug).toBe("abc");
   });
 
-  // ---- deriveWorkerHealth ----
-  describe("deriveWorkerHealth", () => {
-    function makeEntry(overrides: Partial<CronHistoryEntry> = {}): CronHistoryEntry {
-      return {
-        timestamp: "2026-03-01T10:00:00Z",
-        status: "success",
-        synced: 10,
-        failed: 0,
-        total: 10,
-        durationMs: 100,
-        ...overrides,
-      };
-    }
-
-    it("returns null fields when history is empty", () => {
-      const health = deriveWorkerHealth([]);
-      expect(health.lastSyncTime).toBeNull();
-      expect(health.kvKeyCount).toBeNull();
-    });
-
-    it("derives health from successful entries", () => {
-      const entries = [
-        makeEntry({ timestamp: "2026-03-01T10:15:00Z", total: 42 }),
-        makeEntry({ timestamp: "2026-03-01T10:00:00Z", total: 40 }),
-      ];
-      const health = deriveWorkerHealth(entries);
-
-      expect(health.lastSyncTime).toBe("2026-03-01T10:15:00Z");
-      expect(health.kvKeyCount).toBe(42);
-    });
-
-    it("finds first successful entry when latest is error", () => {
-      const entries: CronHistoryEntry[] = [
-        makeEntry({ timestamp: "2026-03-01T10:30:00Z", status: "error", total: 0 }),
-        makeEntry({ timestamp: "2026-03-01T10:15:00Z", status: "success", total: 42 }),
-      ];
-      const health = deriveWorkerHealth(entries);
-
-      expect(health.lastSyncTime).toBe("2026-03-01T10:15:00Z");
-      expect(health.kvKeyCount).toBe(42);
-    });
-
-    it("returns null lastSyncTime when all entries are errors", () => {
-      const entries = [
-        makeEntry({ status: "error", total: 0 }),
-        makeEntry({ status: "error", total: 0 }),
-      ];
-      const health = deriveWorkerHealth(entries);
-
-      expect(health.lastSyncTime).toBeNull();
-      expect(health.kvKeyCount).toBeNull();
-    });
-
+  describe("WorkerHealthStatus", () => {
     it("WorkerHealthStatus type is well-defined", () => {
       const status: WorkerHealthStatus = {
-        lastSyncTime: "2026-03-01T10:00:00Z",
+        mode: "edge",
         kvKeyCount: 50,
       };
+      expect(status.mode).toBe("edge");
       expect(status.kvKeyCount).toBe(50);
     });
   });

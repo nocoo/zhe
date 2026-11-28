@@ -2,7 +2,6 @@
 
 import { getScopedDB } from "@/lib/auth-context";
 import { type KVLinkData, kvBulkPutLinks } from "@/lib/kv/client";
-import { markKVDirty } from "@/lib/kv/dirty";
 
 import {
   type ExportedLink,
@@ -82,7 +81,6 @@ export async function importLinks(
 
     // Fire-and-forget: batch sync all created links to KV for edge redirect caching
     if (kvEntries.length > 0) {
-      markKVDirty();
       void kvBulkPutLinks(kvEntries);
     }
 

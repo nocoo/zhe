@@ -2,7 +2,7 @@
  * L2 API E2E Tests for GET /api/worker-status
  *
  * Tests the worker status endpoint via real HTTP against a running
- * Next.js dev server. Validates auth guard and response structure.
+ * Next.js server. Validates auth guard and response structure.
  */
 import { describe, expect, it } from "vitest";
 import { apiGet, apiGetAuth, jsonResponse } from "./helpers/http";
@@ -19,13 +19,12 @@ describe("GET /api/worker-status", () => {
   it("returns worker health for authenticated requests", async () => {
     const res = await apiGetAuth("/api/worker-status");
     const { status, body } = await jsonResponse<{
-      lastSyncTime: string | null;
+      mode: string;
       kvKeyCount: number | null;
     }>(res);
 
     expect(status).toBe(200);
-    // The response should have the expected shape (values may be null)
-    expect(body).toHaveProperty("lastSyncTime");
+    expect(body.mode).toBe("edge");
     expect(body).toHaveProperty("kvKeyCount");
   });
 });

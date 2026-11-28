@@ -55,7 +55,7 @@ function makeStats(overrides: Partial<OverviewStats> = {}): OverviewStats {
 
 function makeWorkerHealth(overrides: Partial<WorkerHealthStatus> = {}): WorkerHealthStatus {
   return {
-    lastSyncTime: "2026-03-01T12:00:00.000Z",
+    mode: "edge",
     kvKeyCount: 42,
     ...overrides,
   };

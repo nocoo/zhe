@@ -85,51 +85,6 @@ async function object(
   }
   return new Response("Unsupported method", { status: 405 });
 }
-async function kv(request: Request, env: LocalEnv, url: URL): Promise<Response> {
-  const [, value] = url.pathname.split("/values/");
-  if (value !== undefined) {
-    const key = decodeURIComponent(value);
-    if (request.method === "PUT")
-      await env.LINKS_KV.put(
-        key,
-        await request.text(),
-        url.searchParams.has("expiration")
-          ? { expiration: Number(url.searchParams.get("expiration")) }
-          : {},
-      );
-    else if (request.method === "DELETE") await env.LINKS_KV.delete(key);
-    else return new Response("Unsupported method", { status: 405 });
-    return Response.json({ success: true });
-  }
-  if (url.pathname.endsWith("/keys") && request.method === "GET") {
-    const result = await env.LINKS_KV.list({
-      ...(url.searchParams.get("cursor")
-        ? { cursor: url.searchParams.get("cursor") as string }
-        : {}),
-    });
-    return Response.json({
-      success: true,
-      result: result.keys,
-      result_info: { cursor: result.list_complete ? "" : result.cursor },
-    });
-  }
-  if (url.pathname.endsWith("/bulk")) {
-    if (request.method === "DELETE") {
-      for (const key of await request.json<string[]>()) await env.LINKS_KV.delete(key);
-    } else if (request.method === "PUT") {
-      for (const entry of await request.json<
-        Array<{ key: string; value: string; expiration?: number }>
-      >())
-        await env.LINKS_KV.put(
-          entry.key,
-          entry.value,
-          entry.expiration ? { expiration: entry.expiration } : {},
-        );
-    } else return new Response("Unsupported method", { status: 405 });
-    return Response.json({ success: true });
-  }
-  return new Response("Not found", { status: 404 });
-}
 async function resources(request: Request, env: LocalEnv): Promise<Response> {
   const url = new URL(request.url);
   if (!["127.0.0.1", "localhost"].includes(url.hostname))
@@ -139,17 +94,12 @@ async function resources(request: Request, env: LocalEnv): Promise<Response> {
     return object(request, env, url, authorized);
   if (!authorized) return new Response("Unauthorized", { status: 401 });
   if (url.pathname === "/__local/r2") return listing(request, env, url);
-  return kv(request, env, url);
+  return new Response("Not found", { status: 404 });
 }
 export default {
   async fetch(request: Request, env: LocalEnv, ctx: ExecutionContext) {
     const path = new URL(request.url).pathname;
-    if (
-      !path.startsWith("/r2/") &&
-      path !== "/upload" &&
-      !path.startsWith("/__local/") &&
-      !path.startsWith("/client/v4/")
-    )
+    if (!path.startsWith("/r2/") && path !== "/upload" && !path.startsWith("/__local/"))
       return edge.fetch(request, env, ctx);
     const response =
       request.method === "OPTIONS"

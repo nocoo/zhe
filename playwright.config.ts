@@ -96,10 +96,6 @@ export default defineConfig({
       // presigned URL without this; without it Upload UI silently never
       // starts a PUT and uploads.spec.ts hangs 30s waiting for upload-item.
       R2_USER_HASH_SALT: "local-test-salt",
-      CLOUDFLARE_API_BASE_URL: WORKER_URL,
-      CLOUDFLARE_ACCOUNT_ID: "local",
-      CLOUDFLARE_KV_NAMESPACE_ID: "local",
-      CLOUDFLARE_API_TOKEN: D1_PROXY_SECRET,
       WORKER_SECRET,
     },
   },

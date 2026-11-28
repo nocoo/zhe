@@ -5,7 +5,6 @@ import { getAuthContext, getScopedDB } from "@/lib/auth-context";
 import { getLinkBySlug, slugExists } from "@/lib/db";
 import type { Link } from "@/lib/db/schema";
 import { kvDeleteLink, kvPutLink } from "@/lib/kv/client";
-import { markKVDirty } from "@/lib/kv/dirty";
 import { generateUniqueSlug, sanitizeSlug } from "@/lib/slug";
 import type { AnalyticsStats } from "@/models/types";
 
@@ -80,7 +79,6 @@ export async function createLink(input: CreateLinkInput): Promise<ActionResult<L
     }
 
     // Fire-and-forget: sync to Cloudflare KV for edge redirect caching
-    markKVDirty();
     void kvPutLink(link.slug, {
       id: link.id,
       originalUrl: link.originalUrl,
@@ -146,7 +144,6 @@ export async function deleteLink(linkId: number): Promise<ActionResult> {
     }
 
     // Fire-and-forget: remove from Cloudflare KV
-    markKVDirty();
     if (linkBeforeDelete) {
       void kvDeleteLink(linkBeforeDelete.slug);
     }
@@ -260,7 +257,6 @@ export async function updateLink(
     }
 
     // Fire-and-forget: sync updated link to Cloudflare KV
-    markKVDirty();
     void kvPutLink(updated.slug, {
       id: updated.id,
       originalUrl: updated.originalUrl,

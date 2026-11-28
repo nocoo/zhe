@@ -8,7 +8,6 @@ import {
   slugExists,
 } from "@/lib/db";
 import { kvPutLink } from "@/lib/kv/client";
-import { markKVDirty } from "@/lib/kv/dirty";
 import { generateUniqueSlug, sanitizeSlug } from "@/lib/slug";
 import { resolvePublicOrigin } from "@/lib/url";
 import { buildOpenApiSpec, checkRateLimit, validateWebhookPayload } from "@/models/webhook";
@@ -210,7 +209,6 @@ export async function POST(request: Request, context: { params: Promise<{ token:
   });
 
   // Fire-and-forget: sync to Cloudflare KV for edge redirect caching
-  markKVDirty();
   void kvPutLink(link.slug, {
     id: link.id,
     originalUrl: link.originalUrl,

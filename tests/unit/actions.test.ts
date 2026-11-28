@@ -87,11 +87,6 @@ vi.mock("@/lib/kv/client", () => ({
   kvDeleteLink: (...args: unknown[]) => mockKvDeleteLink(...args),
 }));
 
-const mockMarkKVDirty = vi.fn();
-vi.mock("@/lib/kv/dirty", () => ({
-  markKVDirty: (...args: unknown[]) => mockMarkKVDirty(...args),
-}));
-
 // Suppress console.error noise from catch blocks
 vi.spyOn(console, "error").mockImplementation(() => {});
 
@@ -482,7 +477,6 @@ describe("actions/links — uncovered paths", () => {
       const result = await deleteLink(1);
 
       expect(result).toEqual({ success: true });
-      expect(mockMarkKVDirty).toHaveBeenCalled();
       await vi.waitFor(() => {
         expect(mockKvDeleteLink).toHaveBeenCalledWith("del-slug");
       });
@@ -703,7 +697,6 @@ describe("actions/links — uncovered paths", () => {
       const result = await updateLink(1, { slug: "new-slug" });
 
       expect(result.success).toBe(true);
-      expect(mockMarkKVDirty).toHaveBeenCalled();
       await vi.waitFor(() => {
         expect(mockKvDeleteLink).toHaveBeenCalledWith("old-slug");
         expect(mockKvPutLink).toHaveBeenCalledWith("new-slug", expect.any(Object));

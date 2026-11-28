@@ -1,8 +1,7 @@
 "use client";
 
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
-import { Clock, Database } from "@nocoo/basalt/icons";
-import { formatRelativeTime } from "@/lib/utils";
+import { Database, Globe } from "@nocoo/basalt/icons";
 import type { WorkerHealthStatus } from "@/models/overview";
 import { StatCard, StatSkeleton } from "./charts";
 
@@ -37,12 +36,7 @@ export function KVCacheSection({
   return (
     <SectionRule title="KV 缓存" data-testid="section-kv">
       <div className="grid grid-cols-2 gap-3 md:gap-4">
-        <StatCard
-          label="最近同步"
-          value={health.lastSyncTime ? formatRelativeTime(health.lastSyncTime) : "暂无"}
-          icon={Clock}
-          index={0}
-        />
+        <StatCard label="运行模式" value="纯边缘直连" icon={Globe} index={0} />
         <StatCard
           label="KV 键数"
           value={health.kvKeyCount !== null ? String(health.kvKeyCount) : "—"}
