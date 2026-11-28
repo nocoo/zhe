@@ -284,7 +284,6 @@ jobs:
           load: true
           tags: zhe-container-smoke
           cache-from: type=gha,scope=zhe-web
-          cache-to: type=gha,mode=max,scope=zhe-web
       - name: Verify isolated runtime
         run: |
           docker run -d --name zhe-container-smoke --network none zhe-container-smoke
