@@ -39,13 +39,14 @@ describe("Docker deployment contract", () => {
     expect(workflow.jobs.quality.uses).toBe("./.github/workflows/quality-slots.yml");
     expect(workflow.jobs.deploy.needs).toEqual(["quality"]);
     expect(workflow.jobs.deploy.uses).toBe(
-      "nocoo/base-ci/.github/workflows/deploy-docker.yml@9933a7461a312cfaac526ccc5907357a7e3f669a",
+      "nocoo/base-ci/.github/workflows/deploy-docker.yml@88a1b548af2b2243e4e5a6b0e9f083868a2f746f",
     );
+    expect(workflow.jobs.deploy.with.environment).toBe("production");
     expect(JSON.parse(workflow.jobs.deploy.with.images)).toEqual([
       { image: "ghcr.io/nocoo/zhe", service: "web" },
     ]);
     expect(workflow.jobs.deploy.with["deploy-directory"]).toBe("/data/zhe");
-    expect(workflow.jobs.deploy.secrets).not.toHaveProperty("BUILD_ARGS");
+    expect(workflow.jobs.deploy.secrets).toBeUndefined();
     expect(workflow.jobs.deploy.with["remote-verify-command"]).toContain(
       "'http://127.0.0.1:17006'",
     );
