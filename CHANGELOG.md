@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.4.0] - 2026-11-29
+
+### Added
+- Resolve short links, 404s, and click analytics at the edge
+
+### Changed
+- Batch dashboard, overview, and R2 GC queries
+- Restore stable actions context and stop idle background polling
+- Route local dev and tests through Wrangler Worker and strip proxy.ts redirects
+- Bump vite 8.3.8 → 8.4.0
+- Bump @vitest/coverage-v8 5.1.1 → 5.1.2
+- Bump vitest 5.1.1 → 5.1.2
+- Bump @types/react 19.3.0 → 19.3.3
+- Bump @types/node 26.6.6 → 26.6.11
+- Bump @biomejs/biome 2.6.8 → 2.6.9
+- Bump @aws-sdk/client-s3 and @aws-sdk/s3-request-presigner 3.1173.0 → 3.1178.0
+- Bump ai 7.0.178 → 7.0.183
+- Bump @ai-sdk/openai 4.0.122 → 4.0.125
+- Bump @ai-sdk/anthropic 4.0.107 → 4.0.110
+- Prune DOM view/branch tests and enforce 90/85 thresholds
+- Enable PR concurrency cancellation and upgrade base-ci to v2026.25
+- Migrate to unified pipeline.yml (base-ci v2026.24)
+- Upgrade base-ci to v2026.20
+- Bump base-ci pins to v2026.19
+- Consolidate L4 Playwright specs, parallelize workers, and bump base-ci to v2026.18 (#1137)
+- Streamline L1 unit, move api and integration tests to L3, set 80% L1 floor
+- Move container smoke into P1: Package slot
+- Exclude view tests and guard focus/empty runs
+- Trim L4 Playwright E2E to core Chromium journeys
+- Bump base-ci to v2026.16
+
+### Removed
+- Remove legacy analytics/KV leftovers and update docs
+- Route KV writes through Worker native binding and remove cron full-sync
+- Remove KV connector-cache and redundant connector auth query
+- Drop redundant GHA cache-to export already handled by D2
+- Align workflows to base-ci v2026.17 and drop next build from S1
+- Remove residual view tests and add direct viewmodel/motion tests
+
 ## [v2.3.11] - 2026-11-23
 
 ### Changed
