@@ -22,13 +22,9 @@ export async function getDashboardData(): Promise<ActionResult<DashboardData>> {
       return { success: false, error: "Unauthorized" };
     }
 
-    const [links, tags, linkTags] = await Promise.all([
-      db.getLinks(),
-      db.getTags(),
-      db.getLinkTags(),
-    ]);
+    const data = await db.getDashboardData();
 
-    return { success: true, data: { links, tags, linkTags } };
+    return { success: true, data };
   } catch (error) {
     console.error("Failed to get dashboard data:", error);
     return { success: false, error: "Failed to get dashboard data" };

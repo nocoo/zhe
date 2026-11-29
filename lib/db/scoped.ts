@@ -33,6 +33,7 @@ import type {
 } from "./schema";
 import * as analyticsOps from "./scoped/analytics";
 import * as apiKeysOps from "./scoped/api-keys";
+import * as dashboardOps from "./scoped/dashboard";
 import * as foldersOps from "./scoped/folders";
 import * as ideasOps from "./scoped/ideas";
 import * as linksOps from "./scoped/links";
@@ -92,6 +93,10 @@ export class ScopedDB {
 
   search(query: string, source: SearchFilter = "all", limit = 20, offset = 0) {
     return searchOps.searchResources(this.userId, query, source, limit, offset);
+  }
+
+  getDashboardData() {
+    return dashboardOps.getDashboardData(this.userId);
   }
 
   // ---- Links ------------------------------------------------

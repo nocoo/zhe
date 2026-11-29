@@ -2,7 +2,7 @@
  * Overview stats for ScopedDB (cross-domain aggregates).
  */
 
-import { executeD1Query } from "../d1-client";
+import { executeD1Batch } from "../d1-client";
 
 export interface OverviewStats {
   totalLinks: number;
@@ -28,57 +28,57 @@ async function fetchOverviewRows(userId: string) {
   const analyticsJoin = "FROM analytics a JOIN links l ON a.link_id = l.id WHERE l.user_id = ?";
   const analyticsParams = [userId];
 
-  return Promise.all([
-    executeD1Query<Record<string, unknown>>(
-      "SELECT COUNT(*) AS total_links, COALESCE(SUM(clicks), 0) AS total_clicks FROM links WHERE user_id = ?",
-      [userId],
-    ),
-    executeD1Query<Record<string, unknown>>(
-      "SELECT slug, original_url, clicks FROM links WHERE user_id = ? ORDER BY clicks DESC",
-      [userId],
-    ),
-    executeD1Query<Record<string, unknown>>(
-      "SELECT COUNT(*) AS total_uploads, COALESCE(SUM(file_size), 0) AS total_storage FROM uploads WHERE user_id = ?",
-      [userId],
-    ),
-    executeD1Query<Record<string, unknown>>(
-      `SELECT date(created_at / 1000, 'unixepoch') as date, COUNT(*) as uploads FROM uploads WHERE user_id = ? GROUP BY date ORDER BY date ASC`,
-      [userId],
-    ),
-    executeD1Query<Record<string, unknown>>(
-      "SELECT file_type, COUNT(*) as count FROM uploads WHERE user_id = ? GROUP BY file_type",
-      [userId],
-    ),
-    executeD1Query<Record<string, unknown>>(
-      `SELECT date(a.created_at / 1000, 'unixepoch') as date, COUNT(*) as clicks, SUM(CASE WHEN a.source = 'origin' OR a.source IS NULL THEN 1 ELSE 0 END) as origin_clicks, SUM(CASE WHEN a.source = 'worker' THEN 1 ELSE 0 END) as worker_clicks ${analyticsJoin} GROUP BY date ORDER BY date ASC`,
-      analyticsParams,
-    ),
-    executeD1Query<Record<string, unknown>>(
-      `SELECT a.device, COUNT(*) as count ${analyticsJoin} AND a.device IS NOT NULL GROUP BY a.device`,
-      analyticsParams,
-    ),
-    executeD1Query<Record<string, unknown>>(
-      `SELECT a.browser, COUNT(*) as count ${analyticsJoin} AND a.browser IS NOT NULL GROUP BY a.browser`,
-      analyticsParams,
-    ),
-    executeD1Query<Record<string, unknown>>(
-      `SELECT a.os, COUNT(*) as count ${analyticsJoin} AND a.os IS NOT NULL GROUP BY a.os`,
-      analyticsParams,
-    ),
+  return executeD1Batch<Record<string, unknown>>([
+    {
+      sql: "SELECT COUNT(*) AS total_links, COALESCE(SUM(clicks), 0) AS total_clicks FROM links WHERE user_id = ?",
+      params: [userId],
+    },
+    {
+      sql: "SELECT slug, original_url, clicks FROM links WHERE user_id = ? ORDER BY clicks DESC",
+      params: [userId],
+    },
+    {
+      sql: "SELECT COUNT(*) AS total_uploads, COALESCE(SUM(file_size), 0) AS total_storage FROM uploads WHERE user_id = ?",
+      params: [userId],
+    },
+    {
+      sql: `SELECT date(created_at / 1000, 'unixepoch') as date, COUNT(*) as uploads FROM uploads WHERE user_id = ? GROUP BY date ORDER BY date ASC`,
+      params: [userId],
+    },
+    {
+      sql: "SELECT file_type, COUNT(*) as count FROM uploads WHERE user_id = ? GROUP BY file_type",
+      params: [userId],
+    },
+    {
+      sql: `SELECT date(a.created_at / 1000, 'unixepoch') as date, COUNT(*) as clicks, SUM(CASE WHEN a.source = 'origin' OR a.source IS NULL THEN 1 ELSE 0 END) as origin_clicks, SUM(CASE WHEN a.source = 'worker' THEN 1 ELSE 0 END) as worker_clicks ${analyticsJoin} GROUP BY date ORDER BY date ASC`,
+      params: analyticsParams,
+    },
+    {
+      sql: `SELECT a.device, COUNT(*) as count ${analyticsJoin} AND a.device IS NOT NULL GROUP BY a.device`,
+      params: analyticsParams,
+    },
+    {
+      sql: `SELECT a.browser, COUNT(*) as count ${analyticsJoin} AND a.browser IS NOT NULL GROUP BY a.browser`,
+      params: analyticsParams,
+    },
+    {
+      sql: `SELECT a.os, COUNT(*) as count ${analyticsJoin} AND a.os IS NOT NULL GROUP BY a.os`,
+      params: analyticsParams,
+    },
   ]);
 }
 
 export async function getOverviewStats(userId: string): Promise<OverviewStats> {
   const [
-    linkStatsRows,
-    topLinkRows,
-    uploadStatsRows,
-    uploadTrendRows,
-    fileTypeRows,
-    clickTrendRows,
-    deviceRows,
-    browserRows,
-    osRows,
+    linkStatsRows = [],
+    topLinkRows = [],
+    uploadStatsRows = [],
+    uploadTrendRows = [],
+    fileTypeRows = [],
+    clickTrendRows = [],
+    deviceRows = [],
+    browserRows = [],
+    osRows = [],
   ] = await fetchOverviewRows(userId);
 
   const totalLinks = (linkStatsRows[0]?.total_links as number) ?? 0;
