@@ -1,9 +1,39 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
-import { createLink, recordClick } from "@/lib/db";
+import { createLink } from "@/lib/db";
+import { executeD1Query } from "@/lib/db/d1-client";
 import { ScopedDB } from "@/lib/db/scoped";
 import { clearMockStorage } from "../mocks/db-storage";
 import { unwrap } from "../test-utils";
+
+async function recordClick(data: {
+  linkId: number;
+  country?: string | null;
+  city?: string | null;
+  device?: string | null;
+  browser?: string | null;
+  os?: string | null;
+  referer?: string | null;
+  source?: string | null;
+}) {
+  await executeD1Query(
+    `INSERT INTO analytics (link_id, country, city, device, browser, os, referer, source, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     RETURNING *`,
+    [
+      data.linkId,
+      data.country ?? null,
+      data.city ?? null,
+      data.device ?? null,
+      data.browser ?? null,
+      data.os ?? null,
+      data.referer ?? null,
+      data.source ?? null,
+      Date.now(),
+    ],
+  );
+  await executeD1Query("UPDATE links SET clicks = clicks + 1 WHERE id = ?", [data.linkId]);
+}
 
 const USER_A = "user-alice";
 const USER_B = "user-bob";

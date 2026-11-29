@@ -12,9 +12,9 @@ Zhe 采用 **MVVM（Model-View-ViewModel）** 分层架构，数据从数据库�
 Cloudflare D1 / R2
        │
        ▼
-lib/db/d1-client.ts ──── D1 HTTP API 底层客户端
+lib/db/d1-client.ts ──── Worker D1 代理底层客户端
        │
-       ├──▶ lib/db/index.ts ──── 公开查询（slug 查找、点击记录）
+       ├──▶ lib/db/index.ts ──── 公开/系统级查询（slug 判重、Webhook、Backy、推文缓存）
        ├──▶ lib/db/scoped.ts ─── ScopedDB（行级安全，用户数据隔离）
        │
        ▼
@@ -36,51 +36,47 @@ components/*.tsx ──────── React UI 组件
 app/(dashboard)/*.tsx ─── Next.js 页面（薄包装层）
 ```
 
-## 三层重定向架构
+## 边缘重定向架构
 
-短链接的解析经过三层缓存，逐层降级：
+短链接解析、404 与点击统计全部在 Cloudflare 边缘（`zhe-edge` Worker）完成，不回源 jp4：
 
 ```
-User → Cloudflare CDN → [Layer 1] zhe-edge Worker (KV)
-                              │ miss
-                              ▼
-                         [Layer 2] Next.js Middleware (LRU)
-                              │ miss
-                              ▼
-                         [Layer 3] D1 Database
+User → Cloudflare CDN → zhe-edge Worker (LINKS_KV)
+                              ├─ hit  → 307 重定向 + ctx.waitUntil(D1 analytics)
+                              └─ miss → 原生 D1 查询
+                                          ├─ hit  → 回填 KV + 307 + ctx.waitUntil(D1 analytics)
+                                          └─ miss / expired → 边缘渲染 404（Cache-Control: max-age=60）
 ```
 
-| 层级   | 位置                | 存储                           | 延迟  | 行为                                                                                   |
-| ------ | ------------------- | ------------------------------ | ----- | -------------------------------------------------------------------------------------- |
-| L1 KV  | Cloudflare Edge     | KV 键值对                      | ~1ms  | 命中 → 307 重定向 + fire-and-forget 分析（`source: 'worker'`）；未命中 → 透传到 origin |
-| L2 LRU | 源站 Node.js（jp4） | 进程内 Map（1000 条，60s TTL） | ~0ms  | 命中 → 307 重定向 + `waitUntil` 分析（`source: 'origin'`）；未命中 → 降级 D1           |
-| L3 D1  | Cloudflare D1       | SQLite（Worker D1 代理）       | ~50ms | 命中 → 缓存到 LRU + 307；未命中 → 缓存 null 到 LRU + 404                               |
+| 层级  | 位置            | 存储                            | 行为                                                                  |
+| ----- | --------------- | ------------------------------- | --------------------------------------------------------------------- |
+| L1 KV | Cloudflare Edge | `LINKS_KV` 键值对               | 命中 → 307 重定向 + `ctx.waitUntil` 直接写入 D1（`source: 'worker'`） |
+| L2 D1 | Cloudflare D1   | SQLite（Worker 原生 `DB` 绑定） | KV 未命中时直接查询，命中后回填 KV 并 307；未命中/过期在边缘返回 404  |
 
 **KV 同步策略**：
 
-- **行内同步**：每次链接增删改，`kvPutLink()` / `kvDeleteLink()` 通过 KV REST API fire-and-forget 写入（3s 超时）
-- **首次访问全量同步**：`actions/worker-status.ts` 在 cron history 为空时触发 `performKVSync()`，从 D1 全量覆写 KV（批量最多 10,000 条）；也可通过 `POST /api/cron/sync-kv` 手动触发
-- KV 是缓存而非数据源，短暂不一致可接受（Worker 未命中时自动降级 origin）
+- **行内写入**：每次链接增删改，`lib/kv/client.ts` 通过 Worker `/api/kv-sync`（原生 `LINKS_KV` 绑定）实时写入或删除
+- **手工补偿同步**：可通过 `bun run sync-kv` 触发 `/api/kv-sync`（`action: "full-sync"`）由 Worker 直接完成全量 D1 → KV 校对
 
 ## 目录职责
 
-| 目录          | 职责                                         | 示例                                                                                      |
-| ------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `models/`     | 纯业务逻辑，无 React/服务端依赖（15 个模块） | `links.ts`, `tags.ts`, `xray.ts`                                                          |
-| `lib/`        | 共享工具库                                   | `slug.ts`, `analytics.ts`, `metadata.ts`, `constants.ts`, `auth-context.ts`, `version.ts` |
-| `lib/db/`     | 数据库访问层                                 | `d1-client.ts`, `scoped.ts`, `index.ts`, `schema.ts`                                      |
-| `lib/kv/`     | Cloudflare KV 缓存层                         | `client.ts`（HTTP REST）, `sync.ts`（全量同步）                                           |
-| `lib/r2/`     | Cloudflare R2 对象存储                       | `client.ts`（S3 兼容客户端，预签名 URL）                                                  |
-| `actions/`    | Server Actions（`'use server'`，13 个模块）  | `links.ts`, `tags.ts`, `backy.ts`, `xray.ts`                                              |
-| `contexts/`   | React Context 状态管理                       | `dashboard-service.tsx`                                                                   |
-| `viewmodels/` | MVVM ViewModel 钩子（11 个模块）             | `useLinksViewModel.ts`, `useXrayViewModel.ts`                                             |
-| `components/` | App shell 与业务组件                         | Basalt 组合、dashboard cards、业务侧栏                                                    |
-| `app/`        | Next.js App Router 页面与路由                | `page.tsx`, `api/`, `(dashboard)/`, `(auth)/`                                             |
-| `hooks/`      | 通用 React 钩子                              | `use-mobile.tsx`                                                                          |
-| `worker/`     | Cloudflare Worker 边缘代理                   | `src/index.ts`, `wrangler.toml`                                                           |
-| `drizzle/`    | 数据库迁移文件                               | `migrations/0000-0016`                                                                    |
-| `docs/`       | 项目文档（11 篇）                            | `01-architecture.md` ~ `11-four-layer-test-plan.md`                                       |
-| `tests/`      | 测试套件                                     | `unit/`, `api/`, `components/`, `integration/`, `mocks/`, `playwright/`                   |
+| 目录          | 职责                                         | 示例                                                                      |
+| ------------- | -------------------------------------------- | ------------------------------------------------------------------------- |
+| `models/`     | 纯业务逻辑，无 React/服务端依赖（15 个模块） | `links.ts`, `tags.ts`, `xray.ts`                                          |
+| `lib/`        | 共享工具库                                   | `slug.ts`, `metadata.ts`, `constants.ts`, `auth-context.ts`, `version.ts` |
+| `lib/db/`     | 数据库访问层                                 | `d1-client.ts`, `scoped.ts`, `index.ts`, `schema.ts`                      |
+| `lib/kv/`     | Cloudflare KV 缓存层                         | `client.ts`（调用 Worker `/api/kv-sync` 与 `/api/kv-status`）             |
+| `lib/r2/`     | Cloudflare R2 对象存储                       | `client.ts`（S3 兼容客户端，预签名 URL）                                  |
+| `actions/`    | Server Actions（`'use server'`，13 个模块）  | `links.ts`, `tags.ts`, `backy.ts`, `xray.ts`                              |
+| `contexts/`   | React Context 状态管理                       | `dashboard-service.tsx`                                                   |
+| `viewmodels/` | MVVM ViewModel 钩子（11 个模块）             | `useLinksViewModel.ts`, `useXrayViewModel.ts`                             |
+| `components/` | App shell 与业务组件                         | Basalt 组合、dashboard cards、业务侧栏                                    |
+| `app/`        | Next.js App Router 页面与路由                | `page.tsx`, `api/`, `(dashboard)/`, `(auth)/`                             |
+| `hooks/`      | 通用 React 钩子                              | `use-mobile.tsx`                                                          |
+| `worker/`     | Cloudflare Worker 边缘代理                   | `src/index.ts`, `src/redirect.ts`, `src/analytics.ts`, `src/kv-proxy.ts`  |
+| `drizzle/`    | 数据库迁移文件                               | `migrations/0000-0036`                                                    |
+| `docs/`       | 项目文档                                     | `01-architecture.md` 等                                                   |
+| `tests/`      | 测试套件                                     | `unit/`, `api/`, `components/`, `integration/`, `mocks/`, `playwright/`   |
 
 ## 核心设计模式
 
@@ -94,7 +90,7 @@ Cloudflare D1 不支持数据库层面的 RLS，因此通过 `ScopedDB` 类在�
 
 ### 2. 双数据库访问层
 
-- **`lib/db/index.ts`** — 公开/无鉴权查询：slug 查找（中间件重定向用）、点击记录
+- **`lib/db/index.ts`** — 公开/无鉴权查询：slug 判重、webhook/backy pull、tweet cache
 - **`lib/db/scoped.ts`** — 用户数据 CRUD：所有需要鉴权的操作
 
 ### 3. Fire-and-Forget 元数据抓取
@@ -104,9 +100,9 @@ Cloudflare D1 不支持数据库层面的 RLS，因此通过 `ScopedDB` 类在�
 - **Twitter/X 链接** → xray API 策略（截图 + 推文缓存）
 - **其他链接** → 默认 HTML 元数据抓取
 
-### 4. 非阻塞分析记录
+### 4. 非阻塞边缘分析记录
 
-中间件使用 `event.waitUntil()` 记录点击分析，重定向立即发生，不等待分析完成。Worker 同样使用 `ctx.waitUntil()` fire-and-forget 发送 `/api/record-click`。
+`zhe-edge` Worker 使用 `ctx.waitUntil()` 将点击记录（`analytics` + `links.clicks`）直接写入原生 `DB` 绑定，重定向立即返回，不阻塞响应且不经由源站。
 
 ### 5. 预签名上传
 
@@ -116,17 +112,12 @@ Cloudflare D1 不支持数据库层面的 RLS，因此通过 `ScopedDB` 类在�
 2. 客户端直接上传到 R2（支持 PNG → JPEG 自动转换）
 3. 上传成功后，服务端记录元数据到 D1
 
-## 中间件路由逻辑
+## 代理路由逻辑
 
-`middleware.ts` 处理所有请求（排除静态资源）：
+`proxy.ts` 仅作为 `/dashboard/*` 的会话守卫（保留路径与短链解析均在 Worker 边缘完成）：
 
-1. 根路径 `/` → 直接通过
-2. 提取第一段路径作为 slug
-3. 保留路径（`login`, `dashboard`, `api` 等 13 个）→ 直接通过
-4. `/dashboard/*` → 检查认证，未登录重定向到 `/?callbackUrl=<path>`
-5. LRU 缓存命中 → 307 重定向 + 异步记录点击
-6. LRU 未命中 → D1 查询 → 缓存结果 → 307 或 404
-7. 未找到或已过期 → rewrite 到 `/not-found`
+1. 检查 `/dashboard` 会话，未登录重定向到 `/?callbackUrl=<path>`
+2. 其他请求直接放行到对应页面或 API 路由
 
 **保留路径**（定义在 `lib/constants.ts`，Worker 中手动同步）：
 `login`, `logout`, `auth`, `callback`, `dashboard`, `api`, `admin`, `live`, `_next`, `static`, `favicon.ico`, `robots.txt`, `sitemap.xml`
@@ -330,19 +321,16 @@ Cloudflare D1 不支持数据库层面的 RLS，因此通过 `ScopedDB` 类在�
 
 ## API 路由一览
 
-| 路由                       | 方法            | 用途                                     |
-| -------------------------- | --------------- | ---------------------------------------- |
-| `/api/auth/[...nextauth]`  | `*`             | NextAuth.js 认证端点                     |
-| `/api/health`              | `GET`           | 健康检查（返回版本号 + 时间戳）          |
-| `/api/live`                | `GET`           | 存活探针（仅返回版本号，无外部依赖检查） |
-| `/api/lookup`              | `GET`           | Slug 查找（Worker 降级使用）             |
-| `/api/record-click`        | `POST`          | 点击分析记录（Worker fire-and-forget）   |
-| `/api/worker-status`       | `GET`           | Worker/KV 缓存健康状态                   |
-| `/api/link/create/[token]` | `POST/GET/HEAD` | Webhook 创建链接 / API 文档 / 健康检查   |
-| `/api/tmp/upload/[token]`  | `POST/GET/HEAD` | 临时文件上传 / 使用文档 / 健康检查       |
-| `/api/cron/cleanup`        | `POST`          | Worker cron 触发清理过期临时文件         |
-| `/api/cron/sync-kv`        | `POST`          | 手动触发 D1 → KV 全量同步                |
-| `/api/backy/pull`          | `POST/HEAD`     | Backy pull webhook 端点 / 连接测试       |
+| 路由                       | 方法            | 用途                                             |
+| -------------------------- | --------------- | ------------------------------------------------ |
+| `/api/auth/[...nextauth]`  | `*`             | NextAuth.js 认证端点                             |
+| `/api/health`              | `GET`           | 健康检查（返回版本号 + 时间戳）                  |
+| `/api/live`                | `GET`           | 存活探针（仅返回版本号与数据库连通性）           |
+| `/api/worker-status`       | `GET`           | Worker/KV 缓存状态（经 Worker `/api/kv-status`） |
+| `/api/link/create/[token]` | `POST/GET/HEAD` | Webhook 创建链接 / API 文档 / 健康检查           |
+| `/api/tmp/upload/[token]`  | `POST/GET/HEAD` | 临时文件上传 / 使用文档 / 健康检查               |
+| `/api/cron/cleanup`        | `POST`          | Worker cron 触发清理过期临时文件与待删 R2 对象   |
+| `/api/backy/pull`          | `POST/HEAD`     | Backy pull webhook 端点 / 连接测试               |
 
 ## 相关文档
 

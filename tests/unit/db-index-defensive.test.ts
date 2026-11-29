@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createLink, getWebhookStats, recordClick, slugExists, upsertTweetCache } from "@/lib/db";
+import { createLink, getWebhookStats, slugExists, upsertTweetCache } from "@/lib/db";
 
 const mockExecuteD1Query = vi.fn();
 vi.mock("@/lib/db/d1-client", () => ({
@@ -22,12 +22,6 @@ describe("db index defensive RETURNING guards", () => {
     await expect(
       createLink({ userId: "u1", originalUrl: "https://a.com", slug: "a" }),
     ).rejects.toThrow("INSERT RETURNING * returned no rows");
-  });
-
-  it("fails loudly when analytics INSERT RETURNING yields no row", async () => {
-    await expect(recordClick({ linkId: 1, device: "desktop" })).rejects.toThrow(
-      "INSERT RETURNING * returned no rows",
-    );
   });
 
   it("fails loudly when tweet-cache UPSERT RETURNING yields no row", async () => {

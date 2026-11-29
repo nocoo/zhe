@@ -89,51 +89,38 @@ Dashboard 链接列表支持多维筛选：
 
 ## 短链接重定向
 
-重定向采用三层缓存架构：
+重定向、404 渲染与点击统计完全由 `zhe-edge` Worker 在 Cloudflare 边缘完成：
 
 ### 第一层：Cloudflare Worker KV（边缘）
 
 ```
-用户请求 → zhe-edge Worker → KV 查找
-  ├─ KV 命中 → 307 重定向 + 异步 POST /api/record-click（source: 'worker'）
-  └─ KV 未命中 → 转发至源站（jp4）
+用户请求 → zhe-edge Worker → LINKS_KV 查找
+  ├─ KV 命中 → 307 重定向 + ctx.waitUntil(原生 D1 analytics 写入，source: 'worker')
+  └─ KV 未命中 → 查询 Worker 原生 D1 绑定
 ```
 
-### 第二层：中间件 LRU 缓存（源站内存）
+### 第二层：Worker 原生 D1 查询与 KV 回填
 
 ```
-源站收到请求 → 中间件 LRU 缓存查找
-  ├─ 缓存命中且未过期 → 307 重定向 + 异步记录（source: 'origin'）
-  └─ 缓存未命中 → 查询 D1
+D1 查询
+  ├─ 查到且未过期 → waitUntil 回填 LINKS_KV + 307 重定向 + waitUntil 记录分析
+  └─ 未查到或已过期 → 边缘直接渲染 404 HTML（Cache-Control: max-age=60，不回源）
 ```
 
-- LRU 容量：1,000 条
-- TTL：60 秒
-- 实现：`Map` + 手动 LRU 淘汰
-
-### 第三层：D1 数据库查询
-
-```
-D1 查询 → 缓存结果到 LRU
-  ├─ 查到且未过期 → 307 重定向 + 异步记录
-  ├─ 查到但已过期 → 404
-  └─ 未查到 → 404
-```
-
-> 点击分析始终通过 `event.waitUntil()` 异步记录，不阻塞重定向响应。
+> 点击分析始终通过 `ctx.waitUntil()` 异步直接写入 D1，不阻塞重定向响应。
 
 ## 访问分析
 
-每次短链接被访问时，记录以下信息：
+每次短链接被访问时，Worker 在边缘记录以下信息：
 
-| 维度      | 解析方式                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------- |
-| 设备类型  | User-Agent 解析（mobile / tablet / desktop）                                              |
-| 浏览器    | UA 解析（Chrome, Safari, Firefox, Edge 等）                                               |
-| 操作系统  | UA 解析（iOS, Android, Windows, macOS 等）                                                |
-| 国家/城市 | 地理位置头（`x-vercel-ip-country`, `x-vercel-ip-city`，由 Worker 映射 Cloudflare geo 头） |
-| 来源页面  | `Referer` 请求头                                                                          |
-| 记录来源  | `source` 字段：`worker`（边缘 KV 命中）/ `origin`（源站 D1 回落）                         |
+| 维度      | 解析方式                                                     |
+| --------- | ------------------------------------------------------------ |
+| 设备类型  | User-Agent 解析（mobile / tablet / desktop）                 |
+| 浏览器    | UA 解析（Chrome, Safari, Firefox, Edge 等）                  |
+| 操作系统  | UA 解析（iOS, Android, Windows, macOS 等）                   |
+| 国家/城市 | Cloudflare 请求头与属性（`CF-IPCountry`, `request.cf.city`） |
+| 来源页面  | `Referer` 请求头                                             |
+| 记录来源  | `source` 字段：`worker`（边缘直写）/ `origin`（历史记录）    |
 
 ### 概览仪表盘
 
@@ -292,28 +279,18 @@ GET /api/link/create/[token]
 
 ### 内联同步
 
-每次创建、更新、删除链接时，自动同步到 Cloudflare KV：
+每次创建、更新、删除链接时，通过 Worker `/api/kv-sync`（原生 `LINKS_KV` 绑定）实时写入/删除：
 
 - 创建/更新 → `PUT` KV entry（slug → originalUrl）
 - 删除 → `DELETE` KV entry
 
 ### 全量同步
 
-```
-POST /api/cron/sync-kv
-```
-
-- 首次访问 Dashboard 时自动触发全量同步（通过 `actions/worker-status.ts`）
-- 也可通过 API 手动触发
-- 同步策略：全量 D1 → KV 覆写（无 delta 检测，KV 是缓存而非数据源）
+可通过 `bun run sync-kv` 手动调用 Worker `/api/kv-sync`（`action: "full-sync"`），在边缘直接全量读取 D1 并校对覆写 `LINKS_KV`、清理孤立键。
 
 ### 健康监控
 
-`/api/worker-status` 返回 Worker 健康信息，在 Overview 仪表盘展示：
-
-- KV key 总数
-- 最近同步时间
-- Cron 执行历史
+`/api/worker-status` 通过 Worker `/api/kv-status` 返回 KV key 总数（Overview 仪表盘展示）。
 
 ## 主题切换
 
@@ -499,12 +476,9 @@ Authorization: Bearer zhe_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | 路由                 | 方法      | 说明                                                    |
 | -------------------- | --------- | ------------------------------------------------------- |
 | `/api/health`        | GET       | 健康检查（返回版本号和状态）                            |
-| `/api/live`          | GET       | 存活探针（仅返回版本号，无外部依赖检查）                |
-| `/api/record-click`  | POST      | Worker 上报点击分析                                     |
-| `/api/lookup`        | GET       | Slug 查找（Worker KV miss 回退）                        |
-| `/api/worker-status` | GET       | Worker 健康状态                                         |
-| `/api/cron/cleanup`  | POST      | 清理过期临时文件                                        |
-| `/api/cron/sync-kv`  | POST      | KV 全量同步                                             |
+| `/api/live`          | GET       | 存活探针（返回版本号与数据库连通性）                    |
+| `/api/worker-status` | GET       | Worker KV 状态                                          |
+| `/api/cron/cleanup`  | POST      | 清理过期临时文件与待删 R2 对象                          |
 | `/api/backy/pull`    | POST/HEAD | Backy 拉取备份（`X-Webhook-Key` header 认证）/ 连接测试 |
 | `/api/auth/*`        | *         | Auth.js 认证路由                                        |
 

@@ -30,11 +30,6 @@ export async function forwardToOrigin(request: Request, env: Env): Promise<Respo
   headers.set("X-Forwarded-Host", forwardedHost);
   headers.set("X-Real-Host", forwardedHost);
 
-  const cfCountry = request.headers.get("CF-IPCountry");
-  const cfCity = (request as unknown as { cf?: { city?: string } }).cf?.city;
-  if (cfCountry) headers.set("x-vercel-ip-country", cfCountry);
-  if (cfCity) headers.set("x-vercel-ip-city", cfCity);
-
   return fetch(target, {
     method: request.method,
     headers,

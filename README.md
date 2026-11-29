@@ -64,17 +64,16 @@ cp .env.example .env.local
 
 先准备自己的 Google OAuth 应用及已初始化的 D1 数据库，按 [Worker 配置模板](worker/wrangler.toml.example)配置 D1、KV 和源站。Next.js 当前通过 Worker 代理访问 D1；仅填写 Cloudflare REST API 凭据不足以运行数据库查询。
 
-| 配置                                                                          | 用途                                                                                |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `AUTH_SECRET`、`AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET`                         | Auth.js 与 Google 登录；本地回调为 `http://localhost:7006/api/auth/callback/google` |
-| `D1_PROXY_URL`、`D1_PROXY_SECRET`                                             | Next.js 访问 Worker 的 D1 代理                                                      |
-| `AUTH_ALLOWED_EMAILS`                                                         | 逗号分隔的登录邮箱名单；为空时允许任何完成 Google 登录的账号                        |
-| `R2_*`                                                                        | 文件上传所需的端点、bucket、凭据、公开域名与用户路径盐值                            |
-| `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_KV_NAMESPACE_ID` | 源站写入 KV；未配置时跳过这些缓存写入                                               |
-| `WORKER_SECRET`                                                               | 源站与 Worker 之间的统计、清理和缓存同步认证                                        |
-| `TRUSTED_ORIGINS`、`PUBLIC_ORIGIN`                                            | 反向代理环境下的可信主机与公开地址                                                  |
+| 配置                                                  | 用途                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `AUTH_SECRET`、`AUTH_GOOGLE_ID`、`AUTH_GOOGLE_SECRET` | Auth.js 与 Google 登录；本地回调为 `http://localhost:7006/api/auth/callback/google` |
+| `D1_PROXY_URL`、`D1_PROXY_SECRET`                     | Next.js 访问 Worker 的 D1 与 KV 代理（`/api/d1-*`、`/api/kv-*`）                    |
+| `AUTH_ALLOWED_EMAILS`                                 | 逗号分隔的登录邮箱名单；为空时允许任何完成 Google 登录的账号                        |
+| `R2_*`                                                | 文件上传所需的端点、bucket、凭据、公开域名与用户路径盐值                            |
+| `WORKER_SECRET`                                       | Worker cron 调用 `/api/cron/cleanup` 的共享密钥                                     |
+| `TRUSTED_ORIGINS`、`PUBLIC_ORIGIN`                    | 反向代理环境下的可信主机与公开地址                                                  |
 
-Worker 使用 `DB`、`LINKS_KV` 绑定及 `ORIGIN_URL`、`WORKER_SECRET`、`D1_PROXY_SECRET`。它每半小时触发临时文件清理与有变更时的 KV 补偿同步。首次部署需核对[数据库 schema](lib/db/schema.ts)和[迁移文件](drizzle/migrations/)；历史迁移包含手工建表后的差异，本地测试初始化脚本会补齐这些差异，不应直接用作生产安装器。
+Worker 使用 `DB`、`LINKS_KV` 绑定及 `ORIGIN_URL`、`WORKER_SECRET`、`D1_PROXY_SECRET`，在边缘直接完成短链重定向、404 渲染与点击分析，并每半小时触发 `/api/cron/cleanup` 清理过期临时文件与待删 R2 对象。首次部署需核对[数据库 schema](lib/db/schema.ts)和[迁移文件](drizzle/migrations/)；历史迁移包含手工建表后的差异，本地测试初始化脚本会补齐这些差异，不应直接用作生产安装器。
 
 ```bash
 bun run dev

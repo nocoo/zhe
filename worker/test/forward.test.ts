@@ -3,7 +3,7 @@ import { forwardToOrigin } from "../src/forward";
 import type { Env } from "../src/types";
 
 describe("forwardToOrigin", () => {
-  it("forwards GET with geo headers and preserves the host", async () => {
+  it("forwards GET and preserves host and client IP headers without legacy analytics headers", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("ok", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -30,8 +30,8 @@ describe("forwardToOrigin", () => {
     expect(headers.get("X-Forwarded-For")).toBe("203.0.113.5");
     expect(headers.get("X-Forwarded-Host")).toBe("zhe.to");
     expect(headers.get("X-Real-Host")).toBe("zhe.to");
-    expect(headers.get("x-vercel-ip-country")).toBe("JP");
-    expect(headers.get("x-vercel-ip-city")).toBe("Tokyo");
+    expect(headers.has("x-vercel-ip-country")).toBe(false);
+    expect(headers.has("x-vercel-ip-city")).toBe(false);
 
     vi.unstubAllGlobals();
   });

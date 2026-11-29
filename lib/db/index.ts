@@ -1,11 +1,11 @@
 /**
  * Database operations for Cloudflare D1.
- * Uses D1 HTTP API for Vercel deployment.
+ * Uses Worker D1 proxy.
  */
 
 import { executeD1Query } from "./d1-client";
-import { rowToAnalytics, rowToFolder, rowToLink, rowToWebhook } from "./mappers";
-import type { Analytics, Folder, Link, NewAnalytics, NewLink, TweetCache, Webhook } from "./schema";
+import { rowToFolder, rowToLink, rowToWebhook } from "./mappers";
+import type { Folder, Link, NewLink, TweetCache, Webhook } from "./schema";
 
 // ============================================
 // Link Operations
@@ -97,45 +97,6 @@ export async function getAllLinksForKV(): Promise<
     originalUrl: row.original_url as string,
     expiresAt: row.expires_at ? (row.expires_at as number) : null,
   }));
-}
-
-// ============================================
-// Analytics Operations
-// ============================================
-
-/**
- * Record a click event for analytics.
- */
-export async function recordClick(
-  data: Omit<NewAnalytics, "id" | "createdAt">,
-): Promise<Analytics> {
-  const now = Date.now();
-
-  // Insert analytics record and increment click count as two separate queries.
-  // D1 REST API /query endpoint does not support parameterized multi-statement
-  // batches, so we must issue them individually.
-  const insertRows = await executeD1Query<Record<string, unknown>>(
-    `INSERT INTO analytics (link_id, country, city, device, browser, os, referer, source, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-     RETURNING *`,
-    [
-      data.linkId,
-      data.country ?? null,
-      data.city ?? null,
-      data.device ?? null,
-      data.browser ?? null,
-      data.os ?? null,
-      data.referer ?? null,
-      data.source ?? null,
-      now,
-    ],
-  );
-
-  await executeD1Query("UPDATE links SET clicks = clicks + 1 WHERE id = ?", [data.linkId]);
-
-  const row = insertRows[0];
-  if (!row) throw new Error("INSERT RETURNING * returned no rows");
-  return rowToAnalytics(row);
 }
 
 // ============================================

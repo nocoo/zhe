@@ -19,24 +19,19 @@ Cloudflare CDN
    ▼
 zhe-edge Worker (Cloudflare Workers)
    │
-   ├── KV 命中 → 307 重定向 + fire-and-forget 分析
+   ├── KV 命中 → 307 重定向 + ctx.waitUntil(原生 D1 分析)
    │
-   ├── KV 未命中 / 保留路径 → 转发到源站
-   │                              │
-   │                              ▼
-   │                         origin.zhe.to（Cloudflare → Caddy）
-   │                              │
-   │                              ▼
-   │                         Next.js Middleware
-   │                              ├── LRU 缓存命中 → 307 重定向
-   │                              ├── LRU 未命中 → D1 查询 → 307 重定向
-   │                              └── 保留路径 → Server Actions / API Routes
+   ├── KV 未命中 → 原生 D1 查询
+   │                 ├── 命中 → 回填 KV + 307 重定向 + 分析
+   │                 └── 未命中 / 过期 → 边缘渲染 404（不回源）
+   │
+   ├── 保留路径 / /dashboard → 转发到源站 (origin.zhe.to → Caddy → zhe-app)
    │
    ├── Cloudflare D1 (SQLite) ← 数据持久化（经 Worker D1 代理）
-   ├── Cloudflare KV ← 边缘缓存（slug → URL 映射）
+   ├── Cloudflare KV ← 边缘缓存（slug → URL 映射，经 Worker KV 代理同步）
    ├── Cloudflare R2 (S3 兼容) ← 文件存储（预签名 URL 直传）
    │
-   └── 定时任务 (*/30 * * * *) → POST /api/cron/cleanup → 清理过期临时文件
+   └── 定时任务 (*/30 * * * *) → POST /api/cron/cleanup → 清理过期临时文件与 R2 删除队列
 ```
 
 ## 应用容器 (jp4)
@@ -101,10 +96,11 @@ Zhe 的 Next.js 应用以单个 Docker 容器运行在 jp4 的 `/data/zhe`，由
 
 通过 `wrangler secret put` 设置：
 
-| Secret          | 用途                                                           |
-| --------------- | -------------------------------------------------------------- |
-| `ORIGIN_URL`    | 源站地址 `https://origin.zhe.to`                               |
-| `WORKER_SECRET` | 共享密钥，保护 `/api/cron/cleanup` 和 `/api/record-click` 端点 |
+| Secret            | 用途                                               |
+| ----------------- | -------------------------------------------------- |
+| `ORIGIN_URL`      | 源站地址 `https://origin.zhe.to`                   |
+| `WORKER_SECRET`   | 共享密钥，保护 `/api/cron/cleanup` 端点            |
+| `D1_PROXY_SECRET` | 共享密钥，保护 `/api/d1-*` 与 `/api/kv-*` 代理端点 |
 
 ### Worker 部署
 
@@ -117,33 +113,24 @@ bun run dev       # wrangler dev（本地测试）
 bun run tail      # wrangler tail（实时日志）
 ```
 
-### Geo Header 映射
-
-Worker 将 Cloudflare 地理信息头映射为 Vercel 风格头，使 Origin 端的分析代码无需修改：
-
-| Cloudflare 头     | 映射为                | 使用方                   |
-| ----------------- | --------------------- | ------------------------ |
-| `CF-IPCountry`    | `x-vercel-ip-country` | `extractClickMetadata()` |
-| `request.cf.city` | `x-vercel-ip-city`    | `extractClickMetadata()` |
-
 ### 透明代理行为
 
 - `Host` 由 fetch 目标决定（源站看到 `origin.zhe.to`）；公开主机名经 `X-Real-Host`（Caddy 不改写）与 `X-Forwarded-Host` 传递
 - 设置 `X-Forwarded-For`（取 `CF-Connecting-IP`）、`X-Forwarded-Proto`、`X-Forwarded-Host`、`X-Real-Host`
 - 使用 `redirect: 'manual'` 透传源站重定向
-- 静态资源直接转发到源站
+- 静态资源与保留路径直接转发到源站
 
 ## Cloudflare D1
 
-`wrangler.toml`（根目录）：
+`worker/wrangler.toml`：
 
-| 配置项   | 值       |
-| -------- | -------- |
-| 项目名   | `zhe`    |
-| 数据库名 | `zhe-db` |
-| 绑定名   | `DB`     |
+| 配置项   | 值         |
+| -------- | ---------- |
+| 项目名   | `zhe-edge` |
+| 数据库名 | `zhe-db`   |
+| 绑定名   | `DB`       |
 
-D1 通过 Worker 代理访问（非容器直连）：应用侧 `lib/db/d1-client.ts` 把 SQL POST 到 `D1_PROXY_URL` 的 `/api/d1-query`，由 Worker 用 D1 绑定执行，`D1_PROXY_SECRET` 认证。本地与 CI 的迁移、种子仍直连 D1 REST API（超时 5 秒）。
+D1 通过 Worker 代理访问（非容器直连）：应用侧 `lib/db/d1-client.ts` 把 SQL POST 到 `D1_PROXY_URL` 的 `/api/d1-query` / `/api/d1-batch`，由 Worker 用原生 `DB` 绑定执行，`D1_PROXY_SECRET` 认证。
 
 ## Cloudflare KV
 
@@ -157,7 +144,7 @@ D1 通过 Worker 代理访问（非容器直连）：应用侧 `lib/db/d1-client
 }
 ```
 
-**同步策略**：写穿透（每次 CRUD 操作内联同步） + 首次访问全量同步（安全网）。手动触发：`POST /api/cron/sync-kv`（需 `WORKER_SECRET` 认证）。无定时同步。
+**同步策略**：源站 CRUD 经 Worker `/api/kv-sync`（原生 `LINKS_KV` 绑定）实时写入，KV miss 时 Worker 从原生 D1 查询并自动回填 `LINKS_KV`。手工全量同步：`bun run sync-kv`。无定时 KV 同步。
 
 ## Cloudflare R2
 
@@ -207,20 +194,13 @@ Worker 中的 `RESERVED_PATHS` 集合必须与 `lib/constants.ts` 保持同步�
 
 ### 必填
 
-| 变量                        | 用途                                 |
-| --------------------------- | ------------------------------------ |
-| `AUTH_SECRET`               | Auth.js 加密密钥                     |
-| `AUTH_GOOGLE_ID`            | Google OAuth 客户端 ID               |
-| `AUTH_GOOGLE_SECRET`        | Google OAuth 客户端密钥              |
-| `CLOUDFLARE_ACCOUNT_ID`     | Cloudflare 账号 ID                   |
-| `CLOUDFLARE_D1_DATABASE_ID` | D1 数据库 ID                         |
-| `CLOUDFLARE_API_TOKEN`      | Cloudflare API Token（D1 + KV 访问） |
-
-### 可选（KV 缓存）
-
-| 变量                         | 用途                                   |
-| ---------------------------- | -------------------------------------- |
-| `CLOUDFLARE_KV_NAMESPACE_ID` | KV 命名空间 ID（未配置则跳过 KV 同步） |
+| 变量                 | 用途                                                 |
+| -------------------- | ---------------------------------------------------- |
+| `AUTH_SECRET`        | Auth.js 加密密钥                                     |
+| `AUTH_GOOGLE_ID`     | Google OAuth 客户端 ID                               |
+| `AUTH_GOOGLE_SECRET` | Google OAuth 客户端密钥                              |
+| `D1_PROXY_URL`       | Worker 代理根地址（用于 `/api/d1-*` 与 `/api/kv-*`） |
+| `D1_PROXY_SECRET`    | Worker D1 / KV 代理认证密钥                          |
 
 ### 可选（文件上传）
 
@@ -235,9 +215,9 @@ Worker 中的 `RESERVED_PATHS` 集合必须与 `lib/constants.ts` 保持同步�
 
 ### 可选（安全）
 
-| 变量            | 用途                                              |
-| --------------- | ------------------------------------------------- |
-| `WORKER_SECRET` | Worker 共享密钥（保护 cron 和 record-click 端点） |
+| 变量            | 用途                                            |
+| --------------- | ----------------------------------------------- |
+| `WORKER_SECRET` | Worker cron 保护 `/api/cron/cleanup` 的共享密钥 |
 
 ## 相关文档
 

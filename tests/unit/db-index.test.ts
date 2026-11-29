@@ -9,7 +9,6 @@ import {
   getTweetCacheById,
   getWebhookByToken,
   getWebhookStats,
-  recordClick,
   slugExists,
   upsertTweetCache,
   verifyBackyPullWebhook,
@@ -322,48 +321,6 @@ describe("Link DB Operations", () => {
     it("should return empty array when no links exist", async () => {
       const links = await getAllLinksForKV();
       expect(links).toEqual([]);
-    });
-  });
-
-  describe("recordClick", () => {
-    it("should insert analytics record and increment clicks", async () => {
-      const link = await createLink({
-        userId: "user-1",
-        originalUrl: "https://example.com/click",
-        slug: "click-test",
-      });
-
-      const analytics = await recordClick({
-        linkId: link.id,
-        country: "US",
-        city: "NYC",
-        device: "Desktop",
-        browser: "Chrome",
-        os: "macOS",
-        referer: "https://google.com",
-      });
-
-      expect(analytics).toBeDefined();
-      expect(analytics.linkId).toBe(link.id);
-      expect(analytics.country).toBe("US");
-      expect(analytics.createdAt).toBeInstanceOf(Date);
-
-      // Verify click count was incremented
-      const updated = await getLinkBySlug("click-test");
-      expect(unwrap(updated).clicks).toBe(1);
-    });
-
-    it("should handle null optional fields", async () => {
-      const link = await createLink({
-        userId: "user-1",
-        originalUrl: "https://example.com/click2",
-        slug: "click2",
-      });
-
-      const analytics = await recordClick({ linkId: link.id });
-
-      expect(analytics.country).toBeNull();
-      expect(analytics.city).toBeNull();
     });
   });
 

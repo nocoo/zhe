@@ -62,17 +62,16 @@ cp .env.example .env.local
 
 Prepare your own Google OAuth application and an initialized D1 database, then configure D1, KV, and the origin using the [Worker configuration template](../worker/wrangler.toml.example). Next.js currently accesses D1 through the Worker proxy; Cloudflare REST API credentials alone are insufficient for database queries.
 
-| Configuration                                                                 | Purpose                                                                                         |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`                         | Auth.js and Google sign-in; local callback: `http://localhost:7006/api/auth/callback/google`    |
-| `D1_PROXY_URL`, `D1_PROXY_SECRET`                                             | Next.js access to the Worker's D1 proxy                                                         |
-| `AUTH_ALLOWED_EMAILS`                                                         | Comma-separated sign-in allowlist; when empty, any account completing Google sign-in is allowed |
-| `R2_*`                                                                        | Upload endpoint, bucket, credentials, public domain, and user-path salt                         |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_KV_NAMESPACE_ID` | Origin writes to KV; these cache writes are skipped when unconfigured                           |
-| `WORKER_SECRET`                                                               | Authentication between the origin and Worker for analytics, cleanup, and cache synchronization  |
-| `TRUSTED_ORIGINS`, `PUBLIC_ORIGIN`                                            | Trusted hosts and public URL behind a reverse proxy                                             |
+| Configuration                                         | Purpose                                                                                         |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Auth.js and Google sign-in; local callback: `http://localhost:7006/api/auth/callback/google`    |
+| `D1_PROXY_URL`, `D1_PROXY_SECRET`                     | Next.js access to the Worker's D1 and KV proxies (`/api/d1-*`, `/api/kv-*`)                     |
+| `AUTH_ALLOWED_EMAILS`                                 | Comma-separated sign-in allowlist; when empty, any account completing Google sign-in is allowed |
+| `R2_*`                                                | Upload endpoint, bucket, credentials, public domain, and user-path salt                         |
+| `WORKER_SECRET`                                       | Shared secret for Worker cron calling `/api/cron/cleanup`                                       |
+| `TRUSTED_ORIGINS`, `PUBLIC_ORIGIN`                    | Trusted hosts and public URL behind a reverse proxy                                             |
 
-The Worker uses the `DB` and `LINKS_KV` bindings plus `ORIGIN_URL`, `WORKER_SECRET`, and `D1_PROXY_SECRET`. Every half hour it triggers temporary-file cleanup and a catch-up KV sync when data has changed. For a new deployment, check the [database schema](../lib/db/schema.ts) against the [migration files](../drizzle/migrations/). Historical migrations include differences from manual schema changes; the local test bootstrap compensates for them and should not be used directly as a production installer.
+The Worker uses the `DB` and `LINKS_KV` bindings plus `ORIGIN_URL`, `WORKER_SECRET`, and `D1_PROXY_SECRET` to serve edge short-link redirects, 404 pages, and click analytics directly, and runs `/api/cron/cleanup` every half hour for expired temporary files and queued R2 deletions. For a new deployment, check the [database schema](../lib/db/schema.ts) against the [migration files](../drizzle/migrations/). Historical migrations include differences from manual schema changes; the local test bootstrap compensates for them and should not be used directly as a production installer.
 
 ```bash
 bun run dev

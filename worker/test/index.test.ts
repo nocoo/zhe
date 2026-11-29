@@ -13,7 +13,7 @@
  * - KV error → lookup API fallback → forwardToOrigin
  * - Negative cache hit → cached 404
  * - Multi-segment paths → forward to origin
- * - Scheduled handler (cron) → POST /api/cron/cleanup + POST /api/cron/sync-kv on origin
+ * - Scheduled handler (cron) → POST /api/cron/cleanup on origin
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -176,7 +176,7 @@ describe("zhe-edge Worker — fetch handler", () => {
       "/dashboard",
       "/dashboard/links",
       "/api/health",
-      "/api/cron/sync-kv",
+      "/api/cron/cleanup",
       "/auth/callback",
       "/login",
       "/logout",
@@ -628,24 +628,6 @@ describe("zhe-edge Worker — fetch handler", () => {
       expect(mockCache.put).toHaveBeenCalledTimes(1);
       const [, tombstone] = mockCache.put.mock.calls[0];
       expect(tombstone.headers.get("Cache-Control")).toBe("max-age=60");
-    });
-  });
-
-  describe("geo header passthrough", () => {
-    it("maps CF-IPCountry to x-vercel-ip-country for origin", async () => {
-      const fetchMock = stubOriginFetch();
-      const env = makeEnv();
-      await worker.fetch(
-        makeRequest("/dashboard", {
-          headers: { "CF-IPCountry": "JP" },
-        }),
-        env,
-        makeCtx(),
-      );
-
-      const [, opts] = fetchMock.mock.calls[0];
-      const headers = opts.headers as Headers;
-      expect(headers.get("x-vercel-ip-country")).toBe("JP");
     });
   });
 });

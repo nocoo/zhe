@@ -126,34 +126,38 @@ The **zhe-edge** Worker sits in front of the origin (`origin.zhe.to`, Caddy → 
 ### Architecture
 
 ```
-User → Cloudflare CDN → zhe-edge Worker → origin.zhe.to → Caddy → zhe-app (Next.js)
+User → Cloudflare CDN → zhe-edge Worker (LINKS_KV + native D1)
                               │
-                              ├─ KV hit → 307 redirect + fire-and-forget analytics
-                              ├─ KV miss → forward to origin (middleware D1 fallback)
-                              ├─ Reserved path → forward to origin
-                              └─ Cron (every 30 min) → POST /api/cron/cleanup (tmp file cleanup)
+                              ├─ KV hit → 307 redirect + ctx.waitUntil(D1 analytics)
+                              ├─ KV miss → native D1 lookup → 307 + KV backfill / edge 404
+                              ├─ Reserved path / /dashboard → forward to origin.zhe.to → Caddy → zhe-app
+                              └─ Cron (every 30 min) → POST /api/cron/cleanup (tmp + R2 GC)
 ```
 
 ### Responsibilities
 
-1. **Edge redirect** — Resolves short links from KV at the edge without hitting D1. On KV hit: 307 redirect + fire-and-forget `POST /api/record-click` for analytics. On KV miss: forward to origin where middleware handles D1 lookup.
-2. **Cron trigger** — Every 30 minutes, calls `POST /api/cron/cleanup` on origin to delete expired temporary files from R2. KV sync is handled inline (on each mutation) and on server startup — no cron needed for KV.
+1. **Edge redirect & analytics** — Resolves short links from `LINKS_KV` (with native D1 fallback + KV backfill), renders edge 404s, and records clicks directly to D1 via `ctx.waitUntil()` without hitting origin.
+2. **D1 & KV proxy** — Serves `/api/d1-query`, `/api/d1-batch`, `/api/kv-sync`, and `/api/kv-status` for origin using native Worker bindings (`DB`, `LINKS_KV`).
+3. **Cron trigger** — Every 30 minutes, calls `POST /api/cron/cleanup` on origin to delete expired temporary files and drain R2 deletion queue. KV writes are handled inline on CRUD mutations via `/api/kv-sync`.
 
 ### Key Files
 
-| File                        | Role                                                                       |
-| --------------------------- | -------------------------------------------------------------------------- |
-| `worker/wrangler.toml`      | Worker config: name `zhe-edge`, KV binding `LINKS_KV`, cron `*/30 * * * *` |
-| `worker/src/index.ts`       | Worker source: fetch handler (proxy + redirect) + scheduled handler (cron) |
-| `worker/test/index.test.ts` | Unit tests covering all routing, redirect, analytics, cron paths           |
-| `worker/package.json`       | Standalone deps: `wrangler`, `@cloudflare/workers-types`, `vitest`         |
+| File                     | Role                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `worker/wrangler.toml`   | Worker config: name `zhe-edge`, `DB` + `LINKS_KV` bindings, cron `*/30 * * * *` |
+| `worker/src/index.ts`    | Worker entrypoint: fetch handler + proxy routes + scheduled cron                |
+| `worker/src/redirect.ts` | Edge short-link resolution, KV backfill, and native 404 delegation              |
+| `worker/src/kv-proxy.ts` | Native `LINKS_KV` sync & status proxy endpoints                                 |
+| `worker/test/*.test.ts`  | Unit tests covering routing, redirect, analytics, KV proxy, and cron            |
+| `worker/package.json`    | Standalone deps: `wrangler`, `@cloudflare/workers-types`, `vitest`              |
 
 ### Worker Secrets (set via `wrangler secret put`)
 
-| Secret          | Purpose                                                                      |
-| --------------- | ---------------------------------------------------------------------------- |
-| `ORIGIN_URL`    | Origin base URL (`https://origin.zhe.to`)                                    |
-| `WORKER_SECRET` | Shared secret for `/api/cron/cleanup` and `/api/record-click` authentication |
+| Secret            | Purpose                                                            |
+| ----------------- | ------------------------------------------------------------------ |
+| `ORIGIN_URL`      | Origin base URL (`https://origin.zhe.to`)                          |
+| `WORKER_SECRET`   | Shared secret for `/api/cron/cleanup` authentication               |
+| `D1_PROXY_SECRET` | Shared secret for `/api/d1-*` and `/api/kv-*` proxy authentication |
 
 ### Reserved Paths (must stay in sync with `lib/constants.ts`)
 
@@ -170,17 +174,8 @@ bun run dev       # wrangler dev (local testing)
 bun run tail      # wrangler tail (live logs)
 ```
 
-Custom domains: `https://zhe.to` and `https://zhe-edge.worker.hexly.ai`. The D1 proxy uses the latter. Both `workers.dev` and version preview URLs are disabled.
+Custom domains: `https://zhe.to` and `https://zhe-edge.worker.hexly.ai`. The D1 and KV proxies use the latter. Both `workers.dev` and version preview URLs are disabled.
 KV Namespace: `zhe` (ID in `worker/wrangler.toml`)
-
-### Geo Header Mapping
-
-The Worker maps Cloudflare geo headers to the Vercel-style headers the origin expects:
-
-| Cloudflare Header | Mapped To             | Used By                                        |
-| ----------------- | --------------------- | ---------------------------------------------- |
-| `CF-IPCountry`    | `x-vercel-ip-country` | `extractClickMetadata()` in `lib/analytics.ts` |
-| `request.cf.city` | `x-vercel-ip-city`    | `extractClickMetadata()` in `lib/analytics.ts` |
 
 ## Design Tokens & UI Controls
 

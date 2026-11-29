@@ -132,13 +132,12 @@ L2 remains enforced by pre-push/CI. The endpoint/method completeness gate remain
 
 ```
 tests/api/
-├── api.test.ts              # /api/health, /api/lookup, /api/record-click
+├── api.test.ts              # /api/health 及 Worker 边缘重定向 / 404
 ├── auth.test.ts             # 认证相关
 ├── backy-pull.test.ts       # Backy 同步
 ├── cleanup.test.ts          # /api/cron/cleanup
-├── d1-proxy.test.ts         # D1 代理端点
+├── d1-proxy.test.ts         # Worker D1/KV 代理端点
 ├── live.test.ts             # /api/live
-├── sync-kv.test.ts          # /api/cron/sync-kv
 ├── tmp-upload.test.ts       # 临时文件上传
 ├── webhook.test.ts          # Webhook 创建链接
 ├── webhook-invalidation.test.ts
