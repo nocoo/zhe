@@ -22,11 +22,11 @@
   "overrides": {
     "esbuild": ">=0.28.1",
     "picomatch": ">=4.0.7",
-    "postcss": ">=8.5.23",
+    "postcss": "^8.5.34",
     "sharp": "^0.35.5",
     "undici": "^8.12.2",
     "vite": "^7.3.5",
-    "ws": ">=8.21.0",
+    "ws": "^8.23.0",
     "nanoid": ">=3.3.18",
     "source-map-js": "1.2.2"
   }
