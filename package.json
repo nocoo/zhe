@@ -72,7 +72,7 @@
     "drizzle-kit": "^0.31.11",
     "happy-dom": "21.0.4",
     "husky": "^9.1.7",
-    "postcss": "8.5.33",
+    "postcss": "8.5.34",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
@@ -95,7 +95,7 @@
     "js-yaml": ">=4.2.0",
     "next": "16.4.6",
     "picomatch": ">=4.0.7",
-    "postcss": ">=8.5.33",
+    "postcss": "^8.5.34",
     "rollup": ">=4.59.0",
     "sharp": "^0.35.5",
     "undici": "^8.12.2",
