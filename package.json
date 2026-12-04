@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
