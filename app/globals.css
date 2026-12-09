@@ -188,8 +188,8 @@
 }
 
 .global-create-fab {
-  right: calc(env(safe-area-inset-right) + 6rem);
-  bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+  right: calc(env(safe-area-inset-right) + var(--basalt-space-layout-lg));
+  bottom: calc(env(safe-area-inset-bottom) + var(--basalt-space-layout-lg));
 }
 
 body:has([data-floating-selection]) .global-create-fab {

@@ -23,6 +23,7 @@
 | L3 control | `bg-basalt-control` (`--basalt-control-fill`) + `border-basalt-border` + `shadow-xs` | Button outline / Input / Select / Textarea |
 - Basalt 的 `--basalt-card` 是 L1 面板，`LayerCard` 是嵌入后的 L2 卡片。
 - 普通卡片直接使用 `LayerCard`；它拥有 L2 表面、`ring-basalt-border/80` 和 `shadow-basalt-card`。卡片本身是 Link 时使用 `LayerCard asChild`。
+- A secondary `Banner` used as a standalone content panel uses the same ring and shadow as its neighboring cards.
 - 控件填充跟当前表面走 `bg-basalt-control`，不要写死 `bg-secondary` / `bg-card`。
 - Dialog / AlertDialog 通过 `data-basalt-surface-root` 使用最高层表面 `--basalt-bright`。弹窗面板、嵌套区域和表单控件统一使用该表面，浅色主题为白色，不再嵌入灰色层级；暗色主题沿用对应的 bright token。下拉菜单中的控件跟随 popover 表面。
 
@@ -305,7 +306,7 @@ navigation and modal/deletion motion on isolated local resources.
 
 `Cmd+J` (macOS) or `Ctrl+J` activates the current creation FAB, paired with `Cmd/Ctrl+K` for search. Its tooltip exposes the shortcut without changing the accessible action name. Creation ignores key repeats, IME composition, consumed events, disabled/expanded actions and open dialogs so existing drafts are not interrupted. Recognized shortcuts suppress the browser default even when creation is blocked by a repeat, disabled/expanded action or open dialog.
 
-The dashboard shell owns one 56px bottom-right creation FAB with a Lucide Plus, accessible action label and tooltip. Page actions register through `CreateActionProvider`: ideas, todos, tags and uploads keep their existing workflows; other routes open the shared short-link dialog. Page toolbars and empty link/idea states no longer duplicate creation buttons. The shell reserves bottom content space and the FAB respects safe-area insets and moves above floating selection controls. Dialogs use a short scale/fade entrance with reduced-motion support. Opening a short-link dialog focuses its URL field; closing creation dialogs returns focus to the FAB.
+The dashboard shell owns one 56px bottom-right creation FAB with a Lucide Plus, accessible action label and tooltip. Page actions register through `CreateActionProvider`: ideas, todos, tags and uploads keep their existing workflows; other routes open the shared short-link dialog. Page toolbars and empty link/idea states no longer duplicate creation buttons. The shell reserves bottom content space. The FAB sits `--basalt-space-layout-lg` (24px at the default scale) from both the right and bottom safe-area edges and rises above floating selection controls. Dialogs use a short scale/fade entrance with reduced-motion support. Opening a short-link dialog focuses its URL field; closing creation dialogs returns focus to the FAB.
 
 Selection overlays focus their checkbox with `preventScroll` when the card body is activated, so tall cards stay stationary even when the checkbox is above the viewport. Escape leaves selection and clears choices; open menus/dialogs retain their own Escape behavior, and active deletion cannot be interrupted. Exiting restores the selection-entry focus without scrolling.
 

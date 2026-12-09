@@ -66,6 +66,7 @@ export function ApiKeyShortcut({
     <Banner
       size="sm"
       tone="neutral"
+      className="ring-1 ring-basalt-border/80 shadow-basalt-card"
       title="使用 API Key"
       icon={<KeyRound strokeWidth={1.5} aria-hidden />}
       description={
