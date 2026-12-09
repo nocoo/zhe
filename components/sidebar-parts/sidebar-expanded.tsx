@@ -105,15 +105,15 @@ function LinkManagementGroup({
       trailing={
         <Button
           variant="ghost"
-          size="icon"
+          size={null}
           aria-label="新建文件夹"
           onClick={(event) => {
             event.stopPropagation();
             foldersVm.setIsCreating(true);
           }}
-          className="size-5 shrink-0 [&_svg]:size-4"
+          className="size-5 shrink-0 rounded-basalt-sm text-basalt-muted-foreground hover:text-basalt-foreground"
         >
-          <Plus aria-hidden />
+          <Plus className="size-4" strokeWidth={1.5} aria-hidden />
         </Button>
       }
     >
