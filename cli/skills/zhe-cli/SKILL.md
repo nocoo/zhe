@@ -1,7 +1,7 @@
 ---
 
 name: zhe-cli
-description: Agent guidance for the @nocoo/zhe CLI — short links, folders, tags, ideas, todos, and the optional Connector. Use when automating zhe.to or scripting against the REST API via zhe.
+description: "Operate zhe.to via the @nocoo/zhe CLI for links, folders, tags, ideas, todos, and the optional Connector."
 ---
 
 # zhe CLI
