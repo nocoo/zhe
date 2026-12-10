@@ -88,6 +88,7 @@
   ],
   "overrides": {
     "@babel/core": "^7.29.6",
+    "css-what": ">=8.1.0",
     "esbuild": ">=0.28.1",
     "fast-xml-builder": ">=1.1.7",
     "fast-xml-parser": ">=5.5.7",
