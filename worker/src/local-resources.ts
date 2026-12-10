@@ -94,6 +94,23 @@ async function resources(request: Request, env: LocalEnv): Promise<Response> {
     return object(request, env, url, authorized);
   if (!authorized) return new Response("Unauthorized", { status: 401 });
   if (url.pathname === "/__local/r2") return listing(request, env, url);
+  if (url.pathname === "/__local/d1-exec" && request.method === "POST") {
+    const { statements } = await request.json<{ statements: string[] }>();
+    if (!Array.isArray(statements) || statements.some((s) => typeof s !== "string"))
+      return Response.json({ success: false, error: "Missing statements" }, { status: 400 });
+    try {
+      for (const sql of statements) {
+        const trimmed = sql.trim();
+        if (trimmed) await env.DB.prepare(trimmed).run();
+      }
+      return Response.json({ success: true });
+    } catch (err) {
+      return Response.json({
+        success: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
   return new Response("Not found", { status: 404 });
 }
 export default {

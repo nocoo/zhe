@@ -12,7 +12,7 @@ export default defineConfig({
       reporter: ["text"],
       include: ["src/**/*.ts"],
       exclude: [
-        // Local Wrangler R2/KV shim used by scripts/test-stack — not deployed on zhe-edge.
+        // Local Cloudflare Worker R2/KV/D1 shim used by scripts/test-stack — not deployed on zhe-edge.
         "src/local-resources.ts",
         "**/*.d.ts",
         "**/types.ts",

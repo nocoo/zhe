@@ -203,9 +203,10 @@ for tool in next tsc vitest biome; do
   fi
 done
 require_lane_tools cli tsc vitest biome
-require_lane_tools worker tsc vitest biome
+require_lane_tools worker cf tsc vitest biome
 
 run_stage prepare "$SNAP" bun x next typegen
+run_stage prepare_worker "$SNAP/worker" bun run cf:typegen
 
 launch_stage web_unit_cov "$SNAP" bun run test:unit:coverage
 launch_stage web_integ "$SNAP" bun run test:integration

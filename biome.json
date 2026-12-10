@@ -63,7 +63,7 @@
       "!**/.next-test",
       "!**/.next-local",
       "!**/.demo-storage",
-      "!**/.wrangler",
+      "!**/.cloudflare",
       "!**/coverage",
       "!**/coverage-tmp",
       "!**/playwright-report",

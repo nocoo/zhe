@@ -103,6 +103,7 @@ function createFixture(options: { unit?: string } = {}): {
           scripts: {
             lint: laneScript,
             "test:coverage": laneScript,
+            ...(lane === "worker" ? { "cf:typegen": laneScript } : {}),
           },
         },
         null,
@@ -111,7 +112,9 @@ function createFixture(options: { unit?: string } = {}): {
     );
     writeFileSync(join(repo, lane, "bun.lock"), "dummy-lock\n");
     mkdirSync(join(repo, lane, "node_modules", ".bin"), { recursive: true });
-    for (const command of ["tsc", "vitest", "biome"]) {
+    for (const command of lane === "worker"
+      ? ["cf", "tsc", "vitest", "biome"]
+      : ["tsc", "vitest", "biome"]) {
       writeFileSync(join(repo, lane, "node_modules", ".bin", command), "#!/bin/sh\nexit 0\n");
       chmodSync(join(repo, lane, "node_modules", ".bin", command), 0o755);
     }

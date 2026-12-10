@@ -2,7 +2,7 @@ import { assertLocalOrigin } from "../../../scripts/lib/local-run";
 /**
  * Shared D1 helpers for Playwright global setup/teardown.
  *
- * Talks to the local wrangler dev proxy on 127.0.0.1:8788 (see
+ * Talks to the local cf dev proxy on 127.0.0.1:8788 (see
  * scripts/test-stack.ts). No remote Cloudflare HTTP API calls.
  */
 

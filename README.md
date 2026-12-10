@@ -51,7 +51,7 @@ CLI 将密钥保存在 `~/.config/zhe/config.json`，当前 API 地址固定为 
 
 ## 开发
 
-需要 Bun、Node.js ≥ 26.12.1；运行本地端到端测试还需要 PATH 中的 Wrangler、FFmpeg 和 ffprobe。根应用、Worker 和 CLI 各自维护依赖：
+需要 Bun、Node.js ≥ 26.12.1；运行本地端到端测试还需要 Cloudflare CLI（`cf`，已随 `worker/` 安装）、FFmpeg 和 ffprobe。根应用、Worker 和 CLI 各自维护依赖：
 
 ```bash
 git clone https://github.com/nocoo/zhe.git
@@ -62,7 +62,7 @@ bun install --cwd cli --frozen-lockfile
 cp .env.example .env.local
 ```
 
-先准备自己的 Google OAuth 应用及已初始化的 D1 数据库，按 [Worker 配置模板](worker/wrangler.toml.example)配置 D1、KV 和源站。Next.js 当前通过 Worker 代理访问 D1；仅填写 Cloudflare REST API 凭据不足以运行数据库查询。
+先准备自己的 Google OAuth 应用及已初始化的 D1 数据库，按 [Worker 配置](worker/cloudflare.config.ts)配置 D1、KV 和源站（通过 `CLOUDFLARE_D1_DATABASE_ID` / `CLOUDFLARE_KV_NAMESPACE_ID` 及 `cf workers secrets update`）。Next.js 当前通过 Worker 代理访问 D1；仅填写 Cloudflare REST API 凭据不足以运行数据库查询。
 
 | 配置                                                  | 用途                                                                                |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -96,7 +96,7 @@ bun run start
 | Worker 单元测试  | `bun run --cwd worker test` |
 | CLI 单元测试     | `bun run --cwd cli test`    |
 
-Install browser engines with `bunx playwright install chromium webkit`. API and browser runners use app ports `17006` and `27006`, allocate native Wrangler D1/KV/R2 ports, and own `.test-storage/runs/<uuid>`. Builds and evidence are per-run. No remote test credentials are required; launchers generate fixture credentials and issue normal Auth.js sessions. This does not certify real Google OAuth. See [local environments](docs/33-local-environments.md) for lifecycle and evidence.
+Install browser engines with `bunx playwright install chromium webkit`. API and browser runners use app ports `17006` and `27006`, allocate local `cf dev --mode test` D1/KV/R2 ports, and own `.test-storage/runs/<uuid>`. Builds and evidence are per-run. No remote test credentials are required; launchers generate fixture credentials and issue normal Auth.js sessions. This does not certify real Google OAuth. See [local environments](docs/33-local-environments.md) for lifecycle and evidence.
 
 ## 技术栈
 

@@ -1,7 +1,7 @@
 /**
  * End-to-end fault-injection tests for the L2/L3 crash-shutdown helpers used
  * by run-api-e2e.ts and tests/playwright/global-setup.ts. The previous suite
- * only proved the wrangler stub itself was reaped — Reviewer-01 pointed out
+ * only proved the worker stub itself was reaped — Reviewer-01 pointed out
  * that we never actually triggered the L2 vitest/Next cleanup, nor the L3
  * SIGINT / globalTeardown / report path.
  *
@@ -160,7 +160,7 @@ describe("shutdownL2 (fault-injected)", () => {
       stream.write("PRE_FLUSH_TAIL_MARKER\n");
 
       const start = performance.now();
-      await shutdownL2({ vitestChild: vitest, server, wranglerLogStream: stream });
+      await shutdownL2({ vitestChild: vitest, server, workerLogStream: stream });
       const elapsedMs = performance.now() - start;
 
       // 1. Both downstream children reaped, not left dangling.
@@ -175,7 +175,7 @@ describe("shutdownL2 (fault-injected)", () => {
   });
 
   it("still flushes the tee log when neither child was spawned", async () => {
-    // Startup-time crashes: the wrangler subprocess dies before the runner
+    // Startup-time crashes: the worker subprocess dies before the runner
     // has a chance to fork vitest / Next. shutdownL2 must still flush.
     await withTempLog(async (logPath) => {
       const stream = createWriteStream(logPath, { flags: "w" });
@@ -184,7 +184,7 @@ describe("shutdownL2 (fault-injected)", () => {
       await shutdownL2({
         vitestChild: null,
         server: null,
-        wranglerLogStream: stream,
+        workerLogStream: stream,
       });
 
       const contents = await fs.readFile(logPath, "utf-8");
@@ -196,7 +196,7 @@ describe("shutdownL2 (fault-injected)", () => {
     await shutdownL2({
       vitestChild: null,
       server: null,
-      wranglerLogStream: undefined,
+      workerLogStream: undefined,
     });
   });
 
@@ -209,7 +209,7 @@ describe("shutdownL2 (fault-injected)", () => {
       await shutdownL2({
         vitestChild: stubborn,
         server: null,
-        wranglerLogStream: stream,
+        workerLogStream: stream,
       });
       // 3s SIGTERM window (terminateChild default) + 250 ms grace + slack.
       expect(performance.now() - start).toBeLessThan(5_000);
@@ -229,7 +229,7 @@ describe("shutdownL3 (fault-injected)", () => {
       let logFlushedBeforeSignal = false;
 
       await shutdownL3({
-        wranglerLogStream: stream,
+        workerLogStream: stream,
         setExitCode: (code) => {
           exitCodeSetTo = code;
         },
@@ -268,7 +268,7 @@ describe("shutdownL3 (fault-injected)", () => {
     }) as never;
     try {
       await shutdownL3({
-        wranglerLogStream: undefined,
+        workerLogStream: undefined,
         setExitCode: () => {},
         signalPlaywright: () => {},
       });
@@ -281,7 +281,7 @@ describe("shutdownL3 (fault-injected)", () => {
   it("tolerates a missing log stream (startup-time crash)", async () => {
     let signaled = false;
     await shutdownL3({
-      wranglerLogStream: undefined,
+      workerLogStream: undefined,
       setExitCode: () => {},
       signalPlaywright: () => {
         signaled = true;

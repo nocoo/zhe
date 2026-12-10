@@ -398,27 +398,22 @@ async function main(): Promise<void> {
   // longer exists. Prod schema drift detection moved to "is prod reachable
   // and do its tables match the union of `drizzle/migrations/*.sql`?" — a
   // proper local-vs-prod diff is a future improvement. For now we only
-  // verify wrangler can talk to prod (catches auth issues before tagging).
+  // verify cf can talk to prod (catches auth issues before tagging).
   console.log("   🔄 Probing prod D1 reachability...");
+  const prodD1Id = process.env.CLOUDFLARE_D1_DATABASE_ID;
   const tableQuery = "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name";
-  const prodTablesResult = await run("wrangler", [
-    "d1",
-    "execute",
-    "zhe-db",
-    "--command",
-    tableQuery,
-    "--remote",
-    "--json",
-  ]);
+  const prodTablesResult = prodD1Id
+    ? await run("cf", ["d1", "query", prodD1Id, "--sql", tableQuery])
+    : { code: 1, stdout: "", stderr: "CLOUDFLARE_D1_DATABASE_ID not set" };
 
   if (prodTablesResult.code !== 0) {
-    console.log("   ⚠️  Could not query prod D1 (wrangler unavailable or auth issue)");
+    console.log("   ⚠️  Could not query prod D1 (cf unavailable or auth/env issue)");
     console.log(`      prod: ${prodTablesResult.stderr.trim().slice(0, 120)}`);
     console.log("   ⚠️  Proceeding without prod D1 probe — verify manually!");
   } else {
     try {
       const data = JSON.parse(prodTablesResult.stdout);
-      const results = data?.[0]?.results ?? [];
+      const results = data?.result?.[0]?.results ?? data?.[0]?.results ?? [];
       const prodTables = (results as Array<{ name: string }>).map((r) => r.name);
       console.log(`   ✅ Prod D1 reachable (${prodTables.length} tables)`);
     } catch {

@@ -4,14 +4,11 @@ import { expect, it } from "vitest";
 
 it("ships the production compatibility contract with the local stack", () => {
   const stack = readFileSync(resolve("scripts/test-stack.ts"), "utf8");
-  const production = readFileSync(resolve("worker/wrangler.toml.example"), "utf8");
-  const local = readFileSync(resolve("worker/wrangler.local.toml"), "utf8");
-  expect(stack).toContain('"worker/wrangler.toml.example"');
-  expect(stack).not.toContain('"worker/wrangler.toml"');
-  for (const key of ["compatibility_date", "compatibility_flags"]) {
-    const pattern = new RegExp(`^${key}\\s*=\\s*("[^"\\n]*"|\\[[\\s\\S]*?\\])`, "m");
-    expect(local.match(pattern)?.[1]).toBe(production.match(pattern)?.[1]);
-  }
+  const config = readFileSync(resolve("worker/cloudflare.config.ts"), "utf8");
+  expect(stack).toContain('"cloudflare.config.ts"');
+  expect(stack).not.toContain("wrangler.toml");
+  const matches = [...config.matchAll(/compatibilityDate:\s*COMPATIBILITY_DATE/g)];
+  expect(matches.length).toBe(2);
 });
 
 it("includes all runtime script imports in the Docker build context", () => {

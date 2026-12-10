@@ -4,7 +4,7 @@ import {
   defaultWorkerCrashHandler,
   formatWorkerExitReport,
   setWorkerCrashHandler,
-  WRANGLER_LOG_PATH,
+  WORKER_LOG_PATH,
 } from "@/scripts/test-stack";
 
 describe("formatWorkerExitReport", () => {
@@ -20,7 +20,7 @@ describe("formatWorkerExitReport", () => {
     expect(lines).not.toBeNull();
     expect(lines?.[0]).toContain("(code=0, signal=null)");
     expect(lines?.[0]).toContain(`Last ${tail.length} stderr line(s)`);
-    expect(lines?.slice(1)).toEqual(["[wrangler]   boot line 1", "[wrangler]   final error line"]);
+    expect(lines?.slice(1)).toEqual(["[cf]   boot line 1", "[cf]   final error line"]);
   });
 
   it("reports non-zero exit with stderr tail", () => {
@@ -38,7 +38,7 @@ describe("formatWorkerExitReport", () => {
   it("still reports when stderr tail is empty", () => {
     const lines = formatWorkerExitReport(0, null, false, []);
     expect(lines).toEqual([
-      "[wrangler] exited unexpectedly (code=0, signal=null). Last 0 stderr line(s):",
+      "[cf] exited unexpectedly (code=0, signal=null). Last 0 stderr line(s):",
     ]);
   });
 
@@ -63,7 +63,7 @@ describe("setWorkerCrashHandler + defaultWorkerCrashHandler", () => {
     expect(() => setWorkerCrashHandler(null)).not.toThrow();
   });
 
-  it("defaultWorkerCrashHandler prints a header + points at the wrangler log + exits 1", () => {
+  it("defaultWorkerCrashHandler prints a header + points at the worker log + exits 1", () => {
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const exitSpy = vi.spyOn(process, "exit").mockImplementation(((_code?: number) => {
       throw new Error("__exited__");
@@ -72,8 +72,8 @@ describe("setWorkerCrashHandler + defaultWorkerCrashHandler", () => {
     expect(() => defaultWorkerCrashHandler("boom")).toThrow("__exited__");
     expect(exitSpy).toHaveBeenCalledWith(1);
     const messages = errSpy.mock.calls.map((c) => String(c[0])).join("\n");
-    expect(messages).toContain("FATAL: wrangler dev subprocess died");
+    expect(messages).toContain("FATAL: cf dev subprocess died");
     expect(messages).toContain("boom");
-    expect(messages).toContain(WRANGLER_LOG_PATH);
+    expect(messages).toContain(WORKER_LOG_PATH);
   });
 });

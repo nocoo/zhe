@@ -5,7 +5,7 @@ import {
   type LocalStack,
   setWorkerCrashHandler,
   startLocalStack,
-  WRANGLER_LOG_PATH,
+  WORKER_LOG_PATH,
 } from "../../scripts/test-stack";
 import { executeD1, queryD1, TEST_USER } from "./helpers/d1";
 
@@ -14,7 +14,7 @@ declare global {
 }
 
 export default async function globalSetup(): Promise<void> {
-  // Fail fast on wrangler crash — delegates the ordered shutdown to the
+  // Fail fast on cf dev crash — delegates the ordered shutdown to the
   // covered helper in scripts/lib/crash-shutdown.ts (see shutdownL3). The
   // helper flushes the tee log, sets process.exitCode = 1, and sends SIGINT
   // so Playwright's own signal handler runs globalTeardown + writes the HTML
@@ -22,12 +22,12 @@ export default async function globalSetup(): Promise<void> {
   // (observed on run 30684740290).
   setWorkerCrashHandler(async (message) => {
     console.error("");
-    console.error("━━━ FATAL: wrangler dev crashed during L3 Playwright ━━━");
+    console.error("━━━ FATAL: cf dev crashed during L3 Playwright ━━━");
     console.error(message);
-    console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-    console.error(`Full wrangler log: ${WRANGLER_LOG_PATH}`);
+    console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.error(`Full worker log: ${WORKER_LOG_PATH}`);
     await shutdownL3({
-      wranglerLogStream: globalThis.__LOCAL_STACK__?.wranglerLogStream,
+      workerLogStream: globalThis.__LOCAL_STACK__?.workerLogStream,
       setExitCode: (code) => {
         process.exitCode = code;
       },
@@ -35,7 +35,7 @@ export default async function globalSetup(): Promise<void> {
     });
   });
 
-  console.log("[pw:global-setup] Starting local stack (wrangler dev + native D1/KV/R2)...");
+  console.log("[pw:global-setup] Starting local stack (cf dev + native D1/KV/R2)...");
   const stack = await startLocalStack();
   globalThis.__LOCAL_STACK__ = stack;
 

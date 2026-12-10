@@ -14,7 +14,6 @@ env:
   BUN_VERSION: "1.3.11"
   NODE_VERSION: "26.13.1"
   CI: "true"
-  WRANGLER_SEND_METRICS: "false"
   HUSKY: "0"
 
 jobs:
@@ -32,7 +31,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           install-policy: project
           extra-install-dirs: "cli,worker"
-      - run: bash scripts/typecheck.sh
+      - run: |
+          bash scripts/typecheck.sh
+          (cd worker && bun run typecheck)
       - name: Record SHA
         id: record-sha
         if: always()
@@ -117,7 +118,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           install-policy: project
           extra-install-dirs: "cli,worker"
-      - run: bun run build
+      - run: |
+          bun run build
+          (cd worker && bun run build && bun run deploy:check)
       - name: Record SHA
         id: record-sha
         if: always()
@@ -197,16 +200,15 @@ jobs:
           bun run test:integration
           export PATH="$GITHUB_WORKSPACE/worker/node_modules/.bin:$PATH"
           mkdir -p artifacts
-          wrangler --version | tee artifacts/wrangler-version.txt
+          cf --version | tee artifacts/cf-version.txt
           bun run test:api
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
           name: zhe-l3-api-evidence
           path: |
-            .artifacts/e2e/*/wrangler.log
-            .artifacts/e2e/*/wrangler-internal-logs/
-            artifacts/wrangler-version.txt
+            .artifacts/e2e/*/cf-dev.log
+            artifacts/cf-version.txt
           retention-days: 7
           if-no-files-found: ignore
       - name: Record SHA
@@ -246,9 +248,8 @@ jobs:
             }
           '
       - run: |
-          (cd worker && bun install --frozen-lockfile --ignore-scripts)
           mkdir -p artifacts
-          "$GITHUB_WORKSPACE/worker/node_modules/.bin/wrangler" --version | tee artifacts/wrangler-version.txt
+          "$GITHUB_WORKSPACE/worker/node_modules/.bin/cf" --version | tee artifacts/cf-version.txt
           export PATH="$GITHUB_WORKSPACE/worker/node_modules/.bin:$PATH"
           bun run test:e2e:pw
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -256,10 +257,9 @@ jobs:
         with:
           name: zhe-l3-evidence
           path: |
-            .artifacts/e2e/*/wrangler.log
-            .artifacts/e2e/*/wrangler-internal-logs/
+            .artifacts/e2e/*/cf-dev.log
             .artifacts/e2e/*/report/
-            artifacts/wrangler-version.txt
+            artifacts/cf-version.txt
           retention-days: 7
           if-no-files-found: ignore
       - name: Record SHA

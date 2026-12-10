@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 /**
  * API E2E test runner — runs all L2 tests via real HTTP against a fully
- * local stack (wrangler dev + Miniflare D1/KV + native R2).
+ * local stack (cf dev + Miniflare D1/KV + native R2).
  *
- * No remote Cloudflare resources are required — `wrangler whoami` may report
+ * No remote Cloudflare resources are required — `cf auth whoami` may report
  * "not logged in" and the tests still pass. See scripts/test-stack.ts.
  */
 import { type ChildProcess, spawn } from "node:child_process";
@@ -17,8 +17,8 @@ import {
   setWorkerCrashHandler,
   startLocalStack,
   stopLocalStack,
+  WORKER_LOG_PATH,
   WORKER_URL,
-  WRANGLER_LOG_PATH,
 } from "./test-stack";
 
 const PROJECT_ROOT = process.cwd();
@@ -33,7 +33,7 @@ const HEALTH_POLL_MS = 100;
 // Generic child process runner
 // ---------------------------------------------------------------------------
 
-// Track the vitest subprocess so a wrangler crash can kill it instead of
+// Track the vitest subprocess so a worker crash can kill it instead of
 // letting it run to its ECONNREFUSED-driven timeout.
 let vitestChild: ChildProcess | null = null;
 
@@ -162,17 +162,17 @@ async function main(): Promise<void> {
   let stack: LocalStack | null = null;
   let server: ChildProcess | null = null;
   let exitCode = 1;
-  // Fail fast: if wrangler dies mid-suite the D1 proxy is gone and every
+  // Fail fast: if cf dev dies mid-suite the D1 proxy is gone and every
   // downstream vitest test will ECONNREFUSED for the remaining timeout. Kill
-  // vitest + the Next dev webServer first, THEN flush the wrangler log stream
+  // vitest + the Next dev webServer first, THEN flush the worker log stream
   // to disk, THEN process.exit(1). Doing exit(1) synchronously from `exit`
   // truncated the tail (verified with a 20 MB pipe reproducer).
   setWorkerCrashHandler(async (message) => {
     console.error("");
-    console.error("━━━ FATAL: wrangler dev crashed during L2 API E2E ━━━");
+    console.error("━━━ FATAL: cf dev crashed during L2 API E2E ━━━");
     console.error(message);
-    console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-    console.error(`Full wrangler log: ${WRANGLER_LOG_PATH}`);
+    console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.error(`Full worker log: ${WORKER_LOG_PATH}`);
     // Ordered shutdown — see scripts/lib/crash-shutdown.ts. `startLocalStack`
     // itself now flushes the tee log inside the two-stage listener, so this
     // is defence in depth; the shutdown helper is fully covered by
@@ -180,7 +180,7 @@ async function main(): Promise<void> {
     await shutdownL2({
       vitestChild,
       server,
-      wranglerLogStream: stack?.wranglerLogStream,
+      workerLogStream: stack?.workerLogStream,
     });
     process.exit(1);
   });

@@ -1,5 +1,5 @@
 /**
- * API E2E Tests — real HTTP through the local Wrangler Worker entrypoint
+ * API E2E Tests — real HTTP through the local Cloudflare Worker entrypoint
  *
  * Scenarios:
  * 1. GET /api/health — forwarded by Worker to Next.js origin

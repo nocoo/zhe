@@ -56,7 +56,7 @@ const exclusions = [
   "**/.next",
   "**/.next-*",
   "**/*.tsbuildinfo",
-  "**/.wrangler",
+  "**/.cloudflare",
   "**/.demo-storage",
   "**/.test-storage",
   "**/.artifacts",

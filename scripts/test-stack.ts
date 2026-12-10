@@ -1,6 +1,7 @@
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import {
   createWriteStream,
+  existsSync,
   promises as fs,
   readdirSync,
   readFileSync,
@@ -16,22 +17,16 @@ import { migrationBatches, OPTIONAL_LOCAL_MIGRATIONS } from "./lib/migration-bat
 // project root, so this is stable. Avoids `import.meta.url`, which forces
 // Node to treat this file as ESM and breaks Playwright's CJS TS loader.
 export const PROJECT_ROOT = process.cwd();
+export const WORKER_DIR = pathResolve(PROJECT_ROOT, "worker");
 export const RUN_ID = localRunId();
 export const DEMO_MODE = process.env.ZHE_ENVIRONMENT === "demo";
 export const STACK_DIR = DEMO_MODE
   ? pathResolve(PROJECT_ROOT, ".demo-storage")
   : runDirectory(PROJECT_ROOT, RUN_ID);
-export const WRANGLER_PERSIST_DIR = pathResolve(STACK_DIR, "wrangler");
-/** Our own tee of wrangler stdout/stderr — captured by piping from the child. */
-export const WRANGLER_LOG_PATH = pathResolve(STACK_DIR, "wrangler-dev.log");
-/**
- * Directory we hand to wrangler via the `WRANGLER_LOG_PATH` env var so its
- * internal timestamped logs land under `.test-storage/` instead of the runner
- * home dir (`~/.config/.wrangler/logs`). CI can then upload this directory as
- * an artifact. The env-var name here is Wrangler's, NOT our tee path constant.
- */
-export const WRANGLER_INTERNAL_LOGS_DIR = pathResolve(STACK_DIR, "wrangler-internal-logs");
-export const WORKER_CONFIG = pathResolve(STACK_DIR, "wrangler.toml");
+export const CF_PERSIST_DIR = pathResolve(STACK_DIR, "cloudflare");
+/** Our own tee of cf dev stdout/stderr — captured by piping from the child. */
+export const WORKER_LOG_PATH = pathResolve(STACK_DIR, "cf-dev.log");
+export const WORKER_CONFIG = pathResolve(WORKER_DIR, "cloudflare.config.ts");
 export const MIGRATIONS_DIR = pathResolve(PROJECT_ROOT, "drizzle/migrations");
 
 export const WORKER_PORT = Number(process.env.ZHE_TEST_WORKER_PORT ?? 8788);
@@ -41,10 +36,13 @@ export const R2_URL = `http://127.0.0.1:${R2_PORT}`;
 export const WORKER_SECRET = "local-worker-secret";
 export const D1_PROXY_SECRET = "local-d1-proxy-secret";
 
-export const LOCAL_DB_NAME = "zhe-db-local";
-
 const HEALTH_TIMEOUT_MS = 30_000;
 const HEALTH_POLL_MS = 200;
+
+function resolveCfBin(): string {
+  const localBin = pathResolve(WORKER_DIR, "node_modules/.bin/cf");
+  return existsSync(localBin) ? localBin : "cf";
+}
 
 // ─── Migration loader ───────────────────────────────────────────────────────
 
@@ -54,69 +52,85 @@ function listMigrations(): string[] {
     .sort();
 }
 
-function runWrangler(args: string[], opts?: { ignoreFailure?: boolean }): void {
-  const result = spawnSync("wrangler", args, {
-    cwd: PROJECT_ROOT,
-    stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true" },
-  });
-  if (result.status !== 0 && !opts?.ignoreFailure) {
-    const stderr = result.stderr?.toString() ?? "";
-    const stdout = result.stdout?.toString() ?? "";
-    throw new Error(
-      `wrangler ${args.join(" ")} failed (exit ${result.status}):\n${stderr}\n${stdout}`,
-    );
+function splitSqlStatements(rawSql: string): string[] {
+  const cleaned = rawSql
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("--"))
+    .join("\n");
+  const statements: string[] = [];
+  let current = "";
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      current += ch;
+    } else if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      current += ch;
+    } else if (ch === ";" && !inSingle && !inDouble) {
+      const isTrigger = /^\s*CREATE\s+(?:TEMP\s+|TEMPORARY\s+)?TRIGGER\b/i.test(current);
+      if (isTrigger && !/\bEND\s*$/i.test(current)) {
+        current += ch;
+      } else {
+        const trimmed = current.trim();
+        if (trimmed) statements.push(trimmed);
+        current = "";
+      }
+    } else {
+      current += ch;
+    }
   }
+  const tail = current.trim();
+  if (tail) statements.push(tail);
+  return statements;
 }
 
-function applyMigration(file: string): void {
+async function execLocalD1(statements: string[]): Promise<{ success: boolean; error?: string }> {
+  const res = await fetch(`${WORKER_URL}/__local/d1-exec`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${D1_PROXY_SECRET}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ statements }),
+  });
+  const data = (await res.json()) as { success: boolean; error?: string };
+  if (!res.ok) {
+    throw new Error(`local d1-exec HTTP ${res.status}: ${data.error ?? "unknown error"}`);
+  }
+  return data;
+}
+
+async function applyMigrationSql(label: string, rawSql: string): Promise<void> {
   // A handful of historical migrations drop columns that were added by hand
   // in prod and never appear in any "ADD COLUMN" migration, so they fail on a
   // clean local database with "no such column". Skip the SQLite error — the
   // resulting schema matches prod after all migrations apply.
-  const tolerateMissingColumn = OPTIONAL_LOCAL_MIGRATIONS.has(file);
+  const tolerateMissingColumn = OPTIONAL_LOCAL_MIGRATIONS.has(label);
+  const statements = splitSqlStatements(rawSql);
+  if (statements.length === 0) return;
 
-  const result = spawnSync(
-    "wrangler",
-    [
-      "d1",
-      "execute",
-      LOCAL_DB_NAME,
-      "--local",
-      `--persist-to=${WRANGLER_PERSIST_DIR}`,
-      `--config=${WORKER_CONFIG}`,
-      `--file=${pathResolve(MIGRATIONS_DIR, file)}`,
-    ],
-    {
-      cwd: PROJECT_ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true" },
-    },
-  );
+  const result = await execLocalD1(statements);
+  if (result.success) return;
 
-  if (result.status === 0) return;
-
-  const stderr = result.stderr?.toString() ?? "";
-  const stdout = result.stdout?.toString() ?? "";
-  if (tolerateMissingColumn && /no such column/i.test(stderr + stdout)) {
-    console.log(`[test-stack] Skipping ${file} (column already absent on local schema)`);
+  const error = result.error ?? "unknown error";
+  if (tolerateMissingColumn && /no such column/i.test(error)) {
+    console.log(`[test-stack] Skipping ${label} (column already absent on local schema)`);
     return;
   }
-  throw new Error(
-    `wrangler d1 execute --file=${file} failed (exit ${result.status}):\n${stderr}\n${stdout}`,
-  );
+  throw new Error(`local d1 migration ${label} failed: ${error}`);
 }
 
-function seedTestMarker(): void {
-  runWrangler([
-    "d1",
-    "execute",
-    LOCAL_DB_NAME,
-    "--local",
-    `--persist-to=${WRANGLER_PERSIST_DIR}`,
-    `--config=${WORKER_CONFIG}`,
-    "--command=CREATE TABLE IF NOT EXISTS _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT OR REPLACE INTO _test_marker (key, value) VALUES ('env', 'test');",
+async function seedTestMarker(): Promise<void> {
+  const result = await execLocalD1([
+    "CREATE TABLE IF NOT EXISTS _test_marker (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "INSERT OR REPLACE INTO _test_marker (key, value) VALUES ('env', 'test')",
   ]);
+  if (!result.success) {
+    throw new Error(`Failed to seed _test_marker: ${result.error ?? "unknown error"}`);
+  }
 }
 
 // ─── Stack lifecycle ────────────────────────────────────────────────────────
@@ -125,19 +139,19 @@ export interface LocalStack {
   worker: ChildProcess;
   /** Set by stopLocalStack() before SIGTERM so the exit handler stays quiet. */
   intentionalShutdown?: boolean;
-  /** Absolute path to the full wrangler-dev.log for this run. */
-  wranglerLogPath: string;
-  /** Underlying write stream for the wrangler log; closed by stopLocalStack(). */
-  wranglerLogStream?: WriteStream;
+  /** Absolute path to the full cf-dev.log for this run. */
+  workerLogPath: string;
+  /** Underlying write stream for the worker log; closed by stopLocalStack(). */
+  workerLogStream?: WriteStream;
 }
 
 const STDERR_TAIL_LINES = 80;
 
 /**
  * Called by the stack owner (Playwright globalSetup / run-api-e2e.ts) when the
- * wrangler subprocess dies mid-run. The stack owner installs an async handler
+ * cf dev subprocess dies mid-run. The stack owner installs an async handler
  * that MUST await the returned promise before calling process.exit() so the
- * wrangler-dev.log write stream, playwright report, and downstream
+ * cf-dev.log write stream, playwright report, and downstream
  * subprocesses have time to flush / be killed. Synchronous handlers work but
  * are treated as fire-and-forget.
  *
@@ -159,10 +173,10 @@ export function setWorkerCrashHandler(
  */
 export function defaultWorkerCrashHandler(message: string): void {
   console.error("");
-  console.error("━━━ FATAL: wrangler dev subprocess died — aborting test run ━━━");
+  console.error("━━━ FATAL: cf dev subprocess died — aborting test run ━━━");
   console.error(message);
-  console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-  console.error(`Full wrangler log: ${WRANGLER_LOG_PATH}`);
+  console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  console.error(`Full worker log: ${WORKER_LOG_PATH}`);
   process.exit(1);
 }
 
@@ -191,7 +205,7 @@ export function attachWorkerCrashListeners(opts: {
   onCrash: (message: string) => void | Promise<void>;
 }): void {
   const { worker, stderrTail, isIntentionalShutdown, onCrash } = opts;
-  const logTag = opts.logTag ?? "[wrangler]";
+  const logTag = opts.logTag ?? "[cf]";
   let capturedExit: { code: number | null; signal: NodeJS.Signals | null } | null = null;
   worker.once("exit", (code, signal) => {
     capturedExit = { code, signal };
@@ -230,7 +244,7 @@ export async function flushLogStream(stream: WriteStream | undefined): Promise<v
 }
 
 /**
- * Decide whether the wrangler exit should be reported and produce the
+ * Decide whether the worker exit should be reported and produce the
  * message lines to emit. Any exit that wasn't triggered by
  * stopLocalStack() is unexpected — code=0 with no signal is just as
  * lethal as a crash, because tests still lose the D1 proxy.
@@ -240,7 +254,7 @@ export function formatWorkerExitReport(
   signal: NodeJS.Signals | null,
   intentionalShutdown: boolean,
   stderrTail: readonly string[],
-  logTag = "[wrangler]",
+  logTag = "[cf]",
 ): string[] | null {
   if (intentionalShutdown) return null;
   const header = `${logTag} exited unexpectedly (code=${code}, signal=${signal}). Last ${stderrTail.length} stderr line(s):`;
@@ -252,7 +266,7 @@ async function waitForWorkerProxy(worker: ChildProcess): Promise<void> {
   while (Date.now() < deadline) {
     if (worker.exitCode !== null || worker.signalCode !== null) {
       throw new Error(
-        `wrangler dev exited during startup (code=${worker.exitCode}, signal=${worker.signalCode}). See [wrangler] output above.`,
+        `cf dev exited during startup (code=${worker.exitCode}, signal=${worker.signalCode}). See [cf] output above.`,
       );
     }
     try {
@@ -269,7 +283,7 @@ async function waitForWorkerProxy(worker: ChildProcess): Promise<void> {
         if (data?.success) return;
       }
     } catch {
-      // wrangler still booting
+      // cf dev still booting
     }
     await new Promise((r) => setTimeout(r, HEALTH_POLL_MS));
   }
@@ -284,110 +298,59 @@ export interface StartOptions {
 }
 
 export async function startLocalStack(opts: StartOptions = {}): Promise<LocalStack> {
-  const production = readFileSync(
-    pathResolve(PROJECT_ROOT, "worker/wrangler.toml.example"),
-    "utf8",
-  );
-  const local = readFileSync(pathResolve(PROJECT_ROOT, "worker/wrangler.local.toml"), "utf8");
-  for (const key of ["compatibility_date", "compatibility_flags"]) {
-    const pattern = new RegExp(`^${key}\\s*=\\s*("[^"\\n]*"|\\[[\\s\\S]*?\\])`, "m");
-    if (production.match(pattern)?.[1] !== local.match(pattern)?.[1])
-      throw new Error(`Local Worker ${key} differs from production`);
-  }
   if (DEMO_MODE) await lockDemo(PROJECT_ROOT, RUN_ID);
   else await createRun(PROJECT_ROOT, RUN_ID);
-  const config = local
-    .replace(
-      'main = "src/index.ts"',
-      `main = ${JSON.stringify(pathResolve(PROJECT_ROOT, "worker/src/local-resources.ts"))}`,
-    )
-    .replace(
-      'ORIGIN_URL = "http://127.0.0.1:17006"',
-      `ORIGIN_URL = "http://127.0.0.1:${process.env.ZHE_LOCAL_APP_PORT || process.env.ZHE_TEST_ORIGIN_PORT || process.env.ZHE_TEST_APP_PORT || 17006}"`,
-    );
-  await fs.writeFile(
-    WORKER_CONFIG,
-    `${config}\n[[r2_buckets]]\nbinding = "LOCAL_BUCKET"\nbucket_name = "zhe-local"\n`,
-  );
-  await fs.mkdir(WRANGLER_PERSIST_DIR, { recursive: true });
-  await fs.mkdir(WRANGLER_INTERNAL_LOGS_DIR, { recursive: true });
 
-  // 2. Apply migrations
-  const allMigrations = listMigrations();
-  const ledger = pathResolve(STACK_DIR, "migrations.json");
-  let applied: string[] = [];
-  try {
-    applied = JSON.parse(await fs.readFile(ledger, "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
-  const migrations = allMigrations.filter((file) => !applied.includes(file));
-  if (allMigrations.length === 0) {
-    throw new Error(`No migrations found in ${MIGRATIONS_DIR}`);
-  }
-  console.log(`[test-stack] Applying ${migrations.length} migration(s) to local D1...`);
-  for (const [index, files] of migrationBatches(migrations).entries()) {
-    if (files.length === 1 && files[0]) {
-      applyMigration(files[0]);
-    } else {
-      const batchPath = pathResolve(STACK_DIR, `migration-batch-${index}.sql`);
-      await fs.writeFile(
-        batchPath,
-        files.map((file) => readFileSync(pathResolve(MIGRATIONS_DIR, file), "utf8")).join("\n"),
-      );
-      applyMigration(batchPath);
-    }
-  }
-  seedTestMarker();
-  await fs.writeFile(ledger, JSON.stringify(allMigrations));
+  await fs.mkdir(CF_PERSIST_DIR, { recursive: true });
 
-  // 4. Start wrangler dev
-  console.log(`[test-stack] Starting wrangler dev on ${WORKER_URL}...`);
-  console.log(`[test-stack] Full wrangler log → ${WRANGLER_LOG_PATH}`);
-  const wranglerLogStream = createWriteStream(WRANGLER_LOG_PATH, { flags: "w" });
-  wranglerLogStream.write(
-    `# wrangler-dev.log — ${new Date().toISOString()}\n# WORKER_URL=${WORKER_URL}\n\n`,
+  const originPort =
+    process.env.ZHE_LOCAL_APP_PORT ||
+    process.env.ZHE_TEST_ORIGIN_PORT ||
+    process.env.ZHE_TEST_APP_PORT ||
+    17006;
+
+  // 1. Start cf dev (Vite + @cloudflare/vite-plugin in test mode)
+  console.log(`[test-stack] Starting cf dev on ${WORKER_URL}...`);
+  console.log(`[test-stack] Full worker log → ${WORKER_LOG_PATH}`);
+  const workerLogStream = createWriteStream(WORKER_LOG_PATH, { flags: "w" });
+  workerLogStream.write(
+    `# cf-dev.log — ${new Date().toISOString()}\n# WORKER_URL=${WORKER_URL}\n\n`,
   );
   const worker = spawn(
-    "wrangler",
+    resolveCfBin(),
     [
       "dev",
-      "--local",
-      `--config=${WORKER_CONFIG}`,
-      `--persist-to=${WRANGLER_PERSIST_DIR}`,
-      `--port=${WORKER_PORT}`,
-      "--ip=127.0.0.1",
-      "--log-level=warn",
+      "--mode",
+      "test",
+      "--",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(WORKER_PORT),
+      "--strictPort",
     ],
     {
-      cwd: PROJECT_ROOT,
+      cwd: WORKER_DIR,
       stdio: ["ignore", "pipe", "pipe"],
-      // WRANGLER_LOG_PATH points wrangler at a project-owned directory so its
-      // timestamped internal logs (default ~/.config/.wrangler/logs/) land
-      // under .test-storage/ and can be uploaded as a CI artifact.
-      // WRANGLER_LOG=debug maximises what the internal log captures for
-      // post-mortem — it does not affect our warn-level stdout tee.
       env: {
         ...process.env,
-        WRANGLER_SEND_METRICS: "false",
-        WRANGLER_HIDE_BANNER: "true",
-        WRANGLER_LOG_PATH: WRANGLER_INTERNAL_LOGS_DIR,
-        WRANGLER_LOG: "debug",
+        CF_PERSIST_TO: CF_PERSIST_DIR,
+        ZHE_LOCAL_ORIGIN_URL: `http://127.0.0.1:${originPort}`,
       },
     },
   );
 
-  const logTag = "[wrangler]";
+  const logTag = "[cf]";
   const stderrTail: string[] = [];
-  const stack: LocalStack = { worker, wranglerLogPath: WRANGLER_LOG_PATH, wranglerLogStream };
+  const stack: LocalStack = { worker, workerLogPath: WORKER_LOG_PATH, workerLogStream };
   worker.stdout?.on("data", (chunk: Buffer) => {
     const text = chunk.toString();
-    wranglerLogStream.write(text);
+    workerLogStream.write(text);
     if (opts.verbose) console.log(`${logTag} ${text.trimEnd()}`);
   });
   worker.stderr?.on("data", (chunk: Buffer) => {
     const text = chunk.toString();
-    wranglerLogStream.write(text);
+    workerLogStream.write(text);
     const trimmed = text.trimEnd();
     if (!trimmed) return;
     for (const line of trimmed.split("\n")) {
@@ -398,26 +361,15 @@ export async function startLocalStack(opts: StartOptions = {}): Promise<LocalSta
       console.log(`${logTag} ${trimmed}`);
     }
   });
-  // Two-stage crash pipeline (see attachWorkerCrashListeners). The startup
-  // function OWNS the log stream lifecycle: even if wrangler dies before
-  // `startLocalStack` returns (so callers have no `stack` handle to reach the
-  // stream from their own crash handler), the listener below still flushes
-  // the tee log before delegating to the caller-registered handler. This
-  // guarantees CI artifacts capture the tail regardless of when the crash
-  // fires.
   attachWorkerCrashListeners({
     worker,
     stderrTail,
     isIntentionalShutdown: () => stack.intentionalShutdown === true,
     logTag,
     onCrash: async (message) => {
-      // Always flush our tee log first — the caller handler may or may not
-      // still have access to `stack`.
-      if (stack.wranglerLogStream) {
-        const stream = stack.wranglerLogStream;
-        // Remove the reference so stopLocalStack() does not try to double-end
-        // the stream during teardown.
-        delete stack.wranglerLogStream;
+      if (stack.workerLogStream) {
+        const stream = stack.workerLogStream;
+        delete stack.workerLogStream;
         try {
           await flushLogStream(stream);
         } catch (err) {
@@ -435,6 +387,34 @@ export async function startLocalStack(opts: StartOptions = {}): Promise<LocalSta
 
   try {
     await waitForWorkerProxy(worker);
+
+    // 2. Apply migrations over the local worker's /__local/d1-exec endpoint
+    const allMigrations = listMigrations();
+    const ledger = pathResolve(STACK_DIR, "migrations.json");
+    let applied: string[] = [];
+    try {
+      applied = JSON.parse(await fs.readFile(ledger, "utf8"));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    const migrations = allMigrations.filter((file) => !applied.includes(file));
+    if (allMigrations.length === 0) {
+      throw new Error(`No migrations found in ${MIGRATIONS_DIR}`);
+    }
+    console.log(`[test-stack] Applying ${migrations.length} migration(s) to local D1...`);
+    for (const [index, files] of migrationBatches(migrations).entries()) {
+      if (files.length === 1 && files[0]) {
+        const rawSql = readFileSync(pathResolve(MIGRATIONS_DIR, files[0]), "utf8");
+        await applyMigrationSql(files[0], rawSql);
+      } else {
+        const combinedSql = files
+          .map((file) => readFileSync(pathResolve(MIGRATIONS_DIR, file), "utf8"))
+          .join("\n");
+        await applyMigrationSql(`batch-${index}`, combinedSql);
+      }
+    }
+    await seedTestMarker();
+    await fs.writeFile(ledger, JSON.stringify(allMigrations));
   } catch (err) {
     await stopLocalStack(stack);
     throw err;
@@ -461,18 +441,15 @@ export async function stopLocalStack(stack: LocalStack | null, cleanup = false):
       });
     });
   }
-  if (stack.wranglerLogStream) {
-    const stream = stack.wranglerLogStream;
+  if (stack.workerLogStream) {
+    const stream = stack.workerLogStream;
     await flushLogStream(stream);
-    delete stack.wranglerLogStream;
+    delete stack.workerLogStream;
   }
   if (!DEMO_MODE) {
     const evidence = pathResolve(PROJECT_ROOT, ".artifacts/e2e", RUN_ID);
     await fs.mkdir(evidence, { recursive: true });
-    await fs.copyFile(WRANGLER_LOG_PATH, pathResolve(evidence, "wrangler.log"));
-    await fs.cp(WRANGLER_INTERNAL_LOGS_DIR, pathResolve(evidence, "wrangler-internal-logs"), {
-      recursive: true,
-    });
+    await fs.copyFile(WORKER_LOG_PATH, pathResolve(evidence, "cf-dev.log"));
   }
   if (DEMO_MODE) await unlockDemo(PROJECT_ROOT, RUN_ID);
   if (cleanup && !DEMO_MODE) await removeRun(PROJECT_ROOT, RUN_ID);
@@ -498,7 +475,7 @@ export function applyLocalStackEnv(): void {
   // webServer.env so the Next dev subprocess sees it too.
   process.env.R2_USER_HASH_SALT = "local-test-salt";
 
-  // D1 proxy: point at local wrangler dev
+  // D1 proxy: point at local cf dev
   process.env.D1_PROXY_URL = WORKER_URL;
   process.env.D1_PROXY_SECRET = D1_PROXY_SECRET;
 

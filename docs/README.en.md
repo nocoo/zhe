@@ -49,7 +49,7 @@ To enable automatic X enrichment, give the same CLI key `links:read` and `connec
 
 ## Development
 
-Install Bun and Node.js ≥ 26.12.1. Local end-to-end tests also need Wrangler, FFmpeg, and ffprobe on PATH. The main application, Worker, and CLI manage their dependencies separately:
+Install Bun and Node.js ≥ 26.12.1. Local end-to-end tests also need Cloudflare CLI (`cf`, installed in `worker/`), FFmpeg, and ffprobe. The main application, Worker, and CLI manage their dependencies separately:
 
 ```bash
 git clone https://github.com/nocoo/zhe.git
@@ -60,7 +60,7 @@ bun install --cwd cli --frozen-lockfile
 cp .env.example .env.local
 ```
 
-Prepare your own Google OAuth application and an initialized D1 database, then configure D1, KV, and the origin using the [Worker configuration template](../worker/wrangler.toml.example). Next.js currently accesses D1 through the Worker proxy; Cloudflare REST API credentials alone are insufficient for database queries.
+Prepare your own Google OAuth application and an initialized D1 database, then configure D1, KV, and the origin using [Worker configuration](../worker/cloudflare.config.ts) (`CLOUDFLARE_D1_DATABASE_ID` / `CLOUDFLARE_KV_NAMESPACE_ID` and `cf workers secrets update`). Next.js currently accesses D1 through the Worker proxy; Cloudflare REST API credentials alone are insufficient for database queries.
 
 | Configuration                                         | Purpose                                                                                         |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -94,7 +94,7 @@ bun run start
 | Worker unit tests             | `bun run --cwd worker test`  |
 | CLI unit tests                | `bun run --cwd cli test`     |
 
-Install browser engines with `bunx playwright install chromium webkit`. API and browser runners use app ports `17006` and `27006`, allocate native Wrangler D1/KV/R2 ports, and own `.test-storage/runs/<uuid>`. Builds and evidence are per-run. No remote test credentials are required; launchers generate fixture credentials and issue normal Auth.js sessions. This does not certify real Google OAuth. See [local environments](33-local-environments.md) for lifecycle and evidence.
+Install browser engines with `bunx playwright install chromium webkit`. API and browser runners use app ports `17006` and `27006`, allocate local `cf dev --mode test` D1/KV/R2 ports, and own `.test-storage/runs/<uuid>`. Builds and evidence are per-run. No remote test credentials are required; launchers generate fixture credentials and issue normal Auth.js sessions. This does not certify real Google OAuth. See [local environments](33-local-environments.md) for lifecycle and evidence.
 
 ## Stack
 

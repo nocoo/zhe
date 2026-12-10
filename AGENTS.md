@@ -7,7 +7,8 @@ Docs: [README](README.md) · [Docs Index](docs/README.md) · [Architecture](docs
 
 - Install all three lockfiles separately: root, `worker/`, and `cli/` (`bun run prepare` sets up `.husky/` hooks).
 - Local dev: `bun run dev` serves `https://zhe.dev.hexly.ai` (`127.0.0.1:7006`, Demo default via Worker); `bun run demo:reset` resets stopped Demo only.
-- Coverage & tests: `bun run test:unit:coverage` uses `--pool=forks` (V8 accuracy); runners own local Wrangler D1/KV/R2, migrations, and cleanup.
+- Coverage & tests: `bun run test:unit:coverage` uses `--pool=forks` (V8 accuracy); runners own local `cf dev --mode test` D1/KV/R2, migrations, and cleanup.
+- Worker (`worker/`): uses Cloudflare CLI (`cf@1.0.0`) + `worker/cloudflare.config.ts` + `@cloudflare/vite-plugin@2.0.0`; run `cf dev`, `cf workers types` (`.cloudflare/types/index.d.ts`), `cf build` (Build Output v1 in `worker/.cloudflare/output`), `cf deploy --prebuilt --dry-run`, and `cf d1 query <DATABASE_UUID>` for remote D1 queries.
 - Stale `.next-test/types` after route deletions breaks `bun run typecheck`; delete `.next-test/types` and re-run.
 
 ## Invariants
@@ -35,11 +36,11 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 ## Resources & Isolation
 
-| Lane  | Endpoint / State                                                                                 | Boundary                                                                          |
-| ----- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Dev   | `https://zhe.dev.hexly.ai` -> `127.0.0.1:7006`, `.next-local`, `.demo-storage`                   | Daily local UI (Demo default); keep running server; never run tests here          |
-| Tests | L2 `:17006`, L4 `:27006` (`ZHE_TEST_APP_PORT`), `.next-test/<uuid>`, `.test-storage/runs/<uuid>` | Isolated local Wrangler D1/KV/R2 + prod migrations; never target Production       |
-| Prod  | `https://zhe.to` -> `zhe-edge` -> `origin.zhe.to` -> Caddy -> `zhe-app` (jp4)                    | Read-only checks unless deploy is authorized; secrets in `/data/zhe/.env.runtime` |
+| Lane  | Endpoint / State                                                                                 | Boundary                                                                                |
+| ----- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Dev   | `https://zhe.dev.hexly.ai` -> `127.0.0.1:7006`, `.next-local`, `.demo-storage`                   | Daily local UI (Demo default); keep running server; never run tests here                |
+| Tests | L2 `:17006`, L4 `:27006` (`ZHE_TEST_APP_PORT`), `.next-test/<uuid>`, `.test-storage/runs/<uuid>` | Isolated local `cf dev --mode test` D1/KV/R2 + prod migrations; never target Production |
+| Prod  | `https://zhe.to` -> `zhe-edge` -> `origin.zhe.to` -> Caddy -> `zhe-app` (jp4)                    | Read-only checks unless deploy is authorized; secrets in `/data/zhe/.env.runtime`       |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

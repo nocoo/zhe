@@ -1,7 +1,7 @@
 /**
  * D1 seed/teardown utilities for API E2E tests.
  *
- * Talks to the local wrangler dev D1 proxy on 127.0.0.1:8788 (see
+ * Talks to the local cf dev D1 proxy on 127.0.0.1:8788 (see
  * scripts/test-stack.ts). No remote Cloudflare HTTP API calls — every query
  * goes through the same proxy endpoint the application uses, so tests
  * exercise the production code path end-to-end.

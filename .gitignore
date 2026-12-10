@@ -61,10 +61,8 @@ next-env.d.ts
 # Turbo
 .turbo
 
-# Wrangler
-.wrangler
-wrangler.toml
-worker/wrangler.toml
+# Cloudflare
+.cloudflare
 
 # PWA
 **/public/sw.js
