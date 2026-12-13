@@ -23,16 +23,16 @@
     "@vitest/coverage-v8": "5.1.2",
     "cf": "1.0.0",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   },
   "overrides": {
     "esbuild": ">=0.28.1",
     "picomatch": ">=4.0.7",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "sharp": "^0.35.5",
     "undici": "^8.12.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "ws": "^8.23.0",
     "nanoid": ">=3.3.18",
     "source-map-js": "1.2.2"
