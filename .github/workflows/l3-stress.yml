@@ -38,7 +38,7 @@ jobs:
           echo "Planned matrix: $matrix"
 
   matrix:
-    name: "L3 stress · locked wrangler · run ${{ matrix.run_index }}"
+    name: "L3 stress · locked cf · run ${{ matrix.run_index }}"
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -69,10 +69,10 @@ jobs:
           bun install --frozen-lockfile --ignore-scripts
           echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
-      - name: "Record wrangler version"
+      - name: "Record cf version"
         run: |
           mkdir -p artifacts
-          wrangler --version | tee artifacts/wrangler-version.txt
+          cf --version | tee artifacts/cf-version.txt
 
       - name: "L3 run ${{ matrix.run_index }}"
         id: l3
@@ -83,28 +83,18 @@ jobs:
         run: |
           {
             echo "run_index=${{ matrix.run_index }}"
-            echo "wrangler=$(cat artifacts/wrangler-version.txt)"
+            echo "cf=$(tail -n 1 artifacts/cf-version.txt 2>/dev/null || echo unknown)"
             echo "conclusion=${{ steps.l3.outcome }}"
           } >> artifacts/outcome.txt
 
-      - name: "Upload wrangler-dev tee log"
+      - name: "Upload cf-dev tee log"
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: stress-tee-run${{ matrix.run_index }}
-          path: .artifacts/e2e/*/wrangler.log
+          path: .artifacts/e2e/*/cf-dev.log
           include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: "Upload wrangler internal logs"
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: stress-internal-run${{ matrix.run_index }}
-          path: .artifacts/e2e/*/wrangler-internal-logs/
-          include-hidden-files: true
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
       - name: "Upload Playwright report"
@@ -142,12 +132,12 @@ jobs:
           {
             echo "## L3 stress reproduction — outcome distribution"
             echo ""
-            echo "| wrangler | run | conclusion |"
-            echo "|----------|-----|------------|"
+            echo "| cf | run | conclusion |"
+            echo "|----|-----|------------|"
             for f in outcomes/*/outcome.txt; do
-              wr=$(grep '^wrangler=' "$f" | cut -d= -f2)
+              cf_ver=$(grep '^cf=' "$f" | cut -d= -f2)
               ri=$(grep '^run_index=' "$f" | cut -d= -f2)
               co=$(grep '^conclusion=' "$f" | cut -d= -f2)
-              echo "| $wr | $ri | $co |"
+              echo "| $cf_ver | $ri | $co |"
             done
           } >> "$GITHUB_STEP_SUMMARY"
