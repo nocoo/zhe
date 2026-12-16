@@ -163,7 +163,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
                   className={cn(
                     "flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap text-xs leading-5",
                     failed
-                      ? "text-basalt-destructive"
+                      ? "text-basalt-danger"
                       : index === current
                         ? "font-medium text-basalt-primary"
                         : "text-basalt-muted-foreground",
@@ -196,7 +196,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
           {vm.error && (
             <div
               role="alert"
-              className="space-y-2 text-sm leading-5 text-basalt-destructive"
+              className="space-y-2 text-sm leading-5 text-basalt-danger"
               data-testid="suggest-error"
             >
               <p>{vm.error}</p>
@@ -231,7 +231,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
                 aria-describedby={titleTooLong ? "suggest-title-error" : undefined}
               />
               {titleTooLong && (
-                <p id="suggest-title-error" className="text-xs text-basalt-destructive">
+                <p id="suggest-title-error" className="text-xs text-basalt-danger">
                   标题过长，请精简
                 </p>
               )}
@@ -368,7 +368,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
                 </div>
               )}
               {vm.tagError && (
-                <p role="alert" className="text-xs text-basalt-destructive">
+                <p role="alert" className="text-xs text-basalt-danger">
                   {vm.tagError}
                 </p>
               )}

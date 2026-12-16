@@ -71,9 +71,9 @@ function TestInputArea({ vm }: { vm: XrayViewModel }) {
 
 function FetchErrorBanner({ error }: { error: string }) {
   return (
-    <div className="mt-4 flex items-start gap-2 rounded-md border border-basalt-destructive/20 bg-basalt-destructive/5 p-3">
-      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-destructive" />
-      <p className="text-sm text-basalt-destructive">{error}</p>
+    <div className="mt-4 flex items-start gap-2 rounded-md border border-basalt-danger/20 bg-basalt-danger/5 p-3">
+      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+      <p className="text-sm text-basalt-danger">{error}</p>
     </div>
   );
 }

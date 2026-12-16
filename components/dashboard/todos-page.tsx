@@ -201,7 +201,7 @@ export function TodosPage() {
       {vm.error || createError ? (
         <div
           role="alert"
-          className="rounded-basalt-card border border-basalt-destructive/40 bg-basalt-destructive/10 px-3 py-2 text-xs text-basalt-destructive"
+          className="rounded-basalt-card border border-basalt-danger/40 bg-basalt-danger/10 px-3 py-2 text-xs text-basalt-danger"
         >
           {vm.error ?? createError}
           <Button

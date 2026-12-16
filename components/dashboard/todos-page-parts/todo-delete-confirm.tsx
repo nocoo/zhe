@@ -58,7 +58,6 @@ export function TodoDeleteConfirm({
               onConfirm();
             }}
             disabled={isDeleting}
-            className="bg-basalt-destructive text-basalt-destructive-foreground hover:bg-basalt-destructive/90"
           >
             {isDeleting ? "删除中…" : "删除"}
           </AlertDialogAction>

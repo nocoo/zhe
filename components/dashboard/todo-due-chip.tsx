@@ -40,7 +40,7 @@ const KIND_STYLES: Record<
   }
 > = {
   overdue: {
-    className: "bg-basalt-destructive/15 text-basalt-destructive border-basalt-destructive/25",
+    className: "bg-basalt-danger/15 text-basalt-danger border-basalt-danger/25",
     Icon: AlertCircle,
   },
   today: {

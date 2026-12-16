@@ -145,7 +145,7 @@ function SelectionControls({
         label="删除所选"
         disabled={!selection.count || pending}
         onClick={selection.requestDelete}
-        className="text-basalt-destructive hover:text-basalt-destructive"
+        className="text-basalt-danger hover:text-basalt-danger"
       >
         <Trash2 aria-hidden />
       </IconAction>
@@ -302,7 +302,7 @@ function BulkDeleteDialog({
                 {batch.failures.map((item) => (
                   <li key={item.id}>
                     <p className="truncate font-medium">{item.label}</p>
-                    <p className="text-xs text-basalt-destructive">{item.error}</p>
+                    <p className="text-xs text-basalt-danger">{item.error}</p>
                   </li>
                 ))}
               </ul>

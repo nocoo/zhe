@@ -21,9 +21,7 @@ export function BookmarkActionButton({ action }: { action: BookmarkAction }) {
       loading={action.pending ?? false}
       aria-description={action.description}
       title={action.description ?? action.label}
-      className={
-        action.destructive ? "text-basalt-destructive hover:text-basalt-destructive" : undefined
-      }
+      className={action.destructive ? "text-basalt-danger hover:text-basalt-danger" : undefined}
       onClick={(event) => {
         event.currentTarget.focus();
         void action.run();
@@ -73,9 +71,7 @@ function ActionMenu({
                 selected.current = action;
               }}
               className={
-                action.destructive
-                  ? "text-basalt-destructive focus:text-basalt-destructive"
-                  : undefined
+                action.destructive ? "text-basalt-danger focus:text-basalt-danger" : undefined
               }
             >
               {action.pending ? (

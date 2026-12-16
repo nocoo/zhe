@@ -1,8 +1,21 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
+
+function collectSourceFiles(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+    } else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
 
 describe("theme tokens", () => {
   it("declares color-scheme for light and dark html modes", () => {
@@ -24,5 +37,22 @@ describe("theme tokens", () => {
     expect(css).not.toContain("--basalt-primary:");
     expect(css).not.toContain("--basalt-primary-foreground:");
     expect(css).not.toContain("--basalt-ring:");
+  });
+
+  it("never uses dead basalt-destructive classes or strips AlertDialogAction background", () => {
+    const uiFiles = [
+      ...collectSourceFiles(resolve(process.cwd(), "components")),
+      ...collectSourceFiles(resolve(process.cwd(), "app")),
+    ];
+    for (const file of uiFiles) {
+      const content = readFileSync(file, "utf8");
+      expect(content, `${file} contains dead basalt-destructive token`).not.toContain(
+        "basalt-destructive",
+      );
+      const actionTags = content.match(/<AlertDialogAction\b[\s\S]*?>/g) ?? [];
+      for (const tag of actionTags) {
+        expect(tag, `${file} overrides AlertDialogAction bg-*`).not.toMatch(/\bbg-/);
+      }
+    }
   });
 });

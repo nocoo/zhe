@@ -49,7 +49,7 @@ export function EnvironmentControl({ className }: { className?: string } = {}) {
         )}
       </span>
       {error && (
-        <span role="alert" className="text-xs text-basalt-destructive">
+        <span role="alert" className="text-xs text-basalt-danger">
           {error}
         </span>
       )}

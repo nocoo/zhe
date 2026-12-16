@@ -77,7 +77,7 @@ export function CardActions({
                 loading={pending ?? false}
                 className={cn(
                   "text-inherit",
-                  destructive && "text-basalt-destructive hover:text-basalt-destructive",
+                  destructive && "text-basalt-danger hover:text-basalt-danger",
                 )}
                 icon={<Icon aria-hidden />}
               />
@@ -123,9 +123,7 @@ export function CardActions({
                       selectedAction.current = onSelect;
                     }}
                     className={
-                      destructive
-                        ? "text-basalt-destructive focus:text-basalt-destructive"
-                        : undefined
+                      destructive ? "text-basalt-danger focus:text-basalt-danger" : undefined
                     }
                   >
                     {pending ? (

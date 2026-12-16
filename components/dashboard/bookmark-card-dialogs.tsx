@@ -113,7 +113,6 @@ export function BookmarkCardDialogs({
                 event.preventDefault();
                 void vm.handleDelete();
               }}
-              className="bg-basalt-destructive text-basalt-destructive-foreground hover:bg-basalt-destructive/90"
             >
               {vm.isDeleting ? "删除中..." : "删除"}
             </AlertDialogAction>

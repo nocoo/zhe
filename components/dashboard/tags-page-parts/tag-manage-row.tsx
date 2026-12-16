@@ -123,12 +123,7 @@ export function TagManageRow({ row, disabled, onRename, onRecolor, onDelete }: T
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-basalt-destructive text-basalt-destructive-foreground hover:bg-basalt-destructive/90"
-              onClick={() => void onDelete(row.id)}
-            >
-              删除
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => void onDelete(row.id)}>删除</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

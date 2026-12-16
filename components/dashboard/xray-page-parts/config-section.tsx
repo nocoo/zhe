@@ -66,7 +66,7 @@ function ConfigForm({ vm }: { vm: XrayViewModel }) {
       </div>
 
       {vm.error && (
-        <p className="text-xs text-basalt-destructive" data-testid="xray-error">
+        <p className="text-xs text-basalt-danger" data-testid="xray-error">
           {vm.error}
         </p>
       )}

@@ -58,7 +58,7 @@ function ConfigForm({ vm }: { vm: BackyViewModel }) {
         />
       </div>
       {vm.error && (
-        <p className="text-xs text-basalt-destructive" data-testid="backy-error">
+        <p className="text-xs text-basalt-danger" data-testid="backy-error">
           {vm.error}
         </p>
       )}
@@ -114,7 +114,7 @@ function TestResult({ result }: { result: BackyViewModel["testResult"] }) {
       className={`flex items-start gap-2 rounded-md border p-3 ${
         result.ok
           ? "border-basalt-success/20 bg-basalt-success/5"
-          : "border-basalt-destructive/20 bg-basalt-destructive/5"
+          : "border-basalt-danger/20 bg-basalt-danger/5"
       }`}
       data-testid="backy-test-result"
     >
@@ -122,8 +122,8 @@ function TestResult({ result }: { result: BackyViewModel["testResult"] }) {
         <p className="text-sm text-basalt-success">{result.message}</p>
       ) : (
         <>
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-destructive" />
-          <p className="text-sm text-basalt-destructive">{result.message}</p>
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+          <p className="text-sm text-basalt-danger">{result.message}</p>
         </>
       )}
     </div>
@@ -137,7 +137,7 @@ function PushResult({ result }: { result: BackyViewModel["pushResult"] }) {
       className={`rounded-md border p-3 ${
         result.ok
           ? "border-basalt-success/20 bg-basalt-success/5"
-          : "border-basalt-destructive/20 bg-basalt-destructive/5"
+          : "border-basalt-danger/20 bg-basalt-danger/5"
       }`}
       data-testid="backy-push-result"
     >
@@ -162,8 +162,8 @@ function PushResult({ result }: { result: BackyViewModel["pushResult"] }) {
         </div>
       ) : (
         <div className="flex items-start gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-destructive" />
-          <div className="text-sm text-basalt-destructive">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+          <div className="text-sm text-basalt-danger">
             <p>{result.message}</p>
             {result.response && (
               <p className="mt-1 text-xs">

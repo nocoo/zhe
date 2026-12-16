@@ -84,7 +84,6 @@ function DeleteUploadDialog({
             data-testid="upload-delete-confirm"
             onClick={onDelete}
             disabled={isDeleting}
-            className="bg-basalt-destructive text-basalt-destructive-foreground hover:bg-basalt-destructive/90"
           >
             {isDeleting ? "删除中..." : "删除"}
           </AlertDialogAction>
@@ -252,14 +251,14 @@ export function UploadingItem({ file, onDismiss }: UploadingItemProps) {
             ) : file.status === "success" ? (
               <Check className="h-5 w-5 text-basalt-success" strokeWidth={1.5} />
             ) : (
-              <X className="h-5 w-5 text-basalt-destructive" strokeWidth={1.5} />
+              <X className="h-5 w-5 text-basalt-danger" strokeWidth={1.5} />
             )}
           </div>
 
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-basalt-foreground truncate">{file.fileName}</p>
             {file.status === "error" && file.error && (
-              <p className="text-xs text-basalt-destructive mt-0.5">{file.error}</p>
+              <p className="text-xs text-basalt-danger mt-0.5">{file.error}</p>
             )}
             {(file.status === "uploading" || file.status === "pending") && (
               <div className="mt-2 h-1 w-full rounded-full bg-basalt-accent overflow-hidden">

@@ -10,7 +10,7 @@ const ACCENT_CLASSES: Record<AccentColor, { bg: string; fg: string }> = {
   warning: { bg: "bg-basalt-warning/10", fg: "text-basalt-warning" },
   purple: { bg: "bg-basalt-badge-purple/10", fg: "text-basalt-badge-purple" },
   success: { bg: "bg-basalt-success/10", fg: "text-basalt-success" },
-  destructive: { bg: "bg-basalt-destructive/10", fg: "text-basalt-destructive" },
+  destructive: { bg: "bg-basalt-danger/10", fg: "text-basalt-danger" },
 };
 
 interface FeatureCardProps {

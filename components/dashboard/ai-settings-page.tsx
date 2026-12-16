@@ -189,7 +189,7 @@ export function AiSettingsPage() {
             </div>
 
             {vm.testStatus === "error" && vm.testError && (
-              <p className="text-xs text-basalt-destructive" data-testid="ai-test-error">
+              <p className="text-xs text-basalt-danger" data-testid="ai-test-error">
                 {vm.testError}
               </p>
             )}

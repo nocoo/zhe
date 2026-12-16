@@ -306,7 +306,7 @@ export function InlineEditArea({
       </div>
 
       {(mediaError || editVm.error) && (
-        <p role="alert" className="text-xs text-basalt-destructive">
+        <p role="alert" className="text-xs text-basalt-danger">
           {mediaError || editVm.error}
         </p>
       )}

@@ -59,12 +59,7 @@ function DeleteConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>取消</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onConfirm}
-            className="bg-basalt-destructive text-white hover:bg-basalt-destructive/90"
-          >
-            删除 {selectedKeys.size} 个文件
-          </AlertDialogAction>
+          <AlertDialogAction onClick={onConfirm}>删除 {selectedKeys.size} 个文件</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

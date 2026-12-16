@@ -40,9 +40,9 @@ export function BookmarksSection({ vm }: { vm: XrayViewModel }) {
             请先在上方配置 xray API，然后即可加载您的 X 书签。
           </p>
         ) : vm.bookmarksError ? (
-          <div className="flex items-start gap-2 rounded-md border border-basalt-destructive/20 bg-basalt-destructive/5 p-3">
-            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-destructive" />
-            <p className="text-sm text-basalt-destructive">{vm.bookmarksError}</p>
+          <div className="flex items-start gap-2 rounded-md border border-basalt-danger/20 bg-basalt-danger/5 p-3">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+            <p className="text-sm text-basalt-danger">{vm.bookmarksError}</p>
           </div>
         ) : vm.bookmarks.length === 0 ? (
           <p className="text-sm text-basalt-muted-foreground">

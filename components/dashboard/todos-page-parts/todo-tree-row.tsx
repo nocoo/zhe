@@ -365,7 +365,7 @@ function RowMenuItems({
       <Separator />
       <Item
         onSelect={() => onConfirmDelete(todo)}
-        className="text-basalt-destructive focus:text-basalt-destructive"
+        className="text-basalt-danger focus:text-basalt-danger"
       >
         <Trash2 className="size-4 shrink-0" aria-hidden /> 删除…
       </Item>

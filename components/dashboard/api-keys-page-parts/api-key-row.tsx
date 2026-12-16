@@ -44,7 +44,7 @@ function RevokeButton({
         <Button
           variant="ghost"
           size="md"
-          className="text-basalt-destructive hover:text-basalt-destructive hover:bg-basalt-destructive/10"
+          className="text-basalt-danger hover:text-basalt-danger hover:bg-basalt-danger/10"
           data-testid={`revoke-key-${id}`}
         >
           <Trash2 className="h-3.5 w-3.5 mr-1" />
@@ -60,11 +60,7 @@ function RevokeButton({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>取消</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => onRevoke(id)}
-            className="bg-basalt-destructive text-basalt-destructive-foreground hover:bg-basalt-destructive/90"
-            data-testid={`confirm-revoke-${id}`}
-          >
+          <AlertDialogAction onClick={() => onRevoke(id)} data-testid={`confirm-revoke-${id}`}>
             撤销
           </AlertDialogAction>
         </AlertDialogFooter>

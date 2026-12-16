@@ -144,7 +144,7 @@ export function SearchCommandDialog({ open, onOpenChange }: SearchCommandDialogP
               </p>
             )}
             {result.error && (
-              <div role="alert" className="p-4 text-sm text-basalt-destructive">
+              <div role="alert" className="p-4 text-sm text-basalt-danger">
                 {result.error}
                 <button type="button" className="ml-2 underline" onClick={result.retry}>
                   重试
