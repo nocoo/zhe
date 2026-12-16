@@ -176,63 +176,88 @@ export function mediaUrl(
   }
 }
 
-function normalizeMedia(legacy: Record<string, unknown>, postId: string): XMedia[] {
-  const media: XMedia[] = [];
-  for (const raw of items(record(legacy.extended_entities).media).slice(0, 16)) {
-    const id = text(raw.id_str);
-    if (raw.source_status_id_str && raw.source_status_id_str !== postId) continue;
-    if (raw.ext_media_availability && record(raw.ext_media_availability).status !== "Available")
-      continue;
-    const dimensions = record(raw.original_info);
-    if (raw.type === "photo") {
-      const url = mediaUrl(text(raw.media_url_https), id, "photo");
-      if (url)
-        media.push({
+function parseMediaItem(raw: Record<string, unknown>): XMedia | null {
+  const id = text(raw.id_str);
+  if (raw.ext_media_availability && record(raw.ext_media_availability).status !== "Available")
+    return null;
+  const dimensions = record(raw.original_info);
+  if (raw.type === "photo") {
+    const url = mediaUrl(text(raw.media_url_https), id, "photo");
+    return url
+      ? {
           id,
           type: "PHOTO",
           url,
           width: count(dimensions.width),
           height: count(dimensions.height),
-        });
+        }
+      : null;
+  }
+  if (raw.type !== "video" && raw.type !== "animated_gif") return null;
+  const info = record(raw.video_info);
+  const variants = items(info.variants)
+    .filter((v) => v.content_type === "video/mp4")
+    .sort((a, b) => count(b.bitrate) - count(a.bitrate));
+  const url = variants.map((v) => mediaUrl(text(v.url), id, "video")).find(Boolean);
+  if (!url) return null;
+  const resolution = /\/(\d+)x(\d+)\//.exec(new URL(url).pathname);
+  return {
+    id,
+    type: raw.type === "video" ? "VIDEO" : "GIF",
+    url,
+    thumbnail_url: mediaUrl(text(raw.media_url_https), id, "poster") ?? undefined,
+    width: count(dimensions.width) || count(resolution?.[1]),
+    height: count(dimensions.height) || count(resolution?.[2]),
+    duration: count(info.duration_millis) / 1000,
+    ...(raw.type === "video"
+      ? {
+          variants: variants.flatMap((v) => {
+            const candidate = mediaUrl(text(v.url), id, "video");
+            const dims = candidate && /\/(\d+)x(\d+)\//.exec(new URL(candidate).pathname);
+            return candidate && dims
+              ? [
+                  {
+                    url: candidate,
+                    width: Number(dims[1]),
+                    height: Number(dims[2]),
+                    bitrate: count(v.bitrate),
+                  },
+                ]
+              : [];
+          }),
+        }
+      : {}),
+  };
+}
+
+function normalizeMedia(
+  legacy: Record<string, unknown>,
+  postId: string,
+  allowReferenced: boolean,
+): XMedia[] {
+  const own: XMedia[] = [];
+  const ownIds = new Set<string>();
+  const referenced: XMedia[] = [];
+  const referencedIds = new Set<string>();
+  let referencedSourceId: string | null = null;
+  for (const raw of items(record(legacy.extended_entities).media).slice(0, 16)) {
+    const parsed = parseMediaItem(raw);
+    if (!parsed) continue;
+    const sourceId = text(raw.source_status_id_str);
+    if (!sourceId || sourceId === postId) {
+      if (!ownIds.has(parsed.id)) {
+        ownIds.add(parsed.id);
+        own.push(parsed);
+      }
       continue;
     }
-    if (raw.type !== "video" && raw.type !== "animated_gif") continue;
-    const info = record(raw.video_info);
-    const variants = items(info.variants)
-      .filter((v) => v.content_type === "video/mp4")
-      .sort((a, b) => count(b.bitrate) - count(a.bitrate));
-    const url = variants.map((v) => mediaUrl(text(v.url), id, "video")).find(Boolean);
-    if (!url) continue;
-    const resolution = /\/(\d+)x(\d+)\//.exec(new URL(url).pathname);
-    media.push({
-      id,
-      type: raw.type === "video" ? "VIDEO" : "GIF",
-      url,
-      thumbnail_url: mediaUrl(text(raw.media_url_https), id, "poster") ?? undefined,
-      width: count(dimensions.width) || count(resolution?.[1]),
-      height: count(dimensions.height) || count(resolution?.[2]),
-      duration: count(info.duration_millis) / 1000,
-      ...(raw.type === "video"
-        ? {
-            variants: variants.flatMap((v) => {
-              const candidate = mediaUrl(text(v.url), id, "video");
-              const dimensions = candidate && /\/(\d+)x(\d+)\//.exec(new URL(candidate).pathname);
-              return candidate && dimensions
-                ? [
-                    {
-                      url: candidate,
-                      width: Number(dimensions[1]),
-                      height: Number(dimensions[2]),
-                      bitrate: count(v.bitrate),
-                    },
-                  ]
-                : [];
-            }),
-          }
-        : {}),
-    });
+    if (!allowReferenced) continue;
+    referencedSourceId ??= sourceId;
+    if (sourceId !== referencedSourceId || referencedIds.has(parsed.id)) continue;
+    referencedIds.add(parsed.id);
+    referenced.push(parsed);
   }
-  return media;
+  return own.length > 0 ? own : referenced;
 }
 
 export function normalizeXPost(raw: unknown, targetId: string, depth = 0): XCapture | null {
@@ -257,11 +282,13 @@ export function normalizeXPost(raw: unknown, targetId: string, depth = 0): XCapt
   if (!Number.isFinite(date.getTime())) return null;
   const entities = record(note.entity_set ?? legacy.entities);
   const avatar = text(userLegacy.profile_image_url_https) || text(record(user.avatar).image_url);
-  const media = normalizeMedia(legacy, targetId);
+  const ownOrEmbeddedMedia = normalizeMedia(legacy, targetId, depth === 0);
   const quote = record(record(tw.quoted_status_result).result);
   const quoteId = text(record(quote.tweet ?? quote).rest_id);
-  const quoted = depth === 0 && quoteId ? normalizeXPost(quote, quoteId, 1)?.tweet : undefined;
-  // The task is bound to the focal post; quote text is useful context but its media is not this post's media.
+  const quotedCapture = depth === 0 && quoteId ? normalizeXPost(quote, quoteId, 1) : null;
+  const quoted = quotedCapture?.tweet;
+  const media = ownOrEmbeddedMedia.length > 0 ? ownOrEmbeddedMedia : (quotedCapture?.media ?? []);
+  // The task is bound to the focal post; promoted 1-hop media moves onto the focal post while quoted.media stays empty.
   if (quoted) quoted.media = [];
   const tweet: XPost = {
     id: targetId,

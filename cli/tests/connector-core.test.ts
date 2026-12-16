@@ -365,4 +365,247 @@ describe("Zhe X bookmark source", () => {
     expect(normalizeXPost(raw, postId)).toBeNull();
     expect(normalizeXPost(null, postId)).toBeNull();
   });
+
+  it("falls back to cross-post embedded video when the focal post has no own media", () => {
+    const sourcePostId = "2000000000000000099";
+    const otherSourcePostId = "2000000000000000100";
+    const videoId = "2000000000000000010";
+    const secondVideoId = "2000000000000000011";
+    const base = post();
+    const result = normalizeXPost(
+      {
+        ...base,
+        legacy: {
+          ...base.legacy,
+          extended_entities: {
+            media: [
+              {
+                id_str: videoId,
+                source_status_id_str: sourcePostId,
+                type: "video",
+                media_url_https: `https://pbs.twimg.com/ext_tw_video_thumb/${videoId}/pu/img/poster.jpg`,
+                video_info: {
+                  duration_millis: 5000,
+                  variants: [
+                    {
+                      content_type: "video/mp4",
+                      bitrate: 2048,
+                      url: `https://video.twimg.com/ext_tw_video/${videoId}/pu/vid/1280x720/a.mp4`,
+                    },
+                  ],
+                },
+              },
+              {
+                id_str: videoId,
+                source_status_id_str: sourcePostId,
+                type: "video",
+                video_info: {
+                  variants: [
+                    {
+                      content_type: "video/mp4",
+                      bitrate: 2048,
+                      url: `https://video.twimg.com/ext_tw_video/${videoId}/pu/vid/1280x720/dup.mp4`,
+                    },
+                  ],
+                },
+              },
+              {
+                id_str: secondVideoId,
+                source_status_id_str: otherSourcePostId,
+                type: "video",
+                video_info: {
+                  variants: [
+                    {
+                      content_type: "video/mp4",
+                      bitrate: 2048,
+                      url: `https://video.twimg.com/ext_tw_video/${secondVideoId}/pu/vid/1280x720/other.mp4`,
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+      postId,
+    );
+    expect(result?.media).toHaveLength(1);
+    expect(result?.media[0]).toMatchObject({
+      id: videoId,
+      type: "VIDEO",
+      url: `https://video.twimg.com/ext_tw_video/${videoId}/pu/vid/1280x720/a.mp4`,
+    });
+  });
+
+  it("falls back to cross-post embedded media when focal own media is unavailable", () => {
+    const base = post();
+    const fallbackId = "2000000000000000012";
+    const result = normalizeXPost(
+      {
+        ...base,
+        legacy: {
+          ...base.legacy,
+          extended_entities: {
+            media: [
+              {
+                id_str: mediaId,
+                type: "photo",
+                media_url_https: "https://pbs.twimg.com/media/unavailable.jpg",
+                ext_media_availability: { status: "Unavailable" },
+              },
+              {
+                id_str: fallbackId,
+                source_status_id_str: "2000000000000000099",
+                type: "photo",
+                media_url_https: "https://pbs.twimg.com/media/embedded.jpg",
+                original_info: { width: 800, height: 600 },
+              },
+            ],
+          },
+        },
+      },
+      postId,
+    );
+    expect(result?.media).toMatchObject([
+      { id: fallbackId, type: "PHOTO", url: "https://pbs.twimg.com/media/embedded.jpg" },
+    ]);
+  });
+
+  it("promotes 1-hop quoted post own media when focal post has no own media", () => {
+    const quotedId = "2000000000000000099";
+    const quotedVideoId = "2000000000000000013";
+    const quote = post({
+      rest_id: quotedId,
+      legacy: {
+        full_text: "Quoted original video",
+        created_at: "2026-09-12T07:00:00Z",
+        extended_entities: {
+          media: [
+            {
+              id_str: quotedVideoId,
+              type: "video",
+              video_info: {
+                duration_millis: 4000,
+                variants: [
+                  {
+                    content_type: "video/mp4",
+                    bitrate: 1024,
+                    url: `https://video.twimg.com/ext_tw_video/${quotedVideoId}/pu/vid/720x1280/q.mp4`,
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    });
+    const result = normalizeXPost(
+      post({ quoted_status_result: { result: { tweet: quote } } }),
+      postId,
+    );
+    expect(result?.media).toHaveLength(1);
+    expect(result?.media[0]).toMatchObject({ id: quotedVideoId, type: "VIDEO" });
+    expect(result?.tweet.media).toHaveLength(1);
+    expect(result?.tweet.quoted_tweet).toMatchObject({ id: quotedId, media: [] });
+  });
+
+  it("enforces single-hop limit on quoted chains and referenced media inside quoted posts", () => {
+    const hop1Id = "2000000000000000098";
+    const hop2Id = "2000000000000000099";
+    const deepPhotoId = "2000000000000000014";
+    const nestedQuote = post({
+      rest_id: hop2Id,
+      legacy: {
+        full_text: "Second hop post",
+        created_at: "2026-09-12T06:00:00Z",
+        extended_entities: {
+          media: [
+            {
+              id_str: deepPhotoId,
+              type: "photo",
+              media_url_https: "https://pbs.twimg.com/media/hop2.jpg",
+            },
+          ],
+        },
+      },
+    });
+
+    const quoteWithNestedQuote = post({
+      rest_id: hop1Id,
+      quoted_status_result: { result: { tweet: nestedQuote } },
+    });
+    expect(
+      normalizeXPost(
+        post({ quoted_status_result: { result: { tweet: quoteWithNestedQuote } } }),
+        postId,
+      )?.media,
+    ).toEqual([]);
+
+    const quoteWithEmbeddedSource = post({
+      rest_id: hop1Id,
+      legacy: {
+        full_text: "First hop referencing another source",
+        created_at: "2026-09-12T07:00:00Z",
+        extended_entities: {
+          media: [
+            {
+              id_str: deepPhotoId,
+              source_status_id_str: hop2Id,
+              type: "photo",
+              media_url_https: "https://pbs.twimg.com/media/hop2-embedded.jpg",
+            },
+          ],
+        },
+      },
+    });
+    expect(
+      normalizeXPost(
+        post({ quoted_status_result: { result: { tweet: quoteWithEmbeddedSource } } }),
+        postId,
+      )?.media,
+    ).toEqual([]);
+  });
+
+  it("keeps only focal own media when both focal and quoted posts have media", () => {
+    const quotedId = "2000000000000000099";
+    const quote = post({
+      rest_id: quotedId,
+      legacy: {
+        full_text: "Quoted media",
+        created_at: "2026-09-12T07:00:00Z",
+        extended_entities: {
+          media: [
+            {
+              id_str: "2000000000000000015",
+              type: "photo",
+              media_url_https: "https://pbs.twimg.com/media/quoted.jpg",
+            },
+          ],
+        },
+      },
+    });
+    const base = post({ quoted_status_result: { result: { tweet: quote } } });
+    const result = normalizeXPost(
+      {
+        ...base,
+        legacy: {
+          ...base.legacy,
+          extended_entities: {
+            media: [
+              {
+                id_str: mediaId,
+                type: "photo",
+                media_url_https: "https://pbs.twimg.com/media/focal.jpg",
+              },
+            ],
+          },
+        },
+      },
+      postId,
+    );
+    expect(result?.media).toMatchObject([
+      { id: mediaId, type: "PHOTO", url: "https://pbs.twimg.com/media/focal.jpg" },
+    ]);
+    expect(result?.tweet.quoted_tweet?.media).toEqual([]);
+  });
 });
