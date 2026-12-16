@@ -2,14 +2,6 @@
 
 import { Avatar, AvatarFallback, AvatarImage, Button, LayerCard } from "@nocoo/basalt";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@nocoo/basalt/components/dialog";
-import {
   ArrowUpRight,
   BadgeCheck,
   Clock3,
@@ -42,8 +34,10 @@ import {
 import { formatCount, formatTweetDate } from "@/models/xray";
 import { useGifPlayback } from "@/viewmodels/useGifPlayback";
 import { useMediaDownload } from "@/viewmodels/useMediaDownload";
+import { useMediaLightbox } from "@/viewmodels/useMediaLightbox";
 import { IconAction } from "./icon-action";
 import { CardText, CardTitleText } from "./link-card-parts/curated-text";
+import { XMediaLightbox } from "./x-media-lightbox";
 
 export function XSourceBadge({
   type = "text",
@@ -128,17 +122,15 @@ function PostMedia({
   media,
   index,
   compact = false,
-  autoPlay = false,
-  onPlay,
+  onPreview,
 }: {
   media: XMedia;
   index: number;
   compact?: boolean;
-  autoPlay?: boolean;
-  onPlay?: (() => void) | undefined;
+  onPreview?: (() => void) | undefined;
 }) {
   const [failed, setFailed] = useState(false);
-  const [playing, setPlaying] = useState(autoPlay);
+  const [playing, setPlaying] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
   const videoRef = useGifPlayback(media.type === "GIF" ? media.url : null, failed);
   // Stored dimensions include manual corrections. Older captures default to
@@ -179,8 +171,8 @@ function PostMedia({
         variant="ghost"
         className="group/media relative block h-auto w-full overflow-hidden rounded-basalt-widget border border-basalt-border/60 bg-basalt-accent p-0 hover:bg-basalt-accent"
         aria-label={`播放视频 ${index + 1}`}
-        aria-haspopup={onPlay ? "dialog" : undefined}
-        onClick={onPlay ?? (() => setPlaying(true))}
+        aria-haspopup={onPreview ? "dialog" : undefined}
+        onClick={onPreview ?? (() => setPlaying(true))}
       >
         {media.thumbnail_url && !posterFailed ? (
           <img
@@ -241,86 +233,73 @@ function PostMedia({
       </div>
     );
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          className="block h-auto w-full overflow-hidden rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/60 p-0"
-          aria-label={`查看图片 ${index + 1}`}
-        >
-          <img
-            src={media.url}
-            alt={`帖子图片 ${index + 1}`}
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full object-cover transition-opacity hover:opacity-90"
-            style={{ aspectRatio: `auto ${aspectRatio}` }}
-            onError={() => setFailed(true)}
-          />
-        </Button>
-      </DialogTrigger>
-      <DialogContent size="xl" className="flex flex-col gap-4">
-        <DialogHeader>
-          <DialogTitle>图片预览</DialogTitle>
-          <DialogDescription>已保存到您的 Zhe 存储</DialogDescription>
-        </DialogHeader>
-        <img
-          src={media.url}
-          alt={`帖子图片 ${index + 1}`}
-          className="max-h-[75dvh] w-full object-contain"
-        />
-        <div className="flex justify-end">
-          <MediaDownload media={media} index={index} />
-        </div>
-      </DialogContent>
-    </Dialog>
+    <Button
+      variant="ghost"
+      className="block h-auto w-full overflow-hidden rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/60 p-0"
+      aria-label={`查看图片 ${index + 1}`}
+      aria-haspopup={onPreview ? "dialog" : undefined}
+      onClick={onPreview}
+    >
+      <img
+        src={media.url}
+        alt={`帖子图片 ${index + 1}`}
+        loading="lazy"
+        decoding="async"
+        className="block h-auto w-full object-cover transition-opacity hover:opacity-90"
+        style={{ aspectRatio: `auto ${aspectRatio}` }}
+        onError={() => setFailed(true)}
+      />
+    </Button>
   );
 }
 
-function MediaGrid({
-  media,
-  compact = false,
-  playMediaId,
-  onPlayMedia,
-}: {
-  media: XMedia[];
-  compact?: boolean;
-  playMediaId?: string | undefined;
-  onPlayMedia?: ((id: string) => void) | undefined;
-}) {
+function MediaGrid({ media, compact = false }: { media: XMedia[]; compact?: boolean }) {
+  const previewItems = media.filter((item) => item.type !== "GIF");
+  const lightbox = useMediaLightbox(previewItems);
   if (!media.length) return null;
   const collage = media.length > 1 && media.every((item) => item.type === "PHOTO");
   const visible = compact ? media.slice(0, collage ? 4 : 1) : media;
   return (
-    <div
-      className={cn("relative", collage ? "columns-2 gap-1 space-y-1" : "grid gap-2")}
-      data-testid="x-media-grid"
-    >
-      {visible.map((item, index) => (
-        <div
-          key={`${item.id}:${item.url}:${item.thumbnail_url ?? ""}`}
-          className="min-h-0 min-w-0 break-inside-avoid"
-        >
-          <PostMedia
-            media={item}
-            index={index}
-            compact={compact}
-            autoPlay={item.id === playMediaId}
-            onPlay={onPlayMedia ? () => onPlayMedia(item.id) : undefined}
-          />
-          {!compact && item.type !== "PHOTO" && (
-            <div className="mt-2 flex justify-end">
-              <MediaDownload media={item} index={index} />
-            </div>
-          )}
-        </div>
-      ))}
-      {visible.length < media.length && (
-        <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-[11px] text-white">
-          {media.length} 个附件
-        </span>
-      )}
-    </div>
+    <>
+      <div
+        className={cn("relative", collage ? "columns-2 gap-1 space-y-1" : "grid gap-2")}
+        data-testid="x-media-grid"
+      >
+        {visible.map((item, index) => (
+          <div
+            key={`${item.id}:${item.url}:${item.thumbnail_url ?? ""}`}
+            className="min-h-0 min-w-0 break-inside-avoid"
+          >
+            <PostMedia
+              media={item}
+              index={index}
+              compact={compact}
+              onPreview={item.type !== "GIF" ? () => lightbox.openById(item.id) : undefined}
+            />
+            {!compact && item.type !== "PHOTO" && (
+              <div className="mt-2 flex justify-end">
+                <MediaDownload media={item} index={index} />
+              </div>
+            )}
+          </div>
+        ))}
+        {visible.length < media.length && (
+          <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-[11px] text-white">
+            {media.length} 个附件
+          </span>
+        )}
+      </div>
+      <XMediaLightbox
+        items={previewItems}
+        open={lightbox.open}
+        currentIndex={lightbox.currentIndex}
+        activeItem={lightbox.activeItem}
+        onClose={lightbox.close}
+        onSelect={lightbox.select}
+        onPrev={lightbox.prev}
+        onNext={lightbox.next}
+      />
+    </>
   );
 }
 
@@ -435,16 +414,12 @@ export function XBookmarkContent({
   title,
   originalTitle,
   compact = false,
-  playMediaId,
-  onPlayMedia,
 }: {
   bookmark: XBookmark;
   note?: string | null;
   title?: string | null;
   originalTitle?: string | null;
   compact?: boolean;
-  playMediaId?: string | undefined;
-  onPlayMedia?: ((id: string) => void) | undefined;
 }) {
   const tweet = bookmark.tweet;
   if (!tweet) return null;
@@ -520,12 +495,7 @@ export function XBookmarkContent({
       </div>
       <CardText text={display.note} code />
       {text && <PostText key={tweet.id} text={text} compact={compact} />}
-      <MediaGrid
-        media={tweet.media}
-        compact={compact}
-        playMediaId={playMediaId}
-        onPlayMedia={onPlayMedia}
-      />
+      <MediaGrid media={tweet.media} compact={compact} />
       {(tweet.media.some((media) => media.type !== "PHOTO" && media.size) ||
         bookmark.mediaErrors?.length) && (
         <div

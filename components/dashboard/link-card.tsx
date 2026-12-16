@@ -73,17 +73,11 @@ export const LinkCard = memo(function LinkCard({
   const folderName = folders.find((folder) => folder.id === link.folderId)?.name ?? "未分类";
   const cardTags = tags.filter((tag) => linkTags.some((assigned) => assigned.tagId === tag.id));
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [playMediaId, setPlayMediaId] = useState<string>();
   const detailsTrigger = useRef<HTMLElement | null>(null);
   const openDetails = () => {
     detailsTrigger.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setPlayMediaId(undefined);
     setDetailsOpen(true);
-  };
-  const playMedia = (id: string) => {
-    openDetails();
-    setPlayMediaId(id);
   };
   const tweet = xBookmark?.tweet;
   const media = tweet?.media[0];
@@ -121,7 +115,6 @@ export const LinkCard = memo(function LinkCard({
               note={link.note}
               title={link.title}
               originalTitle={link.metaTitle}
-              playMediaId={playMediaId}
             />
           ) : (
             <XBookmarkPending link={link} />
@@ -151,7 +144,6 @@ export const LinkCard = memo(function LinkCard({
                 title={link.title}
                 originalTitle={link.metaTitle}
                 compact
-                onPlayMedia={playMedia}
               />
             ) : (
               <XBookmarkPending link={link} compact />

@@ -63,6 +63,11 @@
   perspective: 1600px;
 }
 
+.x-media-lightbox[data-basalt-surface-root] {
+  background: rgb(0 0 0 / 0.92);
+  box-shadow: none;
+}
+
 [data-card-backdrop] {
   animation: none !important;
 }
