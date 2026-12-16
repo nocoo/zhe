@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.1] - 2026-12-16
+
+### Added
+- Allow single-item requeue for completed tasks
+
 ## [v2.5.0] - 2026-12-16
 
 ### Added
