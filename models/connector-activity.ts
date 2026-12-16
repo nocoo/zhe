@@ -72,6 +72,14 @@ export function canRetryEnrichment(task: EnrichmentTask, now = Date.now()) {
   );
 }
 
+export function canRequeueEnrichment(task: EnrichmentTask, now = Date.now()) {
+  if (canRetryEnrichment(task, now)) return true;
+  if (task.state === "complete") {
+    return task.source !== "screenshot" || !task.previewUrl?.trim();
+  }
+  return false;
+}
+
 export function enrichmentError(code: string): string {
   const messages: Record<string, string> = {
     ...GITHUB_ERROR_LABELS,

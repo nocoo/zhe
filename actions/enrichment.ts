@@ -4,6 +4,7 @@ import { requireAuth } from "@/lib/auth-context";
 import {
   getEnrichmentEvents,
   getEnrichmentTasks,
+  requeueEnrichmentTask,
   retryEnrichmentTasks,
 } from "@/lib/connector/activity";
 import type { EnrichmentEvent, EnrichmentTask } from "@/models/connector-activity";
@@ -35,6 +36,18 @@ export async function retryEnrichmentTasksAction(
     return { success: false };
   try {
     return { success: true, queued: await retryEnrichmentTasks(userId, ids) };
+  } catch {
+    return { success: false };
+  }
+}
+
+export async function requeueEnrichmentTaskAction(
+  linkId: number,
+): Promise<{ success: boolean; queued?: boolean }> {
+  const userId = await requireAuth();
+  if (!userId || !Number.isSafeInteger(linkId) || linkId <= 0) return { success: false };
+  try {
+    return { success: true, queued: await requeueEnrichmentTask(userId, linkId) };
   } catch {
     return { success: false };
   }

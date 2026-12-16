@@ -1,9 +1,13 @@
 // @vitest-environment happy-dom
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadEnrichmentTasksAction, retryEnrichmentTasksAction } from "@/actions/enrichment";
+import {
+  loadEnrichmentTasksAction,
+  requeueEnrichmentTaskAction,
+  retryEnrichmentTasksAction,
+} from "@/actions/enrichment";
 import { refreshLinkMetadata } from "@/actions/links/metadata";
-import type { EnrichmentTask } from "@/models/connector-activity";
+import { canRequeueEnrichment, type EnrichmentTask } from "@/models/connector-activity";
 import type { Link } from "@/models/types";
 import { useEnrichmentViewModel } from "@/viewmodels/useEnrichmentViewModel";
 
@@ -19,6 +23,7 @@ const { createdAt, mocks } = vi.hoisted(() => ({
 
 vi.mock("@/actions/enrichment", () => ({
   loadEnrichmentTasksAction: vi.fn(),
+  requeueEnrichmentTaskAction: vi.fn(),
   retryEnrichmentTasksAction: vi.fn(),
 }));
 vi.mock("@/actions/links/metadata", () => ({ refreshLinkMetadata: vi.fn() }));
@@ -73,6 +78,7 @@ beforeEach(() => {
     success: true,
     queued: ids,
   }));
+  vi.mocked(requeueEnrichmentTaskAction).mockResolvedValue({ success: true, queued: true });
   vi.mocked(refreshLinkMetadata).mockResolvedValue({
     success: true,
     data: {
@@ -130,6 +136,55 @@ describe("useEnrichmentViewModel", () => {
     expect(result.current.search).toBe("repo");
     act(() => result.current.setDetailId(2));
     expect(result.current.detailId).toBe(2);
+  });
+
+  it("evaluates canRequeueEnrichment across sources, states, and lease expiry", () => {
+    const now = Date.now();
+    expect(canRequeueEnrichment(task(1, { source: "x", state: "complete" }), now)).toBe(true);
+    expect(canRequeueEnrichment(task(2, { source: "github", state: "complete" }), now)).toBe(true);
+    expect(
+      canRequeueEnrichment(
+        task(3, { source: "screenshot", state: "complete", previewUrl: "https://cdn/a.webp" }),
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canRequeueEnrichment(
+        task(4, { source: "screenshot", state: "complete", previewUrl: null }),
+        now,
+      ),
+    ).toBe(true);
+    expect(canRequeueEnrichment(task(5, { state: "failed" }), now)).toBe(true);
+    expect(canRequeueEnrichment(task(6, { state: "partial" }), now)).toBe(true);
+    expect(canRequeueEnrichment(task(7, { state: "unavailable" }), now)).toBe(true);
+    expect(canRequeueEnrichment(task(8, { state: "pending" }), now)).toBe(false);
+    expect(canRequeueEnrichment(task(9, { state: "running", leaseUntil: now + 1000 }), now)).toBe(
+      false,
+    );
+    expect(canRequeueEnrichment(task(10, { state: "running", leaseUntil: now - 1 }), now)).toBe(
+      true,
+    );
+  });
+
+  it("requeues single tasks, handles stale skips, guards invalid IDs, and reports errors", async () => {
+    const { result } = renderHook(() => useEnrichmentViewModel({}));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(async () => result.current.requeue(0));
+    await act(async () => result.current.requeue(-1));
+    expect(requeueEnrichmentTaskAction).not.toHaveBeenCalled();
+
+    await act(async () => result.current.requeue(2));
+    expect(requeueEnrichmentTaskAction).toHaveBeenCalledWith(2);
+    expect(mocks.success).toHaveBeenCalledWith("已提交重新补全");
+
+    vi.mocked(requeueEnrichmentTaskAction).mockResolvedValueOnce({ success: true, queued: false });
+    await act(async () => result.current.requeue(2));
+    expect(mocks.info).toHaveBeenCalledWith("任务状态已变化，暂无法重新补全");
+
+    vi.mocked(requeueEnrichmentTaskAction).mockResolvedValueOnce({ success: false });
+    await act(async () => result.current.requeue(2));
+    expect(mocks.danger).toHaveBeenCalledWith("重新补全失败，请稍后重试");
   });
 
   it("retries queued tasks, skips stale selections, and reports failures", async () => {

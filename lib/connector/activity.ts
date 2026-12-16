@@ -99,9 +99,17 @@ export async function getEnrichmentEvents(userId: string, linkId: number, before
   return { events: rows.slice(0, 50), more: rows.length > 50 };
 }
 
-export async function retryEnrichmentTasks(userId: string, ids: number[], now = Date.now()) {
+export async function retryEnrichmentTasks(
+  userId: string,
+  ids: number[],
+  now = Date.now(),
+  options?: { includeComplete?: boolean },
+) {
   const selected = [...new Set(ids)];
   if (!selected.length) return [];
+  const states = options?.includeComplete
+    ? "'complete','failed','partial','unavailable'"
+    : "'failed','partial','unavailable'";
   const links = await executeD1Query<{ id: number; original_url: string }>(
     `SELECT id,original_url FROM links WHERE user_id=? AND id IN (${selected.map(() => "?").join(",")})`,
     [userId, ...selected],
@@ -115,7 +123,7 @@ export async function retryEnrichmentTasks(userId: string, ids: number[], now = 
         sql: `UPDATE ${table} SET state='pending',attempts=0,next_attempt_at=0,lease_until=0,error_code=NULL,updated_at=?
         ${source === "x" ? ",draft_json=NULL" : ""}
         WHERE link_id=? AND user_id=? AND source_url=?
-          AND (state IN ('failed','partial','unavailable') OR (state='running' AND lease_until<=?))
+          AND (state IN (${states}) OR (state='running' AND lease_until<=?))
           ${source === "screenshot" ? "AND EXISTS(SELECT 1 FROM links WHERE id=screenshot_jobs.link_id AND user_id=screenshot_jobs.user_id AND (screenshot_url IS NULL OR trim(screenshot_url)=''))" : ""}
         RETURNING link_id AS linkId`,
         params: [now, link.id, userId, link.original_url, now],
@@ -123,4 +131,9 @@ export async function retryEnrichmentTasks(userId: string, ids: number[], now = 
     ];
   });
   return (await executeD1Batch<{ linkId: number }>(statements)).flat().map((row) => row.linkId);
+}
+
+export async function requeueEnrichmentTask(userId: string, linkId: number, now = Date.now()) {
+  const queued = await retryEnrichmentTasks(userId, [linkId], now, { includeComplete: true });
+  return queued.includes(linkId);
 }

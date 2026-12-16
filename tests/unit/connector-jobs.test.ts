@@ -14,6 +14,7 @@ import {
 import {
   loadEnrichmentEventsAction,
   loadEnrichmentTasksAction,
+  requeueEnrichmentTaskAction,
   retryEnrichmentTasksAction,
 } from "@/actions/enrichment";
 import {
@@ -350,6 +351,98 @@ describe("enrichment activity and retry", () => {
     expect(await loadEnrichmentTasksAction()).toEqual({ success: false });
     expect(await loadEnrichmentEventsAction(1)).toEqual({ success: false });
     expect(await retryEnrichmentTasksAction([1])).toEqual({ success: false });
+    expect(await requeueEnrichmentTaskAction(1)).toEqual({ success: false });
+  });
+
+  it("requeues completed X and GitHub tasks for single-item re-enrichment while preserving captures", async () => {
+    const x = link();
+    const xJob = required(await claimXBookmark(identity, now));
+    await stageXCapture(identity, x, xJob.leaseToken, capture, now + 1);
+    await completeXBookmark(identity, x, xJob.leaseToken, now + 2);
+
+    const github = link("https://github.com/octocat/Hello-World");
+    const ghJob = required(await claimGitHubBookmark(identity, now + 3));
+    await completeGitHubBookmark(identity, github, ghJob.leaseToken, repository, now + 4);
+
+    // Bulk retry leaves completed jobs untouched; single-item requeue queues them.
+    expect(await retryEnrichmentTasksAction([x, github])).toEqual({ success: true, queued: [] });
+    expect(await requeueEnrichmentTaskAction(x)).toEqual({ success: true, queued: true });
+    expect(await requeueEnrichmentTaskAction(github)).toEqual({ success: true, queued: true });
+
+    const xRow = db.prepare("SELECT * FROM x_bookmarks WHERE link_id=?").get(x);
+    expect(xRow).toMatchObject({
+      state: "pending",
+      attempts: 0,
+      next_attempt_at: 0,
+      lease_until: 0,
+      draft_json: null,
+      error_code: null,
+    });
+    expect(JSON.parse(String(xRow?.result_json))).toEqual(capture);
+    expect((await loadEnrichmentEventsAction(x)).events?.[0]).toMatchObject({
+      kind: "queued",
+      state: "pending",
+    });
+
+    const ghRow = db.prepare("SELECT * FROM github_bookmarks WHERE link_id=?").get(github);
+    expect(ghRow).toMatchObject({ state: "pending", attempts: 0, next_attempt_at: 0 });
+    const reclaimedX = required(await claimXBookmark(identity, now + 10));
+    expect(reclaimedX).toMatchObject({ linkId: x, attempts: 1 });
+    await stageXCapture(identity, x, reclaimedX.leaseToken, capture, now + 11);
+    await completeXBookmark(identity, x, reclaimedX.leaseToken, now + 12);
+    expect(await claimGitHubBookmark(identity, now + 13)).toMatchObject({
+      linkId: github,
+      attempts: 1,
+    });
+  });
+
+  it("guards completed screenshot jobs, live leases, foreign owners, invalid IDs, and DB outages on requeue", async () => {
+    const web = link("https://example.com/article");
+    db.prepare("UPDATE links SET screenshot_url=? WHERE id=?").run(
+      "https://cdn.example/shot.webp",
+      web,
+    );
+    db.prepare(
+      "INSERT INTO screenshot_jobs(link_id,user_id,source_url,state,attempts,public_url,updated_at) VALUES (?,?,?,?,?,?,?)",
+    ).run(
+      web,
+      "owner",
+      "https://example.com/article",
+      "complete",
+      1,
+      "https://cdn.example/shot.webp",
+      now,
+    );
+    expect(await requeueEnrichmentTaskAction(web)).toEqual({ success: true, queued: false });
+
+    const webMissingShot = link("https://example.com/missing-shot");
+    db.prepare(
+      "INSERT INTO screenshot_jobs(link_id,user_id,source_url,state,attempts,updated_at) VALUES (?,?,?,?,?,?)",
+    ).run(webMissingShot, "owner", "https://example.com/missing-shot", "complete", 1, now);
+    expect(await requeueEnrichmentTaskAction(webMissingShot)).toEqual({
+      success: true,
+      queued: true,
+    });
+
+    const liveX = link("https://x.com/example/status/999");
+    await claimXBookmark(identity, now);
+    expect(await requeueEnrichmentTaskAction(liveX)).toEqual({ success: true, queued: false });
+
+    const foreign = link("https://x.com/other/status/1", "other");
+    db.prepare(
+      "INSERT INTO x_bookmarks(link_id,user_id,source_url,state,attempts,updated_at) VALUES (?,?,?,?,?,?)",
+    ).run(foreign, "other", "https://x.com/other/status/1", "complete", 1, now);
+    expect(await requeueEnrichmentTaskAction(foreign)).toEqual({ success: true, queued: false });
+
+    const local = link("http://localhost/private");
+    expect(await requeueEnrichmentTaskAction(local)).toEqual({ success: true, queued: false });
+
+    for (const invalidId of [0, -1, 1.5]) {
+      expect(await requeueEnrichmentTaskAction(invalidId)).toEqual({ success: false });
+    }
+
+    vi.spyOn(d1, "executeD1Query").mockRejectedValueOnce(new Error("offline"));
+    expect(await requeueEnrichmentTaskAction(web)).toEqual({ success: false });
   });
 });
 afterEach(() => {

@@ -2,7 +2,11 @@
 
 import { toast } from "@nocoo/basalt/components/toast";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { loadEnrichmentTasksAction, retryEnrichmentTasksAction } from "@/actions/enrichment";
+import {
+  loadEnrichmentTasksAction,
+  requeueEnrichmentTaskAction,
+  retryEnrichmentTasksAction,
+} from "@/actions/enrichment";
 import { refreshLinkMetadata } from "@/actions/links/metadata";
 import { useDashboardService } from "@/contexts/dashboard-service";
 import type { EnrichmentScope } from "@/contexts/enrichment";
@@ -87,6 +91,21 @@ export function useEnrichmentViewModel(scope: EnrichmentScope) {
       setRetrying(false);
     }
   };
+  const requeue = async (linkId: number) => {
+    if (retrying || collecting || !Number.isSafeInteger(linkId) || linkId <= 0) return;
+    setRetrying(true);
+    try {
+      const result = await requeueEnrichmentTaskAction(linkId);
+      if (!result.success) throw new Error("requeue_failed");
+      if (result.queued) toast.success("已提交重新补全");
+      else toast.info("任务状态已变化，暂无法重新补全");
+      await refresh();
+    } catch {
+      toast.danger("重新补全失败，请稍后重试");
+    } finally {
+      setRetrying(false);
+    }
+  };
   const collect = async (linkId: number) => {
     if (loading || error || collecting || retrying || !Number.isSafeInteger(linkId) || linkId <= 0)
       return;
@@ -113,6 +132,7 @@ export function useEnrichmentViewModel(scope: EnrichmentScope) {
     collecting,
     refresh,
     retry,
+    requeue,
     collect,
     source,
     state,

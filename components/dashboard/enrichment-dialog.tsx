@@ -29,6 +29,7 @@ import {
 import { useDashboardService } from "@/contexts/dashboard-service";
 import type { EnrichmentScope } from "@/contexts/enrichment";
 import {
+  canRequeueEnrichment,
   canRetryEnrichment,
   ENRICHMENT_SOURCES,
   ENRICHMENT_STATES,
@@ -79,7 +80,7 @@ function DetailCollectActions({
   collecting,
   retrying,
   collect,
-  retry,
+  requeue,
 }: {
   task: EnrichmentTask | undefined;
   link: { id: number; originalUrl: string } | undefined;
@@ -89,8 +90,9 @@ function DetailCollectActions({
   collecting: boolean;
   retrying: boolean;
   collect: (linkId: number) => Promise<void>;
-  retry: (ids: number[]) => Promise<void>;
+  requeue: (linkId: number) => Promise<void>;
 }) {
+  const showRequeue = task ? canRequeueEnrichment(task) : false;
   return (
     <>
       {!loading && !error && !task && link && (
@@ -99,16 +101,16 @@ function DetailCollectActions({
           采集
         </Button>
       )}
-      {task?.state === "complete" && (
+      {task && showRequeue && (
+        <Button size="sm" disabled={busy} onClick={() => void requeue(task.linkId)}>
+          <RefreshCw className={retrying ? "animate-spin" : ""} />
+          重新补全
+        </Button>
+      )}
+      {task?.state === "complete" && !showRequeue && (
         <Button size="sm" disabled={busy} onClick={() => void collect(task.linkId)}>
           <RefreshCw className={collecting ? "animate-spin" : ""} />
           刷新
-        </Button>
-      )}
-      {task && canRetryEnrichment(task) && (
-        <Button size="sm" disabled={busy} onClick={() => void retry([task.linkId])}>
-          <RefreshCw className={retrying ? "animate-spin" : ""} />
-          重新补全
         </Button>
       )}
       {(task || link) && (
@@ -151,7 +153,9 @@ export function EnrichmentDialog({
       >
         <DialogHeader className="border-b border-basalt-border px-5 py-4 pr-12">
           <DialogTitle>数据采集</DialogTitle>
-          <DialogDescription>查看采集记录，并对单条链接进行首次采集、刷新或重试</DialogDescription>
+          <DialogDescription>
+            查看采集记录，并对单条链接进行首次采集、重新补全或批量重试
+          </DialogDescription>
         </DialogHeader>
         {vm.detailId !== null ? (
           <>
@@ -174,7 +178,7 @@ export function EnrichmentDialog({
                 collecting={vm.collecting}
                 retrying={vm.retrying}
                 collect={vm.collect}
-                retry={vm.retry}
+                requeue={vm.requeue}
               />
             </div>
             <div className="min-h-0 overflow-y-auto px-5 py-4">
@@ -335,9 +339,25 @@ export function EnrichmentDialog({
                         {item.connectorName && <span>Connector：{item.connectorName}</span>}
                       </div>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => vm.setDetailId(item.linkId)}>
-                      详情
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {canRequeueEnrichment(item) && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() => void vm.requeue(item.linkId)}
+                        >
+                          重新补全
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => vm.setDetailId(item.linkId)}
+                      >
+                        详情
+                      </Button>
+                    </div>
                   </div>
                 ))
               )}
