@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.0] - 2026-12-16
+
+### Added
+- Add immersive lightbox for x media
+
+### Changed
+- Sync nextjs agent rules
+- Bump semver to 7.8.6
+- Migrate l3-stress workflow to cf cli
+- Bump postcss 8.5.34 → 8.5.35
+- Bump @playwright/test 1.65.2 → 1.66.0
+- Bump @types/node 26.6.11 → 26.6.12
+- Bump @testing-library/user-event 14.6.14 → 14.6.15
+- Bump vite 8.4.1 → 8.4.2
+- Bump next 16.5.0 → 16.5.1
+- Bump @aws-sdk/client-s3 and @aws-sdk/s3-request-presigner 3.1184.0 → 3.1189.0
+- Migrate from wrangler to cf cli 1.0
+- Normalize agents.md and repo skills to v3
+- Bump @biomejs/biome 2.6.9 → 2.6.10
+- Bump tailwind-merge 3.7.2 → 3.7.3
+- Bump next 16.4.6 → 16.5.0
+- Bump vite 8.4.0 → 8.4.1
+- Bump @vitejs/plugin-react 6.3.0 → 6.3.1
+- Bump @testing-library/user-event 14.6.13 → 14.6.14
+- Bump @playwright/test 1.65.1 → 1.65.2
+- Bump @aws-sdk/s3-request-presigner 3.1178.0 → 3.1184.0
+- Bump @aws-sdk/client-s3 3.1178.0 → 3.1184.0
+- Bump ws 8.21.0 → 8.23.1 (GHSA-37g9-w4hg-h9qr)
+- Bump tailwind-merge 3.7.1 → 3.7.2
+- Bump postcss 8.5.33 → 8.5.34
+- Bump recharts 3.11.0 → 3.11.3
+- Upgrade @nocoo/basalt to 3.6.3
+- Migrate to zero-secret Tailscale SSH and production environment
+
+### Fixed
+- Allow one-hop referenced media capture
+- Restore danger styling on dialogs and alerts
+- Override css-what and bump cli vite
+- Align sidebar folder create action
+- Restore webhook card and fab styling
+
 ## [v2.4.0] - 2026-11-29
 
 ### Added
