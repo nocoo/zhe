@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.2] - 2026-12-18
+
+### Changed
+- Adopt basalt login-badge component
+
 ## [v2.5.1] - 2026-12-16
 
 ### Added
