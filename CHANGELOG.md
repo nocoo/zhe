@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.3] - 2026-12-18
+
+### Changed
+- Simplify login badge card
+
 ## [v2.5.2] - 2026-12-18
 
 ### Changed
