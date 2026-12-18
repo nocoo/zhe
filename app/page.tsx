@@ -40,7 +40,7 @@ export default async function Home() {
   const localIdentity = localIdentityEnabled();
 
   return (
-    <LoginScreen actions={<TopRightControls />} footer="点击登录即表示您同意服务条款">
+    <LoginScreen actions={<TopRightControls />}>
       <LoginBadge
         brandName="zhe."
         brandLogo={<Zap className="size-4 text-basalt-primary-foreground" strokeWidth={1.5} />}
@@ -57,7 +57,7 @@ export default async function Home() {
         }
         title="就是这"
         subtitle="登录以管理您的短链接"
-        status="Secure authentication"
+        status={localIdentity ? "Local Fixture" : "Google OAuth"}
       >
         <form action={signInWithGoogle} className="w-full">
           <LoginProviderButton type="submit" provider="google">

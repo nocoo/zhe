@@ -68,8 +68,9 @@ describe("Home login badge page", () => {
     expect(screen.getByText("就是这")).toBeTruthy();
     expect(screen.getByText("登录以管理您的短链接")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeTruthy();
-    expect(screen.getByText("Secure authentication")).toBeTruthy();
-    expect(screen.getByText("点击登录即表示您同意服务条款")).toBeTruthy();
+    expect(screen.getByText("Google OAuth")).toBeTruthy();
+    expect(screen.queryByText("点击登录即表示您同意服务条款")).toBeNull();
+    expect(container.querySelector('[data-slot="login-screen-footer"]')).toBeNull();
   });
 
   it("renders Local sign in label when local identity is enabled", async () => {
@@ -80,5 +81,6 @@ describe("Home login badge page", () => {
     render(element);
 
     expect(screen.getByRole("button", { name: "Local sign in" })).toBeTruthy();
+    expect(screen.getByText("Local Fixture")).toBeTruthy();
   });
 });
