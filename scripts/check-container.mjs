@@ -4,7 +4,7 @@ import { setTimeout } from "node:timers/promises";
 
 assert.equal(process.getuid(), 1000);
 assert.equal(process.env.NODE_ENV, "production");
-assert.equal(process.version, "v26.13.1");
+assert.equal(process.version, "v26.15.1");
 for (const key of Object.keys(process.env)) {
   assert(!/^(AUTH_|D1_PROXY_|R2_|LOCAL_|E2E_|PLAYWRIGHT|ZHE_)/.test(key), key);
 }

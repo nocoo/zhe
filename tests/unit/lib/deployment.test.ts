@@ -39,7 +39,7 @@ describe("Docker deployment contract", () => {
     expect(workflow.jobs.quality.uses).toBe("./.github/workflows/quality-slots.yml");
     expect(workflow.jobs.deploy.needs).toEqual(["quality"]);
     expect(workflow.jobs.deploy.uses).toBe(
-      "nocoo/base-ci/.github/workflows/deploy-docker.yml@88a1b548af2b2243e4e5a6b0e9f083868a2f746f",
+      "nocoo/base-ci/.github/workflows/deploy-docker.yml@a8a318475855b73cf5bdb642ddacb6d5dad5670c",
     );
     expect(workflow.jobs.deploy.with.environment).toBe("production");
     expect(JSON.parse(workflow.jobs.deploy.with.images)).toEqual([
