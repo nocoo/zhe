@@ -1,19 +1,11 @@
+import { LoginBadge, LoginProviderButton, LoginScreen } from "@nocoo/basalt/components/login-badge";
+import { Zap } from "@nocoo/basalt/icons";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
 import { localIdentityEnabled } from "@/lib/local-identity";
 import { resolvePublicOriginFromHeaders } from "@/lib/url";
-import { BadgeFooter, BadgeHeader, RadialGlow } from "./page-parts/badge-chrome";
-import { BadgeContent, TopRightControls } from "./page-parts/badge-content";
-
-const BADGE_SHADOW = [
-  "0 1px 2px rgba(0,0,0,0.06)",
-  "0 4px 8px rgba(0,0,0,0.04)",
-  "0 12px 24px rgba(0,0,0,0.06)",
-  "0 24px 48px rgba(0,0,0,0.04)",
-  "0 0 0 0.5px rgba(0,0,0,0.02)",
-  "0 0 60px rgba(0,0,0,0.03)",
-].join(", ");
+import { TopRightControls } from "./page-parts/badge-content";
 
 function todayDateStr(): string {
   const now = new Date();
@@ -44,22 +36,35 @@ export default async function Home() {
     redirect("/dashboard/overview");
   }
 
-  const dateStr = todayDateStr();
+  const badgeId = `ID ${todayDateStr()}`;
+  const localIdentity = localIdentityEnabled();
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-basalt-background px-basalt-card py-16">
-      <TopRightControls />
-      <RadialGlow />
-
-      <div
-        data-basalt-surface-root=""
-        className="relative flex aspect-[54/86] w-full max-w-64 flex-col overflow-clip rounded-2xl bg-basalt-card ring-1 ring-black/[0.08] dark:ring-white/[0.06]"
-        style={{ boxShadow: BADGE_SHADOW }}
+    <LoginScreen actions={<TopRightControls />} footer="点击登录即表示您同意服务条款">
+      <LoginBadge
+        brandName="zhe."
+        brandLogo={<Zap className="size-4 text-basalt-primary-foreground" strokeWidth={1.5} />}
+        roleLabel="Visitor"
+        badgeId={badgeId}
+        mark={
+          <img
+            src="/logo-80.png"
+            alt="Zhe"
+            width={80}
+            height={80}
+            className="size-12 object-contain"
+          />
+        }
+        title="就是这"
+        subtitle="登录以管理您的短链接"
+        status="Secure authentication"
       >
-        <BadgeHeader dateStr={dateStr} />
-        <BadgeContent signInAction={signInWithGoogle} localIdentity={localIdentityEnabled()} />
-        <BadgeFooter />
-      </div>
-    </div>
+        <form action={signInWithGoogle} className="w-full">
+          <LoginProviderButton type="submit" provider="google">
+            {localIdentity ? "Local sign in" : "Continue with Google"}
+          </LoginProviderButton>
+        </form>
+      </LoginBadge>
+    </LoginScreen>
   );
 }
