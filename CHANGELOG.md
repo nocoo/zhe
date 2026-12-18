@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.4] - 2026-12-18
+
+### Changed
+- Bump node to 26.15.1 and base-ci v2026.27
+
 ## [v2.5.3] - 2026-12-18
 
 ### Changed
