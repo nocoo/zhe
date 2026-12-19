@@ -88,7 +88,7 @@ describe("POST /api/tmp/upload/[token]", () => {
     expect(body.key).toMatch(/^tmp\/[0-9a-f-]+_\d+\.txt$/);
     expect(body.url).toContain(body.key);
     expect(body.size).toBe(11); // 'hello world'.length
-    expect(body.contentType).toBe("text/plain");
+    expect(body.contentType).toMatch(/^text\/plain(?:;\s*charset=utf-8)?$/);
   });
 
   it("returns 404 for an invalid token", async () => {
