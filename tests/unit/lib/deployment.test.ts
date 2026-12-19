@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "bun:test";
-import { parse } from "yaml";
 import { verifyDeployment } from "../../../scripts/verify-deployment.mjs";
 
 const sourceSha = "a".repeat(40);
@@ -22,7 +21,27 @@ const releaseWorkflow = readFileSync(
 
 describe("Docker deployment contract", () => {
   it("uses verified main CI and the pinned shared CD without build secrets", () => {
-    const workflow = parse(releaseWorkflow);
+    const workflow = Bun.YAML.parse(releaseWorkflow) as {
+      on: {
+        push: unknown;
+        workflow_dispatch: { inputs: { deploy: { default: unknown } } };
+      };
+      permissions: Record<string, string>;
+      jobs: {
+        quality: { permissions: Record<string, string>; uses: string };
+        deploy: {
+          needs: string[];
+          uses: string;
+          secrets?: unknown;
+          with: {
+            environment: string;
+            images: string;
+            "deploy-directory": string;
+            "remote-verify-command": string;
+          };
+        };
+      };
+    };
     expect(workflow.on.push).toEqual({ branches: ["main"] });
     expect(workflow.on).toHaveProperty("pull_request");
     expect(workflow.on.workflow_dispatch.inputs.deploy.default).toBe(false);
@@ -72,9 +91,21 @@ describe("Docker deployment contract", () => {
   });
 
   it("keeps staging private and preserves runtime variables", () => {
-    const compose = parse(
+    const compose = Bun.YAML.parse(
       readFileSync(new URL("../../../deploy/compose.yaml", import.meta.url), "utf8"),
-    );
+    ) as {
+      services: {
+        web: {
+          ports: string[];
+          env_file: Array<{ path: string; required: boolean; format: string }>;
+          mem_limit: number;
+          image: string;
+        };
+      };
+      networks: {
+        edge: { external: boolean };
+      };
+    };
     expect(compose.services.web.ports).toEqual(["127.0.0.1:17006:7005"]);
     expect(compose.services.web.env_file).toEqual([
       { path: ".env.runtime", required: true, format: "raw" },
