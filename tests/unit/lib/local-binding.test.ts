@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import {
   createPresignedUploadUrl,
   deleteR2Object,
@@ -9,11 +9,11 @@ import {
   uploadStreamToR2,
 } from "@/lib/r2/local-binding";
 
-const fetcher = vi.fn<typeof fetch>();
+const fetcher = vi.fn<(...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>>();
 beforeEach(() => {
   vi.stubEnv("D1_PROXY_URL", "http://127.0.0.1:8788");
   vi.stubEnv("D1_PROXY_SECRET", "fixture-secret");
-  vi.stubGlobal("fetch", fetcher);
+  vi.stubGlobal("fetch", Object.assign(fetcher, { preconnect: fetch.preconnect }));
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -73,7 +73,9 @@ it("follows listing cursors and surfaces resource failures", async () => {
   fetcher
     .mockResolvedValueOnce(Response.json({ objects: [{ key: "a" }], cursor: "next" }))
     .mockResolvedValueOnce(Response.json({ objects: [{ key: "b" }], cursor: null }));
-  expect(await listR2Objects()).toEqual([{ key: "a" }, { key: "b" }]);
+  expect(await listR2Objects()).toEqual([{ key: "a" }, { key: "b" }] as unknown as Awaited<
+    ReturnType<typeof listR2Objects>
+  >);
   expect(fetcher.mock.calls[1]?.[0]).toContain("cursor=next");
   fetcher.mockResolvedValueOnce(new Response("denied", { status: 403 }));
   await expect(listR2Objects("private/")).rejects.toThrow("403");

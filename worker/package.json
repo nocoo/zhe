@@ -9,22 +9,21 @@
     "deploy": "cf deploy --prebuilt",
     "deploy:check": "cf deploy --prebuilt --dry-run",
     "cf:typegen": "cf workers types",
-    "typecheck": "cf workers types && tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest",
-    "lint": "tsc --noEmit && biome check --error-on-warnings src/",
+    "typecheck": "bun run cf:typegen && bun check --no-script",
+    "test": "bun test test",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage test",
+    "test:watch": "bun test --watch test",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
     "tail": "cf observability tail --worker zhe-edge"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@cloudflare/vite-plugin": "2.0.0",
     "@cloudflare/workers-types": "5.20261001.1",
-    "@vitest/coverage-v8": "5.1.2",
     "cf": "1.0.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vite": "8.4.2"
   },
   "overrides": {
     "esbuild": ">=0.28.1",

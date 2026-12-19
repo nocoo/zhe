@@ -4,7 +4,7 @@
  * Split from ideas-by-id.test.ts to parallelize the heavy PATCH suite.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { authenticatedFetch, getBaseUrl } from "../helpers/api-client";
 import { cleanupTestData, resetAndSeedUser, seedApiKey, seedIdea, seedTag } from "../helpers/seed";
 

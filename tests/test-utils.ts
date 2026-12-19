@@ -1,6 +1,6 @@
 import { ThemeProvider, TooltipProvider } from "@nocoo/basalt";
 import { createElement, type ReactNode } from "react";
-import { expect } from "vitest";
+import { expect } from "bun:test";
 
 /** Wrap UI in the same ThemeProvider instance ThemeToggle uses. */
 export function withTheme(node: ReactNode) {

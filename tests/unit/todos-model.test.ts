@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { TodoTreeNode } from "@/lib/db/scoped";
 import { filterTodos, todoForestFromFlat } from "@/models/todos";
 

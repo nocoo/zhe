@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "bun:test";
 
 beforeEach(() => {
   vi.stubGlobal(

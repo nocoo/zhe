@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { NextRequest, NextResponse } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 const mockRequireAuth = vi.fn();
 const mockGetTodos = vi.fn();

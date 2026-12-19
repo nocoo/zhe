@@ -7,7 +7,7 @@
  * Critical: These tests MUST use D1_PROXY_URL (test Worker), NOT the Next.js app.
  * The proxy endpoint only exists on the Worker.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 // ---------------------------------------------------------------------------
 // Helpers for direct Worker API calls

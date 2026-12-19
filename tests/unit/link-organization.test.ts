@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 let sql: DatabaseSync;
 vi.mock("@/lib/db/d1-client", () => ({
@@ -241,7 +241,7 @@ describe("shared source context and atomic organization", () => {
       note: link.note,
       url: link.originalUrl,
     });
-    expect(doc.title).toBe(link.title);
+    expect(doc.title).toBe(link.title ?? "");
     expect(doc.fields).toContainEqual({ label: "原始标题", value: "a/b", group: "title" });
   });
 });

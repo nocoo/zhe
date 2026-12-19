@@ -2,7 +2,7 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { TodoDetail, TodoTreeNode } from "@/lib/db/scoped";
 
 const mockCreateTodo = vi.fn();

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { Link } from "../src/api/types.js";
 import { formatLinkDetail, formatLinksMinimal, formatLinksTable } from "../src/utils/format.js";
 

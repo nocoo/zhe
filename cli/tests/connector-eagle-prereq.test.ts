@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { checkEaglePrerequisites, EagleSidecar } from "../src/connector/eagle.js";
 
 vi.mock("node:child_process", () => ({ execFile: vi.fn() }));

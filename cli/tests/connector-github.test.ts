@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { ApiClient } from "../src/api/client.js";
 import { readGitHubRepository } from "../src/connector/github.js";
 import {
@@ -120,9 +120,11 @@ describe("repository URL and snapshot validation", () => {
   ])("rejects non-repository URL %s", (url) => {
     expect(canonicalGitHubRepo(url)).toBeNull();
   });
-  it.each([null, [], "string"])("rejects non-object snapshots: %j", (raw) => {
-    expect(() => validateGitHubRepository(raw, source)).toThrow("invalid_github_capture");
-  });
+  for (const raw of [null, [], "string"]) {
+    it(`rejects non-object snapshots: ${JSON.stringify(raw)}`, () => {
+      expect(() => validateGitHubRepository(raw, source)).toThrow("invalid_github_capture");
+    });
+  }
 
   it.each([
     { stars: -1 },

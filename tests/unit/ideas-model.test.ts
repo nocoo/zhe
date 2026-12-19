@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { IdeaListItem } from "@/lib/db/scoped";
 import { filterIdeas } from "@/models/ideas";
 import type { Tag } from "@/models/types";

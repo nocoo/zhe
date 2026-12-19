@@ -123,11 +123,12 @@ export function useLinksListFilters({
     });
   }, []);
 
+  const resetSpecialSources = specialSources.reset;
   const handleClearFilters = useCallback(() => {
     setFilterFolderId(null);
     setFilterTagIds(new Set());
-    specialSources.reset();
-  }, [specialSources.reset]);
+    resetSpecialSources();
+  }, [resetSpecialSources]);
 
   return {
     showHidden,

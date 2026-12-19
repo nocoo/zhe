@@ -7,7 +7,7 @@
  * Note: The dev server's WORKER_SECRET comes from .env.local.
  * We read the same value to authenticate test requests.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { apiPost, jsonResponse } from "./helpers/http";
 
 // Read WORKER_SECRET from the environment (loaded by run-api-e2e.ts from .env.local)

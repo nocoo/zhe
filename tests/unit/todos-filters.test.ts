@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { TodoTreeNode } from "@/lib/db/scoped";
 import { useTodosFilters } from "@/viewmodels/todos/useTodosFilters";
 

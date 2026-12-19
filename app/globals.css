@@ -181,8 +181,14 @@
   body {
     @apply bg-basalt-background text-basalt-foreground antialiased;
     font-family:
-      "Inter", system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-      "Noto Sans SC", sans-serif;
+      "Inter",
+      system-ui,
+      -apple-system,
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      "Noto Sans SC",
+      sans-serif;
     line-height: 1.625;
     text-wrap: pretty;
   }

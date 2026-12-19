@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { isEmailAllowed, parseAllowedEmails, signInCallback } from "@/lib/auth-allowlist";
 
 describe("parseAllowedEmails", () => {

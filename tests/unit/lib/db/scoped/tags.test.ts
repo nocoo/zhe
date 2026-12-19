@@ -1,5 +1,5 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { executeD1Query } from "@/lib/db/d1-client";
 import { getTagsForLinks } from "@/lib/db/scoped/tags";
 

@@ -65,7 +65,9 @@ async function start(mode: EnvironmentMode): Promise<Instance> {
         const response = await fetch(`${target}/api/health`);
         if (response.ok)
           return { id, mode, target, resourceTarget: `http://127.0.0.1:${workerPort}`, child };
-      } catch {}
+      } catch {
+        // Server not ready yet
+      }
       await new Promise((done) => setTimeout(done, 250));
     }
     throw new Error("Local instance startup timed out");
@@ -175,7 +177,7 @@ const server = createServer(async (req, res) => {
       headers,
       redirect: "manual",
       ...(!["GET", "HEAD"].includes(method)
-        ? { body: Readable.toWeb(req) as ReadableStream, duplex: "half" }
+        ? { body: Readable.toWeb(req) as unknown as ReadableStream, duplex: "half" }
         : {}),
     });
     for (const [key, value] of response.headers)
@@ -189,7 +191,7 @@ const server = createServer(async (req, res) => {
       res.end(await response.text());
     } else if (response.body)
       await pipeline(
-        Readable.fromWeb(response.body as import("node:stream/web").ReadableStream),
+        Readable.fromWeb(response.body as unknown as import("node:stream/web").ReadableStream),
         res,
       );
     else res.end();

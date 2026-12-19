@@ -137,9 +137,4 @@ export {
   formatTagsTable,
 } from "./utils/format.js";
 
-export {
-  resolveFolderName,
-  resolveTagName,
-  resolveTagRef,
-  type TagRef,
-} from "./utils/resolve.js";
+export { resolveFolderName, resolveTagName, resolveTagRef, type TagRef } from "./utils/resolve.js";

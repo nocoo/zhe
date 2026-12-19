@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { executeD1Query } from "@/lib/db/d1-client";
 import { authorizeLocalIdentity, localIdentityEnabled } from "@/lib/local-identity";
 

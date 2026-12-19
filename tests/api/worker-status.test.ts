@@ -4,7 +4,7 @@
  * Tests the worker status endpoint via real HTTP against a running
  * Next.js server. Validates auth guard and response structure.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { apiGet, apiGetAuth, jsonResponse } from "./helpers/http";
 
 describe("GET /api/worker-status", () => {

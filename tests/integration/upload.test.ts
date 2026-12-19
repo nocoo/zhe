@@ -6,7 +6,7 @@
  * Validates the complete lifecycle: presign → record → list → delete
  * from the perspective of an authenticated user (BDD style).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { hashUserId } from "@/models/upload";
 import { clearMockStorage } from "../setup";
 import { unwrap } from "../test-utils";
@@ -113,9 +113,8 @@ describe("Upload E2E — full lifecycle", () => {
   describe("authenticated user — complete lifecycle", () => {
     it("presign → record → list → delete", async () => {
       authenticatedAs(USER_ID);
-      const { getPresignedUploadUrl, recordUpload, deleteUpload } = await import(
-        "@/actions/upload"
-      );
+      const { getPresignedUploadUrl, recordUpload, deleteUpload } =
+        await import("@/actions/upload");
       const { getUploads } = await import("@/actions/upload-read");
 
       // Step 1: Get presigned URL

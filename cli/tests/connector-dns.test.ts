@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { ConnectorError } from "../src/connector/core.js";
 import { assertPublicMediaDns, isPublicAddress } from "../src/connector/dns.js";
 

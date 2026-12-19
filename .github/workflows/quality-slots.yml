@@ -11,10 +11,9 @@ on:
         value: ${{ jobs.z1-gate.outputs.tested-sha }}
 
 env:
-  BUN_VERSION: "1.3.11"
+  BUN_VERSION: "1.5.0"
   NODE_VERSION: "26.15.1"
   CI: "true"
-  HUSKY: "0"
 
 jobs:
   s1-types:
@@ -24,16 +23,26 @@ jobs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          package-manager: bun
-          runtime-version: ${{ env.BUN_VERSION }}
           node-version: ${{ env.NODE_VERSION }}
+      - uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
           install-policy: project
           extra-install-dirs: "cli,worker"
-      - run: |
-          bash scripts/typecheck.sh
-          (cd worker && bun run typecheck)
+          pre-command: bunx next typegen
+      - uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          working-directory: cli
+          bun-version: ${{ env.BUN_VERSION }}
+          install-deps: "false"
+      - uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          working-directory: worker
+          bun-version: ${{ env.BUN_VERSION }}
+          install-deps: "false"
+          pre-command: bun run cf:typegen
       - name: Record SHA
         id: record-sha
         if: always()
@@ -46,14 +55,11 @@ jobs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/bun-lint-fmt@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: bun
-          runtime-version: ${{ env.BUN_VERSION }}
-          node-version: ${{ env.NODE_VERSION }}
-          install-policy: project
-          extra-install-dirs: "cli,worker"
-      - run: bun run lint
+          bun-version: ${{ env.BUN_VERSION }}
+          install-deps: "false"
+          max-warnings: "0"
       - name: Record SHA
         id: record-sha
         if: always()
@@ -68,7 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: nocoo/base-ci/.github/actions/lint-workflows@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/lint-workflows@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
       - name: Record SHA
         id: record-sha
         if: always()
@@ -83,7 +89,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-      - uses: nocoo/base-ci/.github/actions/scan-secrets@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/scan-secrets@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
       - name: Record SHA
         id: record-sha
         if: always()
@@ -96,7 +102,7 @@ jobs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/scan-dependencies@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/scan-dependencies@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           lockfiles: bun.lock
       - name: Record SHA
@@ -111,7 +117,7 @@ jobs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           runtime-version: ${{ env.BUN_VERSION }}
@@ -129,34 +135,55 @@ jobs:
   l1-unit:
     name: "L1: Unit"
     runs-on: ubuntu-latest
+    env:
+      TEST_ENV_JSON: ${{ secrets.test-env-json }}
     outputs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: bun
-          runtime-version: ${{ env.BUN_VERSION }}
-          node-version: ${{ env.NODE_VERSION }}
+          bun-version: ${{ env.BUN_VERSION }}
           install-policy: project
           extra-install-dirs: "cli,worker"
-      - name: Load optional test env JSON
-        env:
-          TEST_ENV_JSON: ${{ secrets.test-env-json }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            const raw = (process.env.TEST_ENV_JSON || "").trim();
-            if (!raw) process.exit(0);
-            const obj = JSON.parse(raw);
-            for (const [k, v] of Object.entries(obj)) {
-              fs.appendFileSync(process.env.GITHUB_ENV, `${k}<<__EOF__\n${v}\n__EOF__\n`);
-            }
-          '
-      - run: |
-          bun run test:unit:coverage &&
-          (cd cli && bun run test:coverage) &&
-          (cd worker && bun run test:coverage)
+          pre-command: |
+            bun -e '
+              const fs = require("node:fs");
+              const raw = (process.env.TEST_ENV_JSON || "").trim();
+              if (!raw) process.exit(0);
+              const obj = JSON.parse(raw);
+              for (const [k, v] of Object.entries(obj)) {
+                fs.appendFileSync(process.env.GITHUB_ENV, `${k}<<__EOF__\n${v}\n__EOF__\n`);
+              }
+            '
+          command: bun run test:unit:coverage
+          coverage-dir: coverage
+          min-lines: "90"
+          min-functions: "90"
+          source-globs: "lib/**/*.ts,models/links.ts,models/search.ts,models/backy.ts,models/ai-*.ts,actions/**/*.ts,proxy.ts,viewmodels/**/*.ts,hooks/**/*.tsx"
+          exclude-globs: "lib/db/schema.ts,**/index.ts,**/types.ts,viewmodels/useIdeaEditorViewModel.ts,**/*.config.*,**/*.d.ts,models/ai-github-analysis.ts,actions/link-organization.ts"
+      - uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          working-directory: cli
+          bun-version: ${{ env.BUN_VERSION }}
+          install-deps: "false"
+          command: bun run test:coverage
+          coverage-dir: coverage
+          min-lines: "90"
+          min-functions: "90"
+          source-globs: "src/**/*.ts"
+          exclude-globs: "src/index.ts,src/commands/**/*.ts,**/*.d.ts,**/types.ts"
+      - uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        with:
+          working-directory: worker
+          bun-version: ${{ env.BUN_VERSION }}
+          install-deps: "false"
+          command: bun run test:coverage
+          coverage-dir: coverage
+          min-lines: "90"
+          min-functions: "90"
+          source-globs: "src/**/*.ts"
+          exclude-globs: "src/local-resources.ts,**/*.d.ts,**/types.ts,**/index.ts"
       - name: Record SHA
         id: record-sha
         if: always()
@@ -176,7 +203,7 @@ jobs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           runtime-version: ${{ env.BUN_VERSION }}
@@ -223,14 +250,14 @@ jobs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           runtime-version: ${{ env.BUN_VERSION }}
           node-version: ${{ env.NODE_VERSION }}
           install-policy: project
           extra-install-dirs: "cli,worker"
-      - uses: nocoo/base-ci/.github/actions/setup-playwright@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - uses: nocoo/base-ci/.github/actions/setup-playwright@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           browsers: chromium
@@ -318,7 +345,7 @@ jobs:
       tested-sha: ${{ steps.gate.outputs.tested-sha }}
     steps:
       - id: gate
-        uses: nocoo/base-ci/.github/actions/z1-gate@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/z1-gate@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           needs-json: ${{ toJSON(needs) }}
           expected-sha: ${{ github.sha }}

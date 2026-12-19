@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { loadXBookmarks } from "@/actions/connector";
 import { normalizeXPost } from "@/cli/src/connector/core";
 import type { XBookmark } from "@/lib/connector/jobs";

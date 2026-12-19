@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import {
   loadEnrichmentTasksAction,
   requeueEnrichmentTaskAction,
@@ -245,8 +245,9 @@ describe("useEnrichmentViewModel", () => {
   });
 
   it("does not collect while tasks are loading or after a load error", async () => {
-    let resolveLoad: (value: Awaited<ReturnType<typeof loadEnrichmentTasksAction>>) => void =
-      () => {};
+    let resolveLoad: (
+      value: Awaited<ReturnType<typeof loadEnrichmentTasksAction>>,
+    ) => void = () => {};
     vi.mocked(loadEnrichmentTasksAction).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
@@ -271,8 +272,9 @@ describe("useEnrichmentViewModel", () => {
   });
 
   it("does not replace fresh data with an older request or update after unmount", async () => {
-    let resolveOld: (value: Awaited<ReturnType<typeof loadEnrichmentTasksAction>>) => void =
-      () => {};
+    let resolveOld: (
+      value: Awaited<ReturnType<typeof loadEnrichmentTasksAction>>,
+    ) => void = () => {};
     vi.mocked(loadEnrichmentTasksAction).mockImplementationOnce(
       () =>
         new Promise((resolve) => {

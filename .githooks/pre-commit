@@ -143,12 +143,10 @@ verify_manifests() {
       missing=1
     fi
   done
-  for lane in "" cli worker; do
+  for lane in cli worker; do
     for manifest in package.json bun.lock; do
-      local path="$lane/$manifest"
-      [ -n "$lane" ] || path="$manifest"
-      if [ ! -f "$SNAP/$path" ]; then
-        echo "❌ staged tree is missing $path" >&2
+      if [ ! -f "$SNAP/$lane/$manifest" ]; then
+        echo "❌ staged tree is missing $lane/$manifest" >&2
         missing=1
       fi
     done
@@ -187,7 +185,7 @@ for entry in "$REPO/node_modules"/* "$REPO/node_modules/.bin"; do
 done
 link_node_modules cli
 link_node_modules worker
-mkdir -p "$SNAP/node_modules/.vite" "$SNAP/node_modules/.vitest" "$ROOT/cache"
+mkdir -p "$SNAP/node_modules/.vite" "$ROOT/cache"
 
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
@@ -196,28 +194,26 @@ export XDG_STATE_HOME="$ROOT/cache"
 PATH="$SNAP/node_modules/.bin:$PATH"
 export PATH
 
-for tool in next tsc vitest biome; do
-  if [ ! -x "$SNAP/node_modules/.bin/$tool" ]; then
-    echo "❌ $tool must resolve from node_modules — run: bun install --frozen-lockfile" >&2
-    exit 1
-  fi
-done
-require_lane_tools cli tsc vitest biome
-require_lane_tools worker cf tsc vitest biome
+require_lane_tools . next
+require_lane_tools cli tsc
+require_lane_tools worker cf
 
 run_stage prepare "$SNAP" bun x next typegen
 run_stage prepare_worker "$SNAP/worker" bun run cf:typegen
 
+launch_stage web_fmt "$SNAP" bun fmt --check --no-script
+launch_stage web_lint "$SNAP" bun lint --no-script --max-warnings=0
+launch_stage web_typecheck "$SNAP" bun check --no-script
 launch_stage web_unit_cov "$SNAP" bun run test:unit:coverage
 launch_stage web_integ "$SNAP" bun run test:integration
-launch_stage web_typecheck "$SNAP" bun x tsc --noEmit
-launch_stage web_lint "$SNAP" bun run lint
-launch_stage cli_typecheck "$SNAP/cli" bun x tsc --noEmit
+launch_stage cli_fmt "$SNAP/cli" bun run format
 launch_stage cli_lint "$SNAP/cli" bun run lint
+launch_stage cli_typecheck "$SNAP/cli" bun check --no-script
 launch_stage cli_cov "$SNAP/cli" bun run test:coverage
-launch_stage worker_typecheck "$SNAP/worker" bun x tsc --noEmit
+launch_stage worker_fmt "$SNAP/worker" bun run format
 launch_stage worker_lint "$SNAP/worker" bun run lint
+launch_stage worker_typecheck "$SNAP/worker" bun check --no-script
 launch_stage worker_cov "$SNAP/worker" bun run test:coverage
 wait_stages
 
-run_stage gitleaks "$REPO" gitleaks protect --staged --no-banner
+run_stage gitleaks "$REPO" gitleaks git --staged --no-banner --redact

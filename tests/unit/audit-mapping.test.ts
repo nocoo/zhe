@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // Mock d1-client to return actual rows for audit queries
 const mockExecuteD1Query = vi.fn();

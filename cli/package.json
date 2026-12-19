@@ -16,11 +16,14 @@
     "build": "rm -rf dist && tsc && cp src/connector/eagle-native.py dist/connector/eagle-native.py",
     "prepack": "bun run build",
     "dev": "tsc --watch",
-    "test": "vitest run && python3 -m unittest discover -s tests -p eagle_native_test.py",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage && python3 -m unittest discover -s tests -p eagle_native_test.py",
-    "lint": "tsc --noEmit && biome check --error-on-warnings src/",
-    "lint:fix": "biome check --write src/"
+    "typecheck": "bun check --no-script",
+    "test": "bun test tests && python3 -m unittest discover -s tests -p eagle_native_test.py",
+    "test:watch": "bun test --watch tests",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage tests && python3 -m unittest discover -s tests -p eagle_native_test.py",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script"
   },
   "dependencies": {
     "@jackwener/opencli": "1.8.8",
@@ -30,11 +33,8 @@
     "node": ">=26.15.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.12",
-    "@vitest/coverage-v8": "5.1.2",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "typescript": "7.0.2"
   },
   "keywords": [
     "zhe",

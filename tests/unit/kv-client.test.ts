@@ -1,7 +1,7 @@
 // @vitest-environment node
 vi.unmock("@/lib/kv/client");
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import {
   isKVConfigured,
   type KVLinkData,
@@ -14,7 +14,7 @@ import {
 import { unwrap } from "../test-utils";
 
 const mockFetch = vi.fn();
-global.fetch = mockFetch;
+global.fetch = Object.assign(mockFetch, { preconnect: fetch.preconnect });
 
 const VALID_ENV = {
   D1_PROXY_URL: "https://zhe-edge-test.workers.dev",

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 import { canSwitch, initialMode } from "@/scripts/lib/environment-mode";
 
 it("locks launch intent independently from manual E2E mode and ignores automated preferences", () => {

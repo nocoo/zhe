@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { idlePollDelay } from "../src/connector/polling.js";
 
 afterEach(() => vi.useRealTimers());

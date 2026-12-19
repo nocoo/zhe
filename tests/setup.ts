@@ -1,17 +1,10 @@
-import { beforeEach, vi } from "vitest";
+import { afterEach, beforeEach, expect, vi } from "bun:test";
 import { getBasaltThemeState } from "./basalt-theme-mock";
 
-// Only load jest-dom matchers in DOM environments (happy-dom). Skipping the
-// import in node-environment files (~50 of 98) shaves measurable setup time.
-if (typeof window !== "undefined") {
-  await import("@testing-library/jest-dom/vitest");
-}
-
-// Stub `server-only` so server modules can be imported in Vitest (jsdom)
+// Stub `server-only` so server modules can be imported in tests
 vi.mock("server-only", () => ({}));
 
-// Polyfill localStorage for Node.js 25+ where --localstorage-file may interfere with jsdom
-// Create persistent mock storage that survives vi.unstubAllGlobals()
+// Persistent mock storage that survives vi.unstubAllGlobals()
 const mockStorage = new Map<string, string>();
 const localStorageMock = {
   getItem: (key: string) => mockStorage.get(key) ?? null,
@@ -24,11 +17,55 @@ const localStorageMock = {
   },
 };
 
-// Apply localStorage mock before each test to ensure it survives vi.unstubAllGlobals()
-beforeEach(() => {
+let domGlobalsReady = false;
+let reactCleanup: (() => void) | null = null;
+const patchedWindows = new WeakSet<object>();
+
+// Preload runs before per-file `// @vitest-environment happy-dom` installs
+// `window`/`navigator`/`Element`, so apply DOM matchers and polyfills lazily.
+beforeEach(async () => {
   const themeState = getBasaltThemeState();
   themeState.theme = "system";
   themeState.setTheme.mockReset();
+
+  if (typeof window !== "undefined") {
+    if (!domGlobalsReady) {
+      domGlobalsReady = true;
+      const { default: _default, ...matchers } = await import("@testing-library/jest-dom/matchers");
+      expect.extend(matchers);
+      const rtl = await import("@testing-library/react/pure");
+      reactCleanup = rtl.cleanup;
+    }
+    if (!patchedWindows.has(window)) {
+      patchedWindows.add(window);
+      if (typeof navigator !== "undefined") {
+        try {
+          Object.defineProperty(navigator, "clipboard", {
+            value: { writeText: () => Promise.resolve(), readText: () => Promise.resolve("") },
+            writable: true,
+            configurable: true,
+          });
+        } catch {
+          /* already writable, ignore */
+        }
+      }
+      if (typeof Element !== "undefined") {
+        if (typeof Element.prototype.scrollIntoView === "undefined") {
+          Element.prototype.scrollIntoView = () => {};
+        }
+        if (typeof Element.prototype.hasPointerCapture === "undefined") {
+          Element.prototype.hasPointerCapture = () => false;
+        }
+        if (typeof Element.prototype.setPointerCapture === "undefined") {
+          Element.prototype.setPointerCapture = () => {};
+        }
+        if (typeof Element.prototype.releasePointerCapture === "undefined") {
+          Element.prototype.releasePointerCapture = () => {};
+        }
+      }
+    }
+  }
+
   if (
     typeof globalThis.localStorage === "undefined" ||
     typeof globalThis.localStorage.getItem !== "function"
@@ -39,48 +76,21 @@ beforeEach(() => {
       configurable: true,
     });
   }
+
+  if (typeof globalThis.ResizeObserver === "undefined") {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
 });
 
-// Polyfill ResizeObserver for jsdom (required by cmdk)
-if (typeof globalThis.ResizeObserver === "undefined") {
-  globalThis.ResizeObserver = class ResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  };
-}
-
-// happy-dom defines navigator.clipboard as a non-configurable getter, breaking
-// tests that do `Object.assign(navigator, { clipboard: ... })`. Redefine the
-// property as a configurable, writable own-property so tests can stub it.
-if (typeof navigator !== "undefined") {
-  try {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: () => Promise.resolve(), readText: () => Promise.resolve("") },
-      writable: true,
-      configurable: true,
-    });
-  } catch {
-    /* jsdom path: already writable, ignore */
+afterEach(() => {
+  if (typeof window !== "undefined" && reactCleanup) {
+    reactCleanup();
   }
-}
-
-// Polyfill DOM Element prototypes for jsdom (required by cmdk / Radix Select).
-// Guard with `typeof Element` so node-environment tests can also load this setup file.
-if (typeof Element !== "undefined") {
-  if (typeof Element.prototype.scrollIntoView === "undefined") {
-    Element.prototype.scrollIntoView = () => {};
-  }
-  if (typeof Element.prototype.hasPointerCapture === "undefined") {
-    Element.prototype.hasPointerCapture = () => false;
-  }
-  if (typeof Element.prototype.setPointerCapture === "undefined") {
-    Element.prototype.setPointerCapture = () => {};
-  }
-  if (typeof Element.prototype.releasePointerCapture === "undefined") {
-    Element.prototype.releasePointerCapture = () => {};
-  }
-}
+});
 
 // Re-export clearMockStorage for tests
 export { clearMockStorage } from "./mocks/db-storage";
@@ -2026,7 +2036,6 @@ vi.mock("@/lib/db/d1-client", async () => {
 
       // Check tag filter
       const tagId = sqlLower.includes("it.tag_id = ?") ? (params[paramIndex] as string) : undefined;
-      if (tagId) paramIndex++;
 
       for (const idea of mockIdeas.values()) {
         if (idea.user_id !== userId) continue;

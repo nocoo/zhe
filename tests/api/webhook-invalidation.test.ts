@@ -13,7 +13,7 @@
  *   3. POST exceeding the per-token rate limit returns 429 with Retry-After.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { apiGet, apiHead, apiPost } from "./helpers/http";
 import {
   cleanupTestData,

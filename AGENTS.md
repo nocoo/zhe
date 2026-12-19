@@ -5,9 +5,10 @@ Docs: [README](README.md) · [Docs Index](docs/README.md) · [Architecture](docs
 
 ## Commands & Pitfalls
 
-- Install all three lockfiles separately: root, `worker/`, and `cli/` (`bun run prepare` sets up `.husky/` hooks).
+- Install all three lockfiles separately: root, `worker/`, and `cli/` (`git config core.hooksPath .githooks` activates native hooks).
 - Local dev: `bun run dev` serves `https://zhe.dev.hexly.ai` (`127.0.0.1:7006`, Demo default via Worker); `bun run demo:reset` resets stopped Demo only.
-- Coverage & tests: `bun run test:unit:coverage` uses `--pool=forks` (V8 accuracy); runners own local `cf dev --mode test` D1/KV/R2, migrations, and cleanup.
+- Tooling: Bun 1.5.0 native (`bun check --no-script`, `bun lint --no-script --max-warnings=0`, `bun fmt --check --no-script`, `bun test`); root retains `typescript` solely for `next build`, `cli/` retains `typescript` solely for per-file Node ESM + `.d.ts` `build` (`eagle-worker.js` / `opencli.js` fork by module URL), and `Dockerfile` stays pinned to `oven/bun:1.3.11` until its digest is bumped separately.
+- Coverage & tests: `bun run test:unit:coverage` uses `--isolate` + lazy `@testing-library/react/pure` `cleanup` in `tests/setup.ts`; `tests/api` runs unpreloaded real HTTP via `cf dev --mode test` D1/KV/R2, migrations, and cleanup.
 - Worker (`worker/`): uses Cloudflare CLI (`cf@1.0.0`) + `worker/cloudflare.config.ts` + `@cloudflare/vite-plugin@2.0.0`; run `cf dev`, `cf workers types` (`.cloudflare/types/index.d.ts`), `cf build` (Build Output v1 in `worker/.cloudflare/output`), `cf deploy --prebuilt --dry-run`, and `cf d1 query <DATABASE_UUID>` for remote D1 queries.
 - Stale `.next-test/types` after route deletions breaks `bun run typecheck`; delete `.next-test/types` and re-run.
 
@@ -23,12 +24,13 @@ Docs: [README](README.md) · [Docs Index](docs/README.md) · [Architecture](docs
 
 ## Quality Exceptions
 
-Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), invoked by [pipeline.yml](.github/workflows/pipeline.yml), `quality / Z1: Gate` required on `main`).
+Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), `base-ci v2026.28` `bun-check` / `bun-lint-fmt` / `bun-test`, invoked by [pipeline.yml](.github/workflows/pipeline.yml), `quality / Z1: Gate` required on `main`).
 
-- `L1`: `90/90/90/85%` web logic (excl. views/shells/editor VM), `>=80%` CLI (excl. `src/index.ts`, `src/commands/**`) & Worker (excl. `local-resources.ts`).
+- `L1`: `lcov_gate.ts` enforces aggregate `>=90%` lines/functions + `source-globs` unimported check (web logic excl. views/shells/editor VM + type-only `models/ai-github-analysis.ts` + pending `actions/link-organization.ts`; CLI excl. `src/index.ts`, `src/commands/**`; Worker excl. `local-resources.ts`).
+- `Bun LCOV / lint gaps`: `bun test --coverage` emits no `BRF`/`BRH` branch records (branches `N/A`), ignores `/* v8 ignore */`, and omits unimported files (caught by `source-globs`); `bun lint` omits Biome's `css/*`, `html/*`, `performance/noDelete`, and `security/noSecrets` (covered by G1 `gitleaks`).
 - `L2 Runtime`: `N/A` in CI (covered by `L3: Integration`); `P1`: Linux container smoke (`@nocoo/zhe` consumer smoke `planned`).
 - `planned`: `L2` endpoint inventory, `L4` CLI workflows, `G2` CLI/Worker lockfiles; `manual`: docs/migration review ([testing](docs/05-testing.md)).
-- Local hooks: `.husky/pre-commit` runs web/cli/worker `S1/S2/L1` + staged `gitleaks`; `.husky/pre-push` runs `bun run test:api` + root `osv-scanner`.
+- Local hooks: `.githooks/pre-commit` runs web/cli/worker `fmt`/`lint`/`check`/`L1` in an index snapshot + staged `gitleaks`; `.githooks/pre-push` runs `bun run test:api` + root `osv-scanner`.
 
 ## Skills
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { BookmarkAction } from "@/models/bookmark-actions";
 import type { Link } from "@/models/types";
 import type { BulkDeleteState } from "@/viewmodels/useBulkDelete";

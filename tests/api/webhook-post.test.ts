@@ -4,7 +4,7 @@
  * Split from webhook.test.ts (HEAD/GET stayed there) so this 11-test
  * POST suite runs in its own vitest file under fileParallelism.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { unwrap } from "../test-utils";
 import { apiGet, apiPost, jsonResponse } from "./helpers/http";
 import {

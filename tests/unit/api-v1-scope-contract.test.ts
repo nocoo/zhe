@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { API_SCOPES, type ApiScope } from "@/models/api-key";
 
 /**

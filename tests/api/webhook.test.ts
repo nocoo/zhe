@@ -6,7 +6,7 @@
  *
  * Seeded via D1 HTTP API — no in-process mocks.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { unwrap } from "../test-utils";
 import { apiGet, apiHead, jsonResponse } from "./helpers/http";
 import { cleanupTestData, resetAndSeedUser, seedWebhook } from "./helpers/seed";

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { clearMockStorage, getMockApiKeys } from "../mocks/db-storage";
 
 // Mock auth-context before importing actions

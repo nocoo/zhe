@@ -6,7 +6,7 @@ export function applyStoredTheme(
     "(prefers-color-scheme: dark)",
   ),
 ): void {
-  let stored: string | null = null;
+  let stored: string | null;
   try {
     stored = storage?.getItem("theme") ?? null;
   } catch {

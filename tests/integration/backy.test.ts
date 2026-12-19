@@ -16,7 +16,7 @@
  *
  * BDD style — each scenario simulates a real user workflow.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { Link } from "@/lib/db/schema";
 import { clearMockStorage } from "../setup";
 import { unwrap } from "../test-utils";
@@ -471,9 +471,8 @@ describe("Backy backup integration (E2E)", () => {
   describe("config independence", () => {
     it("saving push config does not affect pull key", async () => {
       authenticatedAs(USER_A);
-      const { generateBackyPullWebhook, saveBackyConfig, getBackyPullWebhook } = await import(
-        "@/actions/backy"
-      );
+      const { generateBackyPullWebhook, saveBackyConfig, getBackyPullWebhook } =
+        await import("@/actions/backy");
 
       // Generate pull key first
       const genResult = await generateBackyPullWebhook();

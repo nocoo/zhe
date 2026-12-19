@@ -32,6 +32,10 @@ export function useBackyViewModel(initialData?: BackyInitialData) {
 
   const [isLoading, setIsLoading] = useState(!initialData);
 
+  const { setMaskedApiKey, setWebhookUrl, setIsConfigured } = config;
+  const { setHistory } = historyHook;
+  const { setPullKey } = pull;
+
   // Mount-load: fetch config + history + pull-webhook in parallel when no SSR data.
   useEffect(() => {
     if (initialData) return;
@@ -40,19 +44,19 @@ export function useBackyViewModel(initialData?: BackyInitialData) {
       const result = await getBackyConfig();
       if (cancelled) return;
       if (result.success && result.data) {
-        config.setWebhookUrl(result.data.webhookUrl);
-        config.setMaskedApiKey(result.data.maskedApiKey);
-        config.setIsConfigured(true);
+        setWebhookUrl(result.data.webhookUrl);
+        setMaskedApiKey(result.data.maskedApiKey);
+        setIsConfigured(true);
 
         const historyResult = await fetchBackyHistory();
         if (!cancelled && historyResult.success && historyResult.data) {
-          historyHook.setHistory(historyResult.data);
+          setHistory(historyResult.data);
         }
       }
 
       const pullResult = await getBackyPullWebhook();
       if (!cancelled && pullResult.success && pullResult.data) {
-        pull.setPullKey(pullResult.data.key);
+        setPullKey(pullResult.data.key);
       }
 
       setIsLoading(false);
@@ -60,14 +64,7 @@ export function useBackyViewModel(initialData?: BackyInitialData) {
     return () => {
       cancelled = true;
     };
-  }, [
-    initialData,
-    config.setMaskedApiKey,
-    pull.setPullKey,
-    historyHook.setHistory,
-    config.setWebhookUrl,
-    config.setIsConfigured,
-  ]);
+  }, [initialData, setMaskedApiKey, setPullKey, setHistory, setWebhookUrl, setIsConfigured]);
 
   const startEditing = () => {
     config.startEditing();

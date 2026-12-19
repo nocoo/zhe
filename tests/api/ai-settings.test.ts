@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { apiGet, apiGetAuth, apiPost, apiPostAuth, apiPutAuth, jsonResponse } from "./helpers/http";
 import { executeD1, seedLink } from "./helpers/seed";
 

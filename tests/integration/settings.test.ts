@@ -12,7 +12,7 @@
  *
  * BDD style — each scenario simulates a real user workflow.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { Link } from "@/lib/db/schema";
 import type { ExportedLink } from "@/models/settings";
 import { clearMockStorage } from "../setup";
@@ -162,7 +162,7 @@ describe("Data Import/Export + Preview Style E2E", () => {
       expect(ghExport).toBeDefined();
       expect(ghExport.originalUrl).toBe("https://github.com");
       expect(ghExport.isCustom).toBe(true);
-      expect(ghExport.clicks).toBe(link1.clicks);
+      expect(ghExport.clicks).toBe(link1.clicks ?? 0);
 
       const vcExport = unwrap(exported.find((e) => e.slug === "vc"));
       expect(vcExport).toBeDefined();

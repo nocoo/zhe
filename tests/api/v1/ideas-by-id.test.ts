@@ -5,7 +5,7 @@
  * isolated test user so cleanup of one file does not race with the other.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { authenticatedFetch, getBaseUrl } from "../helpers/api-client";
 import { cleanupTestData, resetAndSeedUser, seedApiKey, seedIdea } from "../helpers/seed";
 

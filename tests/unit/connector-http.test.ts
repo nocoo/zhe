@@ -2,7 +2,7 @@
 
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { ConnectorError } from "@/cli/src/connector/core";
 import { authorizeConnector, connectorFailure, readConnectorJson } from "@/lib/connector/http";
 

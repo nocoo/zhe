@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { isReservedPath, isValidSlug, RESERVED_PATHS } from "@/lib/constants";
 
 describe("isReservedPath", () => {

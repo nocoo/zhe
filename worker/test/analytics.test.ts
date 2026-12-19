@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { parseBrowser, parseDevice, parseOS, recordClickAsync } from "../src/analytics";
 import type { Env } from "../src/types";
 

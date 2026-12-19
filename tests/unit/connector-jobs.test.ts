@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { NextRequest } from "next/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import {
   loadConnectorSummary,
   loadScreenshotPreviews,
@@ -1278,7 +1278,7 @@ describe("shared CLI authorization", () => {
     const nextSource = `https://x.com/example/status/${nextPost}`;
     const original = d1.executeD1Query;
     let changed = false;
-    vi.spyOn(d1, "executeD1Query").mockImplementation(async (sql, params) => {
+    vi.spyOn(d1, "executeD1Query").mockImplementation((async (sql, params) => {
       const result = await original(sql, params);
       if (!changed && sql.startsWith("SELECT * FROM x_bookmarks WHERE user_id") && result.length) {
         changed = true;
@@ -1289,7 +1289,7 @@ describe("shared CLI authorization", () => {
         ).run(id, "owner", nextSource, now);
       }
       return result;
-    });
+    }) as typeof d1.executeD1Query);
     const job = required(await claimXBookmark(identity, now));
     expect(job.postId).toBe(nextPost);
     expect(job.sourceUrl).toBe(`https://x.com/i/status/${nextPost}`);
@@ -1415,11 +1415,11 @@ describe("existing R2 uploads, publication and cascading deletion", () => {
           identity.keyId,
         );
       const original = d1.executeD1Query;
-      vi.spyOn(d1, "executeD1Query").mockImplementation(async (sql, params) => {
+      vi.spyOn(d1, "executeD1Query").mockImplementation((async (sql, params) => {
         const result = await original(sql, params);
         if (sql.includes("SELECT media_id,kind")) vi.spyOn(Date, "now").mockReturnValue(later);
         return result;
-      });
+      }) as typeof d1.executeD1Query);
       expect(await completeXBookmark(identity, id, job.leaseToken, now)).toBe(false);
       expect(rows("uploads")).toHaveLength(0);
       expect((await getXBookmarks("owner", [id]))[0]?.tweet).toBeNull();
@@ -1705,14 +1705,14 @@ describe("existing R2 uploads, publication and cascading deletion", () => {
       await stageXCapture(identity, id, retry.leaseToken, partialCapture, retryAt);
       const original = d1.executeD1Query;
       let deleted = false;
-      vi.spyOn(d1, "executeD1Query").mockImplementation(async (sql, params) => {
+      vi.spyOn(d1, "executeD1Query").mockImplementation((async (sql, params) => {
         const result = await original(sql, params);
         if (!deleted && sql.startsWith("SELECT post_id,draft_json,removed_media")) {
           deleted = true;
           db.prepare("DELETE FROM uploads WHERE key=?").run(asset.key);
         }
         return result;
-      });
+      }) as typeof d1.executeD1Query);
       const reservation = await reserveXMedia(
         identity,
         id,
@@ -1908,7 +1908,10 @@ describe("discover saved bookmarks, then enrich", () => {
     const saved = JSON.parse(String(rows("x_bookmarks")[0]?.result_json)) as XCapture;
     expect(saved.tweet).toEqual({
       ...archived.tweet,
-      media: [{ ...archived.media[0], width: 9, height: 16 }, archived.media[1]],
+      media: [
+        { ...(archived.media[0] as XCapture["media"][number]), width: 9, height: 16 },
+        archived.media[1] as XCapture["media"][number],
+      ],
     });
     expect(saved.media).toEqual(saved.tweet.media);
     expect(rows("x_media")).toEqual([]);
@@ -1953,13 +1956,13 @@ describe("discover saved bookmarks, then enrich", () => {
   it("does not overwrite a capture updated while a manual correction is being saved", async () => {
     const { id } = savedMediaLink();
     const query = d1.executeD1Query;
-    vi.spyOn(d1, "executeD1Query").mockImplementationOnce(async (sql, params) => {
+    vi.spyOn(d1, "executeD1Query").mockImplementationOnce((async (sql, params) => {
       const selected = await query(sql, params);
       db.prepare(
         "UPDATE x_bookmarks SET result_json=json_set(result_json,'$.tweet.text',?) WHERE link_id=?",
       ).run("A newer capture", id);
       return selected;
-    });
+    }) as typeof d1.executeD1Query);
     expect(
       (await updateXMediaDimensionsAction(id, [{ id: "123", width: 9, height: 16 }])).success,
     ).toBe(false);

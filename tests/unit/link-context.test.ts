@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { loadLinkOrgContext } from "@/lib/ai/link-context";
 import { executeD1Query } from "@/lib/db/d1-client";
 import type { ScopedDB } from "@/lib/db/scoped";

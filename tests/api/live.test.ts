@@ -5,7 +5,7 @@
  * Validates status code, response body, and cache headers
  * from the perspective of an external monitoring service.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { apiGet, jsonResponse } from "./helpers/http";
 
 describe("GET /api/live", () => {

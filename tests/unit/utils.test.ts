@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { copyToClipboard, formatNumber, formatRelativeTime } from "@/lib/utils";
 
 describe("formatRelativeTime", () => {

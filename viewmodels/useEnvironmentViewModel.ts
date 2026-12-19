@@ -55,7 +55,9 @@ export function useEnvironmentViewModel() {
       const result = await response.json();
       try {
         localStorage.setItem(PREFERENCE_KEY, result.mode);
-      } catch {}
+      } catch {
+        // localStorage may be unavailable
+      }
       window.location.replace("/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Environment switch failed");

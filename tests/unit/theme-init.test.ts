@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
 import { applyStoredTheme, THEME_INIT_SCRIPT } from "@/lib/theme-init";
 
 describe("applyStoredTheme", () => {

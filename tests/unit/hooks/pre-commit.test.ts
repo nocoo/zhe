@@ -11,10 +11,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
 
 const repoRoot = join(import.meta.dirname, "..", "..", "..");
-const preCommit = readFileSync(join(repoRoot, ".husky", "pre-commit"), "utf8");
+const preCommit = readFileSync(join(repoRoot, ".githooks", "pre-commit"), "utf8");
 const ensureTools = readFileSync(join(repoRoot, "scripts", "ensure-tools.sh"), "utf8");
 const fixtures: string[] = [];
 
@@ -87,13 +87,15 @@ function createFixture(options: { unit?: string } = {}): {
           "test:unit:coverage": unit,
           "test:integration": 'node -e "process.exit(0)"',
           lint: laneScript,
+          format: laneScript,
         },
       },
       null,
-      "\t",
+      2,
     )}\n`,
   );
   writeFileSync(join(repo, "bun.lock"), "dummy-lock\n");
+  writeFileSync(join(repo, "seed.ts"), "export const ok = true;\n");
   for (const lane of ["cli", "worker"]) {
     mkdirSync(join(repo, lane), { recursive: true });
     writeFileSync(
@@ -102,29 +104,29 @@ function createFixture(options: { unit?: string } = {}): {
         {
           scripts: {
             lint: laneScript,
+            format: laneScript,
             "test:coverage": laneScript,
             ...(lane === "worker" ? { "cf:typegen": laneScript } : {}),
           },
         },
         null,
-        "\t",
+        2,
       )}\n`,
     );
     writeFileSync(join(repo, lane, "bun.lock"), "dummy-lock\n");
+    writeFileSync(join(repo, lane, "seed.ts"), "export const ok = true;\n");
     mkdirSync(join(repo, lane, "node_modules", ".bin"), { recursive: true });
-    for (const command of lane === "worker"
-      ? ["cf", "tsc", "vitest", "biome"]
-      : ["tsc", "vitest", "biome"]) {
+    for (const command of lane === "worker" ? ["cf"] : ["tsc"]) {
       writeFileSync(join(repo, lane, "node_modules", ".bin", command), "#!/bin/sh\nexit 0\n");
       chmodSync(join(repo, lane, "node_modules", ".bin", command), 0o755);
     }
   }
   writeFileSync(join(repo, "main.txt"), "healthy\n");
   mkdirSync(join(repo, "node_modules", ".bin"), { recursive: true });
-  // next/tsc/vitest/biome stand in for the heavyweight runners; gitleaks is
-  // stubbed because CI's L1 job installs JS dependencies only. The production
-  // hook keeps the real binary; the final isolated audit exercises it.
-  for (const command of ["next", "tsc", "vitest", "biome", "gitleaks"]) {
+  // next stands in for the heavyweight runner; gitleaks is stubbed because
+  // CI's L1 job installs JS dependencies only. The production hook keeps the
+  // real binary; the final isolated audit exercises it.
+  for (const command of ["next", "gitleaks"]) {
     writeFileSync(join(repo, "node_modules", ".bin", command), "#!/bin/sh\nexit 0\n");
     chmodSync(join(repo, "node_modules", ".bin", command), 0o755);
   }
@@ -135,11 +137,14 @@ function createFixture(options: { unit?: string } = {}): {
       "add",
       "package.json",
       "bun.lock",
+      "seed.ts",
       "main.txt",
       "cli/package.json",
       "cli/bun.lock",
+      "cli/seed.ts",
       "worker/package.json",
       "worker/bun.lock",
+      "worker/seed.ts",
     ],
     env,
   );
@@ -190,11 +195,11 @@ describe("pre-commit index snapshot", () => {
     const seed = git(repo, ["rev-parse", "HEAD"], env).trim();
     const manifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
     manifest.scripts["test:unit:coverage"] = 'node -e "process.exit(0)"';
-    writeFileSync(join(repo, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
+    writeFileSync(join(repo, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     git(repo, ["add", "package.json"], env);
     writeFileSync(
       join(repo, "package.json"),
-      `${JSON.stringify({ ...manifest, version: "worktree-copy" }, null, "\t")}\n`,
+      `${JSON.stringify({ ...manifest, version: "worktree-copy" }, null, 2)}\n`,
     );
     const result = spawnSync("git", ["commit", "-m", "should-reject"], {
       cwd: repo,
@@ -218,7 +223,7 @@ describe("pre-commit index snapshot", () => {
       const manifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
       manifest.scripts["test:unit:coverage"] =
         "node -e \"require('fs').writeFileSync(process.env.ZHE_PRECOMMIT_TEST_MARKER, String(process.pid)); setTimeout(() => {}, 30000)\"";
-      writeFileSync(join(repo, "package.json"), `${JSON.stringify(manifest, null, "\t")}\n`);
+      writeFileSync(join(repo, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
       git(repo, ["add", "package.json"], env);
       const child = spawn("bash", [join(repo, ".git", "hooks", "pre-commit")], {
         cwd: repo,
@@ -233,7 +238,7 @@ describe("pre-commit index snapshot", () => {
       child.kill(signal);
       const status = await exited;
       expect(status, signal).toBe(code);
-      let alive = true;
+      let alive: boolean;
       try {
         await waitUntil(() => {
           try {

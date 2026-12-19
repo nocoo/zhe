@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { isStaticNavActive } from "@/components/sidebar-parts/nav-config";
 
 describe("isStaticNavActive", () => {

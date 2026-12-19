@@ -35,4 +35,4 @@ if [ "$needs_rebuild" = true ]; then
   bunx next typegen
 fi
 
-exec bun x tsc --noEmit
+exec bun check --no-script

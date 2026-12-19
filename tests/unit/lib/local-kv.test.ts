@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { kvBulkPutLinks, kvDeleteLink, kvGetStatus, kvPutLink } from "@/lib/kv/client";
 
 afterEach(() => {
@@ -10,11 +10,11 @@ it("routes KV mutations and status checks through the configured Worker proxy", 
   vi.stubEnv("D1_PROXY_URL", "http://127.0.0.1:8788");
   vi.stubEnv("D1_PROXY_SECRET", "fixture-secret");
   const request = vi
-    .fn<typeof fetch>()
+    .fn<(...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>>()
     .mockImplementation(async () =>
       Response.json({ success: true, synced: 1, failed: 0, kvKeyCount: 1 }),
     );
-  vi.stubGlobal("fetch", request);
+  vi.stubGlobal("fetch", Object.assign(request, { preconnect: fetch.preconnect }));
   const data = { id: 1, originalUrl: "https://example.com", expiresAt: null };
   await kvPutLink("test", data);
   await kvDeleteLink("test");

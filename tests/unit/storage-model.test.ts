@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { R2Object } from "@/lib/r2/client";
 import type { StorageFile } from "@/models/storage";
 import {

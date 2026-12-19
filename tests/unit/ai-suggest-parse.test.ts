@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { expandTemplate } from "@/lib/ai/expand-template";
 import { buildSuggestLinkOrgPrompt } from "@/lib/ai/tasks/suggest-link-org";
 import {

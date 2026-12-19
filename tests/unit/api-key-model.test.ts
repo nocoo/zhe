@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { generateApiKey, parseScopes, serializeScopes, verifyApiKey } from "@/models/api-key";
 
 describe("api-key model", () => {

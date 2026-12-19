@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { PREFERENCE_KEY } from "@/scripts/lib/environment-mode";
 import { useEnvironmentViewModel } from "@/viewmodels/useEnvironmentViewModel";
 

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { resolvePublicOrigin, resolvePublicOriginFromHeaders } from "@/lib/url";
 
 const ENV_KEYS = ["TRUSTED_ORIGINS", "PUBLIC_ORIGIN"] as const;

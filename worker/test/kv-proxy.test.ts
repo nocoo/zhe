@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { KV_DEFAULT_TTL_SEC } from "../src/redirect";
 
 if (!globalThis.crypto?.subtle?.timingSafeEqual) {

@@ -5,7 +5,7 @@
  * isolated test user.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { authenticatedFetch, getBaseUrl } from "../helpers/api-client";
 import { cleanupTestData, executeD1, resetAndSeedUser, seedApiKey, seedTag } from "../helpers/seed";
 

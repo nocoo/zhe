@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Run L2 API tests and osv-scanner in parallel (independent).
 set -eu
 HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"

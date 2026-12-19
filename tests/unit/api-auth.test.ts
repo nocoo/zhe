@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { ApiClient } from "@/cli/src/api/client";
 import {
   apiError,
@@ -34,11 +34,16 @@ describe("API Key Auth Middleware", () => {
         keyPrefix: "zhe_scoped",
         scopes: [scope],
       });
-      const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
-        const request = new NextRequest(String(url), { headers: init?.headers ?? {} });
-        const result = await requireAuthWithRateLimit(request, "links:read");
-        return result instanceof Response ? result : Response.json({ links: [] });
-      });
+      const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(
+        Object.assign(
+          async (url: RequestInfo | URL, init?: RequestInit) => {
+            const request = new NextRequest(String(url), { headers: init?.headers ?? {} });
+            const result = await requireAuthWithRateLimit(request, "links:read");
+            return result instanceof Response ? result : Response.json({ links: [] });
+          },
+          { preconnect: globalThis.fetch.preconnect },
+        ),
+      );
       try {
         const client = new ApiClient("zhe_synthetic_scoped_key");
         expect(await client.verifyKey()).toBe(true);

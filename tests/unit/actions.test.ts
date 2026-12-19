@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 // ---------------------------------------------------------------------------
 // Mocks — must be declared before importing the module under test
@@ -122,9 +122,11 @@ const FAKE_LINK = {
   folderId: null,
   originalUrl: "https://example.com",
   slug: "abc123",
+  isHidden: false,
   isCustom: false,
   expiresAt: null,
   clicks: 0,
+  title: null,
   metaTitle: null,
   metaDescription: null,
   metaFavicon: null,
@@ -500,7 +502,7 @@ describe("actions/links — uncovered paths", () => {
       mockUpdateLink.mockResolvedValue({ id: 1, isHidden: true });
       expect(await setLinkHidden(1, true)).toEqual({
         success: true,
-        data: { id: 1, isHidden: true },
+        data: { id: 1, isHidden: true } as typeof FAKE_LINK,
       });
       expect(mockUpdateLink).toHaveBeenCalledWith(1, { isHidden: true });
       mockUpdateLink.mockResolvedValue(null);

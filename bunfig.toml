@@ -1,0 +1,102 @@
+[fmt]
+useTabs = false
+printWidth = 100
+singleQuote = false
+semi = true
+ignorePatterns = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/.next/**",
+  "**/.next-test/**",
+  "**/.next-local/**",
+  "**/.demo-storage/**",
+  "**/.cloudflare/**",
+  "**/coverage/**",
+  "**/coverage-tmp/**",
+  "**/playwright-report/**",
+  "**/test-results/**",
+  "**/.test-storage/**",
+  "**/.artifacts/**",
+  "**/.connector/**",
+  "**/.auth/**",
+  "**/drizzle/**",
+  "**/*.sql",
+  "**/*.d.ts",
+  "**/*.tsbuildinfo",
+  "**/bun.lock",
+  "**/logo.png",
+  "**/public/**",
+  "**/autoresearch.jsonl",
+  "**/*.md",
+  "**/*.toml",
+  "**/*.yml",
+  "**/*.yaml",
+  ".github/workflows/**",
+]
+
+[lint]
+maxWarnings = 0
+ignorePatterns = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/.next/**",
+  "**/.next-test/**",
+  "**/.next-local/**",
+  "**/.demo-storage/**",
+  "**/.cloudflare/**",
+  "**/coverage/**",
+  "**/coverage-tmp/**",
+  "**/playwright-report/**",
+  "**/test-results/**",
+  "**/.test-storage/**",
+  "**/.artifacts/**",
+  "**/.connector/**",
+  "**/.auth/**",
+  "**/drizzle/**",
+  "**/*.d.ts",
+]
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+"eslint/no-unused-vars" = "error"
+"eslint/prefer-const" = "error"
+"typescript/no-explicit-any" = "error"
+"typescript/no-non-null-assertion" = "error"
+"import/enforce-node-protocol-usage" = ["error", "always"]
+
+[[lint.overrides]]
+files = ["**/components/ui/**"]
+rules = { "jsx_a11y/label-has-associated-control" = "off", "jsx_a11y/click-events-have-key-events" = "off", "jsx_a11y/no-static-element-interactions" = "off" }
+
+[[lint.overrides]]
+files = ["**/scripts/**"]
+rules = { "eslint/no-console" = "off", "eslint/complexity" = "off" }
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/tests/**"]
+rules = { "typescript/no-explicit-any" = "off", "eslint/complexity" = "off" }
+
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+  "**/node_modules/**",
+  "tests/**",
+  "cli/**",
+  "worker/**",
+  "scripts/**",
+  "components/**",
+  "app/**",
+  "contexts/**",
+  "views/**",
+  "pages/**",
+  "**/index.ts",
+  "**/types.ts",
+  "**/*.config.*",
+  "**/*.d.ts",
+  "**/*.test.*",
+  "**/*.spec.*",
+  "lib/db/schema.ts",
+  "viewmodels/useIdeaEditorViewModel.ts",
+]

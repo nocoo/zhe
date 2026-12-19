@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { ApiClientError } from "../src/api/client.js";
 import { ConnectorError } from "../src/connector/core.js";
 import { ConnectorLogger, connectorErrorHint } from "../src/connector/log.js";

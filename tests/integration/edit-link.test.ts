@@ -12,7 +12,7 @@
  *
  * BDD style — each scenario simulates a real user workflow.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { Link, Tag } from "@/lib/db/schema";
 import { clearMockStorage } from "../setup";
 import { unwrap } from "../test-utils";
@@ -143,9 +143,8 @@ describe("Edit-Link E2E — full lifecycle", () => {
     it("create link → update URL → add note → create & assign tags → remove tag → verify", async () => {
       authenticatedAs(USER_A);
       const { updateLink, updateLinkNote, getLinks } = await import("@/actions/links");
-      const { createTag, getTags, getLinkTags, addTagToLink, removeTagFromLink } = await import(
-        "@/actions/tags"
-      );
+      const { createTag, getTags, getLinkTags, addTagToLink, removeTagFromLink } =
+        await import("@/actions/tags");
 
       // Step 1: Create a link
       const link = await seedLink("https://original.com");
@@ -358,9 +357,8 @@ describe("Edit-Link E2E — full lifecycle", () => {
     });
 
     it("users cannot see or modify each other's link-tag associations", async () => {
-      const { createTag, addTagToLink, getLinkTags, removeTagFromLink } = await import(
-        "@/actions/tags"
-      );
+      const { createTag, addTagToLink, getLinkTags, removeTagFromLink } =
+        await import("@/actions/tags");
 
       // User A creates a link + tag + association
       authenticatedAs(USER_A);
@@ -496,7 +494,7 @@ describe("Edit-Link E2E — full lifecycle", () => {
       const result = await createTag({ name: "auto-color" });
 
       expect(result.success).toBe(true);
-      expect(TAG_COLORS).toContain(unwrap(result.data).color);
+      expect(TAG_COLORS as readonly string[]).toContain(unwrap(result.data).color);
       expect(unwrap(result.data).color).toBe(tagColorFromName("auto-color"));
     });
   });

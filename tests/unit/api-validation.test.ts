@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { NextResponse } from "next/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   isErrorResponse,
   parseJsonBody,

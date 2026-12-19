@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { createLink } from "@/lib/db";
 import { executeD1Query } from "@/lib/db/d1-client";
 import { ScopedDB } from "@/lib/db/scoped";

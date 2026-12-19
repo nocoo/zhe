@@ -1,12 +1,12 @@
 // @vitest-environment node
 vi.unmock("@/lib/db/d1-client");
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { executeD1Batch, executeD1Query, isD1Configured } from "@/lib/db/d1-client";
 import { unwrap } from "../test-utils";
 
 const mockFetch = vi.fn();
-global.fetch = mockFetch;
+global.fetch = Object.assign(mockFetch, { preconnect: fetch.preconnect });
 
 const VALID_PROXY_ENV = {
   D1_PROXY_URL: "https://zhe-edge-test.workers.dev",

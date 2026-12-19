@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { loadGitHubBookmarks } from "@/actions/github-connector";
 import type { GitHubBookmark } from "@/lib/connector/github-jobs";
 import { useGitHubBookmarks } from "@/viewmodels/useGitHubBookmarks";

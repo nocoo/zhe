@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { runEagleAttempt } from "../src/connector/eagle.js";
 
 vi.mock("node:child_process", () => ({ spawn: vi.fn() }));

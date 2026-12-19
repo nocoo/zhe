@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
 import { ApiClient } from "@/cli/src/api/client";
 import { normalizeXPost } from "@/cli/src/connector/core";
 import type { MediaReservation } from "@/cli/src/connector/types";

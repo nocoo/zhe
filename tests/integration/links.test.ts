@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { createLink, deleteLink, getLinks, updateLink } from "@/actions/links";
 import { clearMockStorage } from "../mocks/db-storage";
 import { unwrap } from "../test-utils";

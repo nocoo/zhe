@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import * as d1 from "@/lib/db/d1-client";
 import { ScopedDB } from "@/lib/db/scoped";
 import {
@@ -205,14 +205,14 @@ describe("migrated search index with real SQL", () => {
     link(2, "needle");
     await ensureSearchIndex("owner");
     let changed = false;
-    vi.mocked(d1.executeD1Batch).mockImplementation(async (statements) => {
+    vi.mocked(d1.executeD1Batch).mockImplementation((async (statements) => {
       const result = statements.map((statement) => query(statement.sql, statement.params));
       if (!changed && statements[0]?.sql.includes("COUNT(*)")) {
         changed = true;
         database.exec("UPDATE links SET meta_title='unrelated' WHERE id=1");
       }
       return result;
-    });
+    }) as typeof d1.executeD1Batch);
     const result = await searchResources("owner", "needle");
     expect(result.total).toBe(1);
     expect(result.items.map((hit) => hit.id)).toEqual([2]);
@@ -286,13 +286,13 @@ describe("migrated search index with real SQL", () => {
     link(999, "retries-exhausted");
     await ensureSearchIndex("owner");
 
-    const batchSpy = vi.spyOn(d1, "executeD1Batch").mockImplementation(async (statements) => {
+    const batchSpy = vi.spyOn(d1, "executeD1Batch").mockImplementation((async (statements) => {
       const results = statements.map((statement) => query(statement.sql, statement.params));
       if (statements.some((s) => s.sql.includes("indexed_revision<>revision"))) {
         results[2] = [{ dirty: 1 }];
       }
       return results;
-    });
+    }) as typeof d1.executeD1Batch);
 
     try {
       await expect(
@@ -324,7 +324,7 @@ describe("migrated search index with real SQL", () => {
     await ensureSearchIndex("owner");
     const batchSpy = vi
       .spyOn(d1, "executeD1Batch")
-      .mockImplementation(async () => [] as unknown[][]);
+      .mockImplementation((async () => []) as typeof d1.executeD1Batch);
 
     try {
       const res = await searchResources("owner", "batchless");
@@ -343,9 +343,11 @@ describe("migrated search index with real SQL", () => {
     // drop the row.
     const batchSpy = vi
       .spyOn(d1, "executeD1Batch")
-      .mockImplementation(
-        async () => [[], [{ kind: "idea", resource_id: 424242, rank: 0 }], []] as unknown[][],
-      );
+      .mockImplementation((async () => [
+        [],
+        [{ kind: "idea", resource_id: 424242, rank: 0 }],
+        [],
+      ]) as typeof d1.executeD1Batch);
 
     try {
       await expect(searchResources("owner", "hydrated", "all", 20, 0, 0)).rejects.toBeInstanceOf(

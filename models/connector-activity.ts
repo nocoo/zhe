@@ -6,12 +6,7 @@ import { xMediaFailureMessage } from "./x-bookmarks";
 
 export type EnrichmentSource = "x" | "github" | "screenshot";
 export type EnrichmentState =
-  | "pending"
-  | "running"
-  | "complete"
-  | "partial"
-  | "failed"
-  | "unavailable";
+  "pending" | "running" | "complete" | "partial" | "failed" | "unavailable";
 
 export const ENRICHMENT_SOURCES = { x: "X 帖子", github: "GitHub 仓库", screenshot: "网站截图" };
 export const ENRICHMENT_STATES = {

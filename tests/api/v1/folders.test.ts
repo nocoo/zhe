@@ -5,7 +5,7 @@
  * authorization, and business logic.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { authenticatedFetch, getBaseUrl } from "../helpers/api-client";
 import { cleanupTestData, resetAndSeedUser, seedApiKey } from "../helpers/seed";
 

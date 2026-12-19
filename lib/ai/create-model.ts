@@ -5,9 +5,11 @@ import type { LanguageModel } from "ai";
 import { assertSafeAiBaseUrl } from "@/models/ai-base-url";
 import type { AiSettingsStored } from "@/models/ai-settings";
 
-function noRedirectFetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  return fetch(url, { ...init, redirect: "error" });
-}
+const noRedirectFetch: typeof fetch = Object.assign(
+  (url: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
+    fetch(url, { ...init, redirect: "error" }),
+  { preconnect: fetch.preconnect },
+);
 
 export async function createUserAiModel(settings: AiSettingsStored): Promise<LanguageModel> {
   if (!settings.provider || !settings.apiKey || !settings.model) {

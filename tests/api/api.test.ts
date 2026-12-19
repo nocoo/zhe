@@ -6,7 +6,7 @@
  * 2. Edge 307 redirect + KV backfill + D1 click analytics (source='worker')
  * 3. Edge 404 HTML for nonexistent and expired slugs
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { unwrap } from "../test-utils";
 import { apiGet, jsonResponse, url } from "./helpers/http";
 import { cleanupTestData, queryD1, resetAndSeedUser, seedLink, testSlug } from "./helpers/seed";

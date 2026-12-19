@@ -17,7 +17,7 @@
  */
 
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // The auth mock has to be installed before importing the actions,
 // which pull in the getAuthContext helper.

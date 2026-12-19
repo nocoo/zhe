@@ -49,7 +49,7 @@ export async function uploadStreamToR2(
   const init = {
     method: "PUT",
     headers: { "Content-Type": contentType, "Content-Length": String(size) },
-    body: Readable.toWeb(body) as ReadableStream,
+    body: Readable.toWeb(body) as unknown as ReadableStream,
     duplex: "half",
   };
   try {

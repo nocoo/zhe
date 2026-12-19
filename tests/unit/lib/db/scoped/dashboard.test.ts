@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { getDashboardData } from "@/lib/db/scoped/dashboard";
 
 const mockExecuteD1Batch = vi.fn();

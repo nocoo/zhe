@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { parseTodoDueArg } from "../src/commands/todo/parse-due.js";
 
 describe("parseTodoDueArg", () => {

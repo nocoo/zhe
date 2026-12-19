@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { CARD_MOTION_EASING, canAnimate, destroyCard, staggerStyle } from "@/lib/motion";
 
 describe("motion utilities", () => {

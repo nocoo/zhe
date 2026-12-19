@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { loadScreenshotPreviews } from "@/actions/connector";
 import { useScreenshotPreviews } from "@/viewmodels/useScreenshotPreviews";
 import { makeLink } from "../fixtures";

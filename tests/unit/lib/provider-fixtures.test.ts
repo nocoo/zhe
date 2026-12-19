@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { installProviderFixtures } from "@/scripts/lib/provider-fixtures";
 
 afterEach(() => {
@@ -6,7 +6,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it("leaves hosted production untouched and isolates local external providers", async () => {
-  const real = vi.fn<typeof fetch>().mockResolvedValue(new Response("local"));
+  const real = Object.assign(
+    vi
+      .fn<(...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>>()
+      .mockResolvedValue(new Response("local")),
+    { preconnect: fetch.preconnect },
+  );
   vi.stubGlobal("fetch", real);
   vi.stubEnv("ZHE_LOCAL_AUTH_TOKEN", "fixture-token");
   vi.stubEnv("ZHE_ENVIRONMENT", "prod");

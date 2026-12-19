@@ -2,7 +2,7 @@
 
 import { toast } from "@nocoo/basalt/components/toast";
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { useMediaDownload } from "@/viewmodels/useMediaDownload";
 
 vi.mock("@nocoo/basalt/components/toast", () => ({ toast: { danger: vi.fn() } }));

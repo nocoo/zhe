@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { encode } from "@auth/core/jwt";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { apiPost } from "./helpers/http";
 import { cleanupTestData, executeD1, queryD1, seedTestUser } from "./helpers/seed";
 

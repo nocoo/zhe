@@ -6,7 +6,7 @@
  *
  * POST uploads go to the R2 test bucket. Seeded via D1 HTTP API.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { apiGet, apiHead, jsonResponse } from "./helpers/http";
 import { cleanupTestData, resetAndSeedUser, seedWebhook } from "./helpers/seed";
 

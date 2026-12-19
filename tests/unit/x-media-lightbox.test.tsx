@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { XMedia, XPost } from "@/cli/src/connector/core";
 import { XBookmarkContent } from "@/components/dashboard/x-bookmark-content";
 import type { XBookmark } from "@/lib/connector/jobs";

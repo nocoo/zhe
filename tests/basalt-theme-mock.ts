@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { vi } from "vitest";
+import { vi } from "bun:test";
 
 type ThemeState = {
   theme: string;

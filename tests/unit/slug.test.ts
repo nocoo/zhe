@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { generateSlug, generateUniqueSlug, sanitizeSlug } from "@/lib/slug";
 
 describe("generateSlug", () => {

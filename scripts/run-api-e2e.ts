@@ -127,7 +127,7 @@ function killServer(child: ChildProcess): Promise<void> {
 // ---------------------------------------------------------------------------
 
 async function runHttpTests(): Promise<number> {
-  return runCommand(["x", "vitest", "run", "--config", "vitest.api.config.ts"], {
+  return runCommand(["test", "--timeout", "15000", "tests/api"], {
     API_E2E_BASE_URL: BASE_URL,
     WORKER_SECRET: process.env.WORKER_SECRET ?? "",
   });

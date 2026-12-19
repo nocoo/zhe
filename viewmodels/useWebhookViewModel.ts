@@ -35,6 +35,7 @@ function useWebhookMountLoad(
   },
 ) {
   const [isLoading, setIsLoading] = useState(!initialData);
+  const { setToken, setRateLimit, setCreatedAt } = setters;
   useEffect(() => {
     if (initialData) return;
     let cancelled = false;
@@ -42,16 +43,16 @@ function useWebhookMountLoad(
       const result = await getWebhookToken();
       if (cancelled) return;
       if (result.success && result.data) {
-        setters.setToken(result.data.token);
-        setters.setCreatedAt(String(result.data.createdAt));
-        setters.setRateLimit(result.data.rateLimit ?? RATE_LIMIT_DEFAULT_MAX);
+        setToken(result.data.token);
+        setCreatedAt(String(result.data.createdAt));
+        setRateLimit(result.data.rateLimit ?? RATE_LIMIT_DEFAULT_MAX);
       }
       setIsLoading(false);
     })();
     return () => {
       cancelled = true;
     };
-  }, [initialData, setters.setToken, setters.setRateLimit, setters.setCreatedAt]);
+  }, [initialData, setToken, setRateLimit, setCreatedAt]);
   return isLoading;
 }
 

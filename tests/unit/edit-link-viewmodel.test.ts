@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { LinkTag } from "@/models/types";
 import { makeLink, makeTag } from "../fixtures";
 import { unwrap } from "../test-utils";
@@ -75,7 +75,7 @@ describe("useInlineLinkEditViewModel", () => {
       );
       await act(async () => result.current.screenshotAction?.run());
       expect(result.current.error).toBe("删除截图失败，请重试");
-      expect(result.current.editScreenshotUrl).toBe(link.screenshotUrl);
+      expect(result.current.editScreenshotUrl).toBe(link.screenshotUrl ?? "");
     },
   );
 
@@ -125,7 +125,7 @@ describe("useInlineLinkEditViewModel", () => {
 
     await act(async () => result.current.screenshotAction?.run());
 
-    expect(result.current.editScreenshotUrl).toBe(link.screenshotUrl);
+    expect(result.current.editScreenshotUrl).toBe(link.screenshotUrl ?? "");
     expect(result.current.error).toBe("Storage unavailable");
     expect(result.current.screenshotAction).not.toBeNull();
   });
@@ -194,7 +194,7 @@ describe("useInlineLinkEditViewModel", () => {
       );
 
       expect(result.current.assignedTagIds).toEqual(new Set(["t1", "t3"]));
-      expect(result.current.assignedTags).toEqual([tags[0], tags[2]]);
+      expect(result.current.assignedTags).toEqual([unwrap(tags[0]), unwrap(tags[2])]);
     });
 
     it("returns empty when no linkTags match", () => {

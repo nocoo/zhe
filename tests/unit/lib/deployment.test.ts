@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { parse } from "yaml";
 import { verifyDeployment } from "../../../scripts/verify-deployment.mjs";
 
@@ -39,7 +39,7 @@ describe("Docker deployment contract", () => {
     expect(workflow.jobs.quality.uses).toBe("./.github/workflows/quality-slots.yml");
     expect(workflow.jobs.deploy.needs).toEqual(["quality"]);
     expect(workflow.jobs.deploy.uses).toBe(
-      "nocoo/base-ci/.github/workflows/deploy-docker.yml@a8a318475855b73cf5bdb642ddacb6d5dad5670c",
+      "nocoo/base-ci/.github/workflows/deploy-docker.yml@75d55d94f2e58d570dac29bcda444b4ffa7b6efd",
     );
     expect(workflow.jobs.deploy.with.environment).toBe("production");
     expect(JSON.parse(workflow.jobs.deploy.with.images)).toEqual([

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { createTodo, moveTodo, reorderSiblings, updateTodo } from "@/lib/db/scoped/todos";
 import { TodoMoveConflictError } from "@/lib/db/scoped/types";
 

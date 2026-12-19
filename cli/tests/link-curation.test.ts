@@ -1,5 +1,5 @@
 import { runMain } from "@nocoo/base-cli";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "bun:test";
 import { createCommand } from "../src/commands/create.js";
 import { updateCommand } from "../src/commands/update.js";
 

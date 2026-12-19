@@ -62,7 +62,7 @@ export async function POST(request: Request) {
   }
 
   // 4. Batch delete expired files
-  let deleted = 0;
+  let deleted: number;
   try {
     deleted = await deleteR2Objects(expiredKeys);
   } catch (err) {

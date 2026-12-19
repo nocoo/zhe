@@ -2,7 +2,7 @@
  * L2 E2E tests for /api/v1/todos endpoint.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { authenticatedFetch, getBaseUrl } from "../helpers/api-client";
 import {
   cleanupTestData,

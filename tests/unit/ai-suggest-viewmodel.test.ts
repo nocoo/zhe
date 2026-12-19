@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 const save = vi.fn();
 const create = vi.fn();
@@ -297,10 +297,13 @@ describe("shared AI editor state", () => {
   it("cancels a closed request and ignores its late response", async () => {
     let resolve: (value: Response) => void = () => {};
     vi.mocked(fetch).mockImplementation(
-      () =>
-        new Promise((r) => {
-          resolve = r;
-        }),
+      Object.assign(
+        () =>
+          new Promise<Response>((r) => {
+            resolve = r;
+          }),
+        { preconnect: fetch.preconnect },
+      ),
     );
     const { result } = renderHook(() => useSuggestLinkOrgViewModel(callbacks));
     let pending: Promise<void>;

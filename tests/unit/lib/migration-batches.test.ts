@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { migrationBatches, OPTIONAL_LOCAL_MIGRATIONS } from "@/scripts/lib/migration-batches";
 
 describe("local migration batching", () => {

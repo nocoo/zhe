@@ -8,7 +8,7 @@
  * `tests/unit/lib/db/scoped/todos.test.ts`.
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // -----------------------------------------------------------------------------
 // Mocks — declared before importing the module under test

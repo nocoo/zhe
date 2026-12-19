@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 const mockExecuteD1Query = vi.fn();
 vi.mock("@/lib/db/d1-client", () => ({

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { Readable } from "node:stream";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 // Use vi.hoisted so mock fns are available inside vi.mock factories
 const {

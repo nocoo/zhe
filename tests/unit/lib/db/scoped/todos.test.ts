@@ -24,7 +24,7 @@
  */
 
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // A fresh in-memory DB per test; module-scoped so the vi.mock below can see
 // it via a stable closure. `setupDb()` (called in beforeEach) reassigns the

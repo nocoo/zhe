@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { TodoDepthExceededError, TodoMoveConflictError, TodoNotFoundError } from "@/lib/db/scoped";
 import {
   buildCreateTodoInput,

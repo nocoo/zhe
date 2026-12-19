@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { type OpenCliPage, runOpenCliTask, withOpenCliPage } from "../src/connector/opencli.js";
 import { captureScreenshot, captureScreenshotInChild } from "../src/connector/screenshot.js";
 import {

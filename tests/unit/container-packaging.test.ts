@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, matchesGlob, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 const source = (file: string) => readFileSync(resolve(file), "utf8");
 const dockerfile = source("Dockerfile");

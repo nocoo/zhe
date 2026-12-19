@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 const mockAuth = vi.fn();
 vi.mock("@/auth", () => ({
@@ -41,7 +41,7 @@ describe("getDashboardData", () => {
 
     expect(mockGetDashboardData).toHaveBeenCalledOnce();
     expect(result.success).toBe(true);
-    expect(result.data).toEqual({ links, tags, linkTags });
+    expect(result.data).toEqual({ links, tags, linkTags } as typeof result.data);
   });
 
   it("returns error when db.getDashboardData throws", async () => {

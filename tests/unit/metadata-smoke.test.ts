@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import * as cheerio from "cheerio";
 import { request as undiciRequest } from "undici";
 import urlMetadata from "url-metadata";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 const require = createRequire(import.meta.url);
 const undiciPkg = require("undici/package.json") as { version: string };

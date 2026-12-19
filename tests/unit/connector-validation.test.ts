@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { normalizeXPost, type XCapture } from "@/cli/src/connector/core";
 import { validateCapture } from "@/lib/connector/validation";
 
@@ -238,10 +238,9 @@ describe("Connector capture trust boundary", () => {
     ];
     expect(validateCapture(data, postId).media).toEqual(data.tweet.media);
   });
-  it.each([null, [], {}, { tweet: { id: postId, url: base.tweet.url } }])(
-    "rejects malformed captures",
-    (raw) => {
+  for (const raw of [null, [], {}, { tweet: { id: postId, url: base.tweet.url } }]) {
+    it(`rejects malformed capture ${JSON.stringify(raw)}`, () => {
       expect(() => validateCapture(raw, postId)).toThrow("invalid_capture");
-    },
-  );
+    });
+  }
 });

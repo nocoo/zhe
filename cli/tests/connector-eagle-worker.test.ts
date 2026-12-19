@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { downloadMedia } from "../src/connector/download.js";
 import type { EagleTask } from "../src/connector/eagle.js";
 import { prepareEagle } from "../src/connector/eagle-worker.js";

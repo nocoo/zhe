@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { unwrap } from "../test-utils";
 import { apiGet, apiGetAuth, getSessionCookie, jsonResponse } from "./helpers/http";
 
@@ -15,18 +15,17 @@ describe("GET /api/auth", () => {
 
   it("GET /api/auth/providers lists Google without a test login bypass", async () => {
     const res = await apiGet("/api/auth/providers");
-    const { status, body } =
-      await jsonResponse<
-        Record<
-          string,
-          {
-            id: string;
-            name: string;
-            type: string;
-            signinUrl: string;
-          }
-        >
-      >(res);
+    const { status, body } = await jsonResponse<
+      Record<
+        string,
+        {
+          id: string;
+          name: string;
+          type: string;
+          signinUrl: string;
+        }
+      >
+    >(res);
 
     expect(status).toBe(200);
 

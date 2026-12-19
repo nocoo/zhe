@@ -11,10 +11,7 @@ import { batchRefreshLinkMetadata } from "@/actions/links/metadata";
 import type { Link } from "@/models/types";
 
 export { useCreateLinkViewModel } from "./useCreateLinkViewModel";
-export {
-  type EditLinkCallbacks,
-  useInlineLinkEditViewModel,
-} from "./useInlineLinkEditViewModel";
+export { type EditLinkCallbacks, useInlineLinkEditViewModel } from "./useInlineLinkEditViewModel";
 export { useLinkCardViewModel } from "./useLinkCardViewModel";
 
 /** Determine whether a link needs auto-fetched metadata. */

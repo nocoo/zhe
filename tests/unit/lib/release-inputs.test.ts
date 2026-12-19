@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 
 it("ships the production compatibility contract with the local stack", () => {
   const stack = readFileSync(resolve("scripts/test-stack.ts"), "utf8");

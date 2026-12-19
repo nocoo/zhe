@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { __fnv1aForTests, todoTagColor } from "@/lib/todo-tag-color";
 
 describe("todoTagColor", () => {

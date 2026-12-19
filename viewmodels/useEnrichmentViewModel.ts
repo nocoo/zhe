@@ -46,6 +46,7 @@ export function useEnrichmentViewModel(scope: EnrichmentScope) {
       if (!document.hidden) void refresh();
     }, 10000);
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       ++version.current;
       window.clearInterval(timer);
     };

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { drainR2Deletions } from "@/lib/r2/gc";
 
 const mockExecuteD1Query = vi.fn();

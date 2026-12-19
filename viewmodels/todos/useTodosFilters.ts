@@ -6,14 +6,7 @@ import type { DueStatus } from "@/lib/todo-due";
 import { filterTodos } from "@/models/todos";
 
 export type TodoDueFilterKind =
-  | "all"
-  | "overdue"
-  | "today"
-  | "tomorrow"
-  | "soon"
-  | "later"
-  | "no-due"
-  | "any-due";
+  "all" | "overdue" | "today" | "tomorrow" | "soon" | "later" | "no-due" | "any-due";
 
 /**
  * Filter state for the todo tree page. Keeps a small state surface — the

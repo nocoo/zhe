@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { getTweetCacheById, upsertTweetCache } from "@/lib/db";
 import { clearMockStorage } from "../mocks/db-storage";
 import { unwrap } from "../test-utils";

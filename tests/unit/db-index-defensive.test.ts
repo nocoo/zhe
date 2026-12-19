@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { createLink, getWebhookStats, slugExists, upsertTweetCache } from "@/lib/db";
 
 const mockExecuteD1Query = vi.fn();

@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "bun:test";
 import { POST } from "@/app/api/search/route";
 import { clearAllRateLimits } from "@/lib/api/rate-limit";
 import { SearchIndexPendingError } from "@/lib/db/scoped/search";

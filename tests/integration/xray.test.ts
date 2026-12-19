@@ -14,7 +14,7 @@
  *
  * BDD style — each scenario simulates a real user workflow.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { Link } from "@/lib/db/schema";
 import type { XrayTweetData, XrayTweetResponse } from "@/models/xray";
 import { getMockTweetCache } from "../mocks/db-storage";
@@ -118,11 +118,17 @@ const XRAY_CONFIG = {
   apiToken: "xray-e2e-token-abcdefghij",
 };
 
+function withPreconnect<T extends (...args: never[]) => unknown>(fn: T) {
+  return Object.assign(fn, { preconnect: fetch.preconnect });
+}
+
 function mockFetchOk(data: XrayTweetResponse | { success: boolean; data: XrayTweetData[] }) {
-  return vi.fn().mockResolvedValue({
-    ok: true,
-    json: () => Promise.resolve(data),
-  });
+  return withPreconnect(
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(data),
+    }),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -332,7 +338,7 @@ describe("Xray Twitter integration (E2E)", () => {
       await saveXrayConfig(XRAY_CONFIG);
 
       const originalFetch = globalThis.fetch;
-      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+      globalThis.fetch = withPreconnect(vi.fn().mockResolvedValue({ ok: false, status: 500 }));
 
       try {
         const result = await fetchTweet("https://x.com/user/status/123");
@@ -434,7 +440,7 @@ describe("Xray Twitter integration (E2E)", () => {
       await saveXrayConfig(XRAY_CONFIG);
 
       const originalFetch = globalThis.fetch;
-      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 403 });
+      globalThis.fetch = withPreconnect(vi.fn().mockResolvedValue({ ok: false, status: 403 }));
 
       try {
         const result = await fetchBookmarks();
@@ -500,7 +506,7 @@ describe("Xray Twitter integration (E2E)", () => {
 
       const originalFetch = globalThis.fetch;
       const fetchMock = mockFetchOk({ success: true, data: SAMPLE_TWEET });
-      globalThis.fetch = fetchMock;
+      globalThis.fetch = withPreconnect(fetchMock);
 
       try {
         // First call — cache miss, API call
@@ -689,9 +695,8 @@ describe("Xray Twitter integration (E2E)", () => {
 
     it("bypasses cache and always calls API", async () => {
       authenticatedAs(USER_A);
-      const { saveXrayConfig, fetchAndCacheTweet, forceRefreshTweetCache } = await import(
-        "@/actions/xray"
-      );
+      const { saveXrayConfig, fetchAndCacheTweet, forceRefreshTweetCache } =
+        await import("@/actions/xray");
 
       await saveXrayConfig(XRAY_CONFIG);
 
@@ -701,7 +706,7 @@ describe("Xray Twitter integration (E2E)", () => {
 
       const originalFetch = globalThis.fetch;
       const fetchMock = mockFetchOk({ success: true, data: SAMPLE_TWEET });
-      globalThis.fetch = fetchMock;
+      globalThis.fetch = withPreconnect(fetchMock);
 
       try {
         // Prime cache
@@ -769,7 +774,7 @@ describe("Xray Twitter integration (E2E)", () => {
       await saveXrayConfig(XRAY_CONFIG);
 
       const originalFetch = globalThis.fetch;
-      globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 429 });
+      globalThis.fetch = withPreconnect(vi.fn().mockResolvedValue({ ok: false, status: 429 }));
 
       try {
         const result = await forceRefreshTweetCache("https://x.com/user/status/123", 1);
@@ -811,9 +816,8 @@ describe("Xray Twitter integration (E2E)", () => {
 
     it("upserts cache on force refresh (updates existing entry)", async () => {
       authenticatedAs(USER_A);
-      const { saveXrayConfig, fetchAndCacheTweet, forceRefreshTweetCache } = await import(
-        "@/actions/xray"
-      );
+      const { saveXrayConfig, fetchAndCacheTweet, forceRefreshTweetCache } =
+        await import("@/actions/xray");
 
       await saveXrayConfig(XRAY_CONFIG);
 

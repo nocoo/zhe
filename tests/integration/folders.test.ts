@@ -11,7 +11,7 @@
  *
  * BDD style — each scenario simulates a real user workflow.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { Folder, Link } from "@/lib/db/schema";
 import { clearMockStorage } from "../setup";
 import { unwrap } from "../test-utils";
@@ -114,9 +114,8 @@ describe("Folder CRUD + Link Categorization E2E", () => {
   describe("authenticated user — folder CRUD lifecycle", () => {
     it("create → list → update name → update icon → delete", async () => {
       authenticatedAs(USER_A);
-      const { createFolder, getFolders, updateFolder, deleteFolder } = await import(
-        "@/actions/folders"
-      );
+      const { createFolder, getFolders, updateFolder, deleteFolder } =
+        await import("@/actions/folders");
 
       // Step 1: Create a folder
       const createResult = await createFolder({ name: "Work", icon: "briefcase" });

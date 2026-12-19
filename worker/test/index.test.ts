@@ -16,7 +16,7 @@
  * - Scheduled handler (cron) → POST /api/cron/cleanup on origin
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // ─── Mock Types ─────────────────────────────────────────────────────────────
 
