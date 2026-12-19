@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.5] - 2026-12-19
+
+### Changed
+- Migrate to Bun 1.5 native tooling across web, CLI, and Worker (replace Biome and Vitest, switch hooks to `.githooks`, and upgrade CI to `base-ci v2026.28`)
+- Bump Bun stage in `Dockerfile` to `oven/bun:1.5.0`
+- Cover `actions/link-organization.ts` in unit tests and enforce it in the L1 coverage gate
+
+### Fixed
+- Scope API E2E runner to `./tests/api` so `bun test` does not substring-match `cli/tests/api-client.test.ts`
+- Accept optional `charset=utf-8` parameter on `text/plain` in `/api/tmp/upload/[token]` API test under Bun 1.5 `FormData`
+
+### Removed
+- Drop unused `yaml` dependency
+
 ## [v2.5.4] - 2026-12-18
 
 ### Changed
