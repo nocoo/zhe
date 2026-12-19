@@ -161,7 +161,7 @@ jobs:
           min-lines: "90"
           min-functions: "90"
           source-globs: "lib/**/*.ts,models/links.ts,models/search.ts,models/backy.ts,models/ai-*.ts,actions/**/*.ts,proxy.ts,viewmodels/**/*.ts,hooks/**/*.tsx"
-          exclude-globs: "lib/db/schema.ts,**/index.ts,**/types.ts,viewmodels/useIdeaEditorViewModel.ts,**/*.config.*,**/*.d.ts,models/ai-github-analysis.ts,actions/link-organization.ts"
+          exclude-globs: "lib/db/schema.ts,**/index.ts,**/types.ts,viewmodels/useIdeaEditorViewModel.ts,**/*.config.*,**/*.d.ts,models/ai-github-analysis.ts"
       - uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           working-directory: cli
