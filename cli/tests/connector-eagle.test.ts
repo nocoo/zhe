@@ -84,7 +84,7 @@ describe("Eagle configuration", () => {
     await expect(checkEagleLibrary(library)).resolves.toBeUndefined();
     await symlink(library, join(dir, "Alias.library"));
     await expect(checkEagleLibrary(join(await realpath(dir), "Alias.library"))).rejects.toThrow();
-    expect(await readdir(library)).toEqual(["images", "metadata.json"]);
+    expect((await readdir(library)).sort()).toEqual(["images", "metadata.json"]);
   });
   it("is opt-in and preserves the CLI login", () => {
     const manager = createConfigManager(dir, false);
