@@ -193,4 +193,18 @@ describe("XMediaLightbox", () => {
     );
     expect(screen.getByTestId("x-video-archive-info")).toHaveTextContent("媒体下载中断");
   });
+
+  it("renders compact nested link previews as a single-line row without the 分享链接 label", () => {
+    const bookmark = makeBookmark([]);
+    if (bookmark.tweet) {
+      bookmark.tweet.entities.urls = [
+        "https://x.com/romainhuet/status/2134115830837526898/video/1",
+      ];
+    }
+    render(<XBookmarkContent bookmark={bookmark} compact />);
+
+    const preview = screen.getByTestId("x-link-preview");
+    expect(preview).toHaveTextContent("x.com/romainhuet/status/2134115830837526898/video/1");
+    expect(preview).not.toHaveTextContent("分享链接");
+  });
 });

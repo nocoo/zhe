@@ -342,56 +342,88 @@ function PostLinks({
 }) {
   if (!links.length) return null;
   return (
-    <div className="space-y-2">
-      {(compact ? links.slice(0, 1) : links).map(({ url, hostname, isXArticle, isArticle }) => (
-        <a
-          key={url}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={url}
-          className={cn(
-            "group/article relative block overflow-hidden rounded-basalt-widget border border-basalt-border/70 bg-basalt-background/60 text-basalt-foreground transition-colors hover:border-basalt-primary/30 hover:bg-basalt-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring",
-            compact ? "p-3" : "p-4",
-          )}
-          data-testid="x-link-preview"
-        >
-          {isXArticle && (
-            <XIcon className="pointer-events-none absolute -right-3 -top-3 size-28 text-basalt-foreground/[0.035]" />
-          )}
-          <div className="relative space-y-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-basalt-muted-foreground">
-              {isArticle ? (
-                <FileText className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-              ) : (
-                <Link2 className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
-              )}
-              {isXArticle ? "X 文章" : "分享链接"}
-            </div>
-            <p
-              className={cn(
-                "break-words font-medium leading-5",
-                compact ? "line-clamp-2 text-sm" : "text-base",
-              )}
+    <div className={compact ? "space-y-1.5" : "space-y-2"}>
+      {(compact ? links.slice(0, 1) : links).map(({ url, hostname, isXArticle, isArticle }) => {
+        const pathname = new URL(url).pathname;
+        const compactLabel =
+          headline ||
+          (isXArticle ? "阅读 X 文章" : pathname === "/" ? hostname : `${hostname}${pathname}`);
+        if (compact) {
+          return (
+            <a
+              key={url}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={url}
+              className="group/article flex min-w-0 items-center gap-1.5 rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/50 px-2.5 py-1.5 text-xs text-basalt-foreground transition-colors hover:border-basalt-primary/30 hover:bg-basalt-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
+              data-testid="x-link-preview"
             >
-              {headline || (isXArticle ? "阅读 X 文章" : hostname)}
-            </p>
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="min-w-0 truncate text-basalt-muted-foreground">
-                {headline || isXArticle
-                  ? hostname
-                  : new URL(url).pathname === "/"
-                    ? "外部网站"
-                    : new URL(url).pathname}
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-basalt-foreground group-hover/article:text-basalt-primary">
-                {!compact && (isArticle ? "阅读全文" : "打开链接")}
-                <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden />
-              </span>
+              {isArticle ? (
+                <FileText
+                  className="size-3.5 shrink-0 text-basalt-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              ) : (
+                <Link2
+                  className="size-3.5 shrink-0 text-basalt-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              )}
+              <span className="min-w-0 flex-1 truncate font-medium">{compactLabel}</span>
+              {(headline || isXArticle) && (
+                <span className="shrink-0 text-[11px] text-basalt-muted-foreground">
+                  {hostname}
+                </span>
+              )}
+              <ArrowUpRight
+                className="size-3.5 shrink-0 text-basalt-muted-foreground transition-colors group-hover/article:text-basalt-primary"
+                strokeWidth={1.5}
+                aria-hidden
+              />
+            </a>
+          );
+        }
+        return (
+          <a
+            key={url}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={url}
+            className="group/article relative block overflow-hidden rounded-basalt-widget border border-basalt-border/70 bg-basalt-background/60 p-4 text-basalt-foreground transition-colors hover:border-basalt-primary/30 hover:bg-basalt-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
+            data-testid="x-link-preview"
+          >
+            {isXArticle && (
+              <XIcon className="pointer-events-none absolute -right-3 -top-3 size-28 text-basalt-foreground/[0.035]" />
+            )}
+            <div className="relative space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-basalt-muted-foreground">
+                {isArticle ? (
+                  <FileText className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                ) : (
+                  <Link2 className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                )}
+                {isXArticle ? "X 文章" : "分享链接"}
+              </div>
+              <p className="break-words text-base font-medium leading-5">
+                {headline || (isXArticle ? "阅读 X 文章" : hostname)}
+              </p>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="min-w-0 truncate text-basalt-muted-foreground">
+                  {headline || isXArticle ? hostname : pathname === "/" ? "外部网站" : pathname}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-medium text-basalt-foreground group-hover/article:text-basalt-primary">
+                  {isArticle ? "阅读全文" : "打开链接"}
+                  <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden />
+                </span>
+              </div>
             </div>
-          </div>
-        </a>
-      ))}
+          </a>
+        );
+      })}
     </div>
   );
 }
@@ -402,12 +434,12 @@ function Quote({ tweet, compact = false }: { tweet: XPost; compact?: boolean }) 
     <blockquote
       aria-label="引用的 X 帖子"
       className={cn(
-        "min-w-0 space-y-2 rounded-basalt-widget border border-basalt-border/70 bg-basalt-background/40",
-        compact ? "p-3" : "p-4",
+        "min-w-0 rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/40",
+        compact ? "space-y-1 p-2" : "space-y-2 p-4",
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
-        <Avatar className="size-6">
+      <div className={cn("flex min-w-0 items-center", compact ? "gap-1.5" : "gap-2")}>
+        <Avatar className={compact ? "size-5" : "size-6"}>
           <AvatarImage
             src={tweet.author.profile_image_url}
             alt=""
@@ -425,7 +457,10 @@ function Quote({ tweet, compact = false }: { tweet: XPost; compact?: boolean }) 
           <span className="font-normal text-basalt-muted-foreground">@{tweet.author.username}</span>
         </a>
         <QuoteIcon
-          className="ml-auto size-4 shrink-0 text-basalt-muted-foreground"
+          className={cn(
+            "ml-auto shrink-0 text-basalt-muted-foreground",
+            compact ? "size-3.5" : "size-4",
+          )}
           strokeWidth={1.5}
           aria-label="引用"
         />
