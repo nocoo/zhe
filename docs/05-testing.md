@@ -232,20 +232,13 @@ bun run test:e2e:pw:ui   # Playwright UI 模式（调试）
 
 #### TypeScript 检查
 
-**`scripts/typecheck.sh`**：
+`package.json` 的 `typecheck` 脚本直接执行：
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-# 确保 .next/types 存在（Next.js 路由类型）
-if [ ! -d ".next/types" ]; then
-  echo "⚠️  .next/types not found — running next build to generate route types..."
-  bun run build --no-lint
-fi
-
-exec bun x tsc --noEmit
+bunx next typegen && bun check --no-script
 ```
+
+`bunx next typegen` 生成 `.next/types/` 路由类型声明，随后使用 Bun 原生 `bun check --no-script` 执行类型检查（与 `.github/workflows/quality-slots.yml` 的 `S1: Types` 保持一致）。
 
 #### Biome 配置
 
