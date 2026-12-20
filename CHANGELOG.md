@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.9] - 2026-12-20
+
+### Changed
+- Bump `next` from `16.5.1` to `16.5.3` (#1176)
+- Replace macOS-only `scripts/typecheck.sh` with `bunx next typegen && bun check --no-script`
+
 ## [v2.5.8] - 2026-12-20
 
 ### Added
