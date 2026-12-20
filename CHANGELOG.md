@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.8] - 2026-12-20
+
+### Added
+- Compact nested x link and quote cards
+
 ## [v2.5.7] - 2026-12-20
 
 ### Added
