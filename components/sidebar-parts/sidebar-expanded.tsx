@@ -2,13 +2,15 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@nocoo/basalt/components/avatar";
 import { Badge } from "@nocoo/basalt/components/badge";
-import { Button } from "@nocoo/basalt/components/button";
 import {
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
   SidebarItem,
   SidebarNav,
   SidebarSearch,
   SidebarUser,
+  useSidebar as useBasaltSidebar,
 } from "@nocoo/basalt/components/sidebar";
 import { Plus } from "@nocoo/basalt/icons";
 import { SidebarFolderCreate } from "@/components/sidebar-folder-create";
@@ -16,7 +18,6 @@ import { SidebarFolderItem } from "@/components/sidebar-folder-item";
 import type { buildLinkCounts } from "@/models/links";
 import type { Folder } from "@/models/types";
 import type { useFoldersViewModel } from "@/viewmodels/useFoldersViewModel";
-import { CollapsibleNavGroup } from "./collapsible-nav-group";
 import {
   FOLDER_NAV_ITEMS,
   isStaticNavActive,
@@ -24,7 +25,6 @@ import {
   OTHER_NAV_GROUPS,
   PRE_LINK_NAV_GROUPS,
 } from "./nav-config";
-import { NavRowCount } from "./nav-row";
 
 type FoldersVm = ReturnType<typeof useFoldersViewModel>;
 type LinkCounts = ReturnType<typeof buildLinkCounts>;
@@ -40,6 +40,7 @@ interface SidebarExpandedProps {
   groupOpen: Record<string, boolean>;
   toggleGroup: (label: string) => void;
   openSearch: () => void;
+  onExpandForCreate: () => void;
 }
 
 function isFolderNavActive(currentFolder: string | null | "__other__", folderParam: string | null) {
@@ -58,7 +59,7 @@ function StaticNavGroupBlock({
   toggleGroup: (label: string) => void;
 }) {
   return (
-    <CollapsibleNavGroup
+    <SidebarGroup
       label={group.label}
       open={groupOpen[group.label] ?? true}
       onOpenChange={() => toggleGroup(group.label)}
@@ -68,17 +69,19 @@ function StaticNavGroupBlock({
           key={item.href}
           href={item.href}
           active={isStaticNavActive(pathname, item.href)}
-        >
-          <item.icon className="size-4" strokeWidth={1.5} aria-hidden />
-          <span className="min-w-0 flex-1 truncate text-left">{item.title}</span>
-          {item.badge && (
-            <Badge className="shrink-0 px-basalt-space-md py-basalt-space-xs text-basalt-sm font-medium leading-basalt-tight text-basalt-muted-foreground">
-              {item.badge}
-            </Badge>
-          )}
-        </SidebarItem>
+          icon={<item.icon className="size-4" strokeWidth={1.5} aria-hidden />}
+          label={item.title}
+          tooltip={item.badge ? `${item.title} · ${item.badge}` : undefined}
+          badge={
+            item.badge ? (
+              <Badge className="shrink-0 px-basalt-space-md py-basalt-space-xs text-basalt-sm font-medium leading-basalt-tight text-basalt-muted-foreground">
+                {item.badge}
+              </Badge>
+            ) : undefined
+          }
+        />
       ))}
-    </CollapsibleNavGroup>
+    </SidebarGroup>
   );
 }
 
@@ -89,6 +92,8 @@ function LinkManagementGroup({
   linkCounts,
   groupOpen,
   toggleGroup,
+  railCollapsed,
+  onExpandForCreate,
 }: {
   currentFolder: string | null | "__other__";
   folders: Folder[];
@@ -96,25 +101,24 @@ function LinkManagementGroup({
   linkCounts: LinkCounts;
   groupOpen: Record<string, boolean>;
   toggleGroup: (label: string) => void;
+  railCollapsed: boolean;
+  onExpandForCreate: () => void;
 }) {
   return (
-    <CollapsibleNavGroup
+    <SidebarGroup
       label="链接管理"
       open={groupOpen.链接管理 ?? true}
       onOpenChange={() => toggleGroup("链接管理")}
-      trailing={
-        <Button
-          variant="ghost"
-          size={null}
+      action={
+        <SidebarGroupAction
           aria-label="新建文件夹"
           onClick={(event) => {
             event.stopPropagation();
             foldersVm.setIsCreating(true);
           }}
-          className="size-5 shrink-0 rounded-basalt-sm text-basalt-muted-foreground hover:text-basalt-foreground"
         >
           <Plus className="size-4" strokeWidth={1.5} aria-hidden />
-        </Button>
+        </SidebarGroupAction>
       }
     >
       {FOLDER_NAV_ITEMS.map((item) => (
@@ -122,14 +126,19 @@ function LinkManagementGroup({
           key={item.title}
           href={item.href}
           active={isFolderNavActive(currentFolder, item.folderParam)}
-        >
-          <item.icon className="size-4" strokeWidth={1.5} aria-hidden />
-          <span className="min-w-0 flex-1 truncate text-left">{item.title}</span>
-          <NavRowCount>
-            {item.folderParam === null ? linkCounts.total : linkCounts.uncategorized}
-          </NavRowCount>
-        </SidebarItem>
+          icon={<item.icon className="size-4" strokeWidth={1.5} aria-hidden />}
+          label={item.title}
+          count={item.folderParam === null ? linkCounts.total : linkCounts.uncategorized}
+        />
       ))}
+
+      {railCollapsed && (
+        <SidebarItem
+          icon={<Plus className="size-4" strokeWidth={1.5} aria-hidden />}
+          label="新建文件夹"
+          onClick={onExpandForCreate}
+        />
+      )}
 
       {folders.map((folder) => (
         <SidebarFolderItem
@@ -145,13 +154,13 @@ function LinkManagementGroup({
         />
       ))}
 
-      {foldersVm.isCreating && (
+      {!railCollapsed && foldersVm.isCreating && (
         <SidebarFolderCreate
           onCreate={foldersVm.handleCreateFolder}
           onCancel={() => foldersVm.setIsCreating(false)}
         />
       )}
-    </CollapsibleNavGroup>
+    </SidebarGroup>
   );
 }
 
@@ -166,12 +175,18 @@ export function SidebarExpanded({
   groupOpen,
   toggleGroup,
   openSearch,
+  onExpandForCreate,
 }: SidebarExpandedProps) {
+  const { railCollapsed } = useBasaltSidebar();
   return (
     <>
       <SidebarNav>
-        <SidebarSearch shortcut="⌘K" onClick={openSearch}>
-          搜索收藏与记录…
+        <SidebarSearch
+          shortcut="⌘K"
+          onClick={openSearch}
+          aria-label={railCollapsed ? "打开搜索" : undefined}
+        >
+          {railCollapsed ? "打开搜索" : "搜索收藏与记录…"}
         </SidebarSearch>
         {PRE_LINK_NAV_GROUPS.map((group) => (
           <StaticNavGroupBlock
@@ -190,6 +205,8 @@ export function SidebarExpanded({
           linkCounts={linkCounts}
           groupOpen={groupOpen}
           toggleGroup={toggleGroup}
+          railCollapsed={railCollapsed}
+          onExpandForCreate={onExpandForCreate}
         />
 
         {OTHER_NAV_GROUPS.map((group) => (

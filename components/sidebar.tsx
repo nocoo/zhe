@@ -8,7 +8,6 @@ import { useSidebar } from "@/components/sidebar-context";
 import { useDashboardState } from "@/contexts/dashboard-service";
 import { buildLinkCounts } from "@/models/links";
 import { useFoldersViewModel } from "@/viewmodels/useFoldersViewModel";
-import { SidebarCollapsed } from "./sidebar-parts/sidebar-collapsed";
 import { SidebarExpanded } from "./sidebar-parts/sidebar-expanded";
 import { SidebarMarkHeader } from "./sidebar-parts/sidebar-mark-header";
 
@@ -22,8 +21,7 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ user, signOutAction }: SidebarProps) {
-  const { collapsed: desktopCollapsed, toggle, isMobile } = useSidebar();
-  const collapsed = isMobile ? false : desktopCollapsed;
+  const { toggle, isMobile } = useSidebar();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentFolder =
@@ -50,35 +48,24 @@ export function Sidebar({ user, signOutAction }: SidebarProps) {
   );
 
   return (
-    <BasaltSidebar collapsed={collapsed}>
+    <BasaltSidebar>
       <SidebarMarkHeader onToggle={toggle} isMobile={isMobile} />
-      {collapsed ? (
-        <SidebarCollapsed
-          pathname={pathname}
-          currentFolder={currentFolder}
-          user={user}
-          folders={foldersVm.folders}
-          linkCounts={linkCounts}
-          openSearch={openSearch}
-          onCreateFolder={() => {
-            foldersVm.setIsCreating(true);
-            toggle();
-          }}
-        />
-      ) : (
-        <SidebarExpanded
-          pathname={pathname}
-          currentFolder={currentFolder}
-          user={user}
-          signOutAction={signOutAction}
-          folders={foldersVm.folders}
-          foldersVm={foldersVm}
-          linkCounts={linkCounts}
-          groupOpen={groupOpen}
-          toggleGroup={toggleGroup}
-          openSearch={openSearch}
-        />
-      )}
+      <SidebarExpanded
+        pathname={pathname}
+        currentFolder={currentFolder}
+        user={user}
+        signOutAction={signOutAction}
+        folders={foldersVm.folders}
+        foldersVm={foldersVm}
+        linkCounts={linkCounts}
+        groupOpen={groupOpen}
+        toggleGroup={toggleGroup}
+        openSearch={openSearch}
+        onExpandForCreate={() => {
+          foldersVm.setIsCreating(true);
+          toggle();
+        }}
+      />
     </BasaltSidebar>
   );
 }
