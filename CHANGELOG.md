@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.7] - 2026-12-20
+
+### Added
+- Unify compact card density across site
+- Compact x feed card layout
+
 ## [v2.5.6] - 2026-12-20
 
 ### Changed
