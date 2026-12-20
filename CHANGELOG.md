@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.6] - 2026-12-20
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `3.7.0` and unify sidebar controls (`SidebarItem`, `SidebarGroup`, `SidebarGroupAction`).
+
+### Fixed
+
+- Sort `readdir` entries in eagle test.
+
 ## [v2.5.5] - 2026-12-19
 
 ### Changed
