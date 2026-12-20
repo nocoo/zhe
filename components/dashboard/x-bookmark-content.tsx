@@ -50,8 +50,10 @@ export function XSourceBadge({
     <span
       title="来源：X"
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-basalt-widget bg-basalt-foreground text-basalt-background",
-        compact ? "p-1.5" : "px-2 py-1.5",
+        "inline-flex shrink-0 items-center",
+        compact
+          ? "text-basalt-muted-foreground/70"
+          : "gap-1.5 rounded-basalt-widget bg-basalt-foreground px-2 py-1.5 text-basalt-background",
       )}
     >
       <XIcon className="size-3.5" />
@@ -76,6 +78,20 @@ export function XSourceBadge({
   );
 }
 
+function stripTrailingMediaTco(text: string): string {
+  return text.replace(/(?:\s+https?:\/\/t\.co\/[\w-]+)+$/u, "").trimEnd();
+}
+
+function formatArchiveSummary(media: XMedia): string | null {
+  if (media.type === "PHOTO" || !media.size) return null;
+  const parts = ["已归档"];
+  if (media.resolution || (media.width && media.height)) {
+    parts.push(media.resolution || videoResolution(media.width ?? 0, media.height ?? 0));
+  }
+  parts.push(videoFileSize(media.size));
+  return parts.join(" · ");
+}
+
 function PostText({ text, compact = false }: { text: string; compact?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const collapsible = text.length > 600;
@@ -83,8 +99,8 @@ function PostText({ text, compact = false }: { text: string; compact?: boolean }
     <div>
       <p
         className={cn(
-          "whitespace-pre-wrap break-words text-sm text-basalt-foreground",
-          compact ? "line-clamp-3 leading-5" : "leading-6",
+          "whitespace-pre-wrap break-words text-basalt-foreground",
+          compact ? "line-clamp-3 text-[13px] leading-5" : "text-sm leading-6",
           !compact && collapsible && !expanded && "line-clamp-6",
         )}
       >
@@ -136,6 +152,16 @@ function PostMedia({
   // Stored dimensions include manual corrections. Older captures default to
   // landscape without loading a player or probing media metadata.
   const aspectRatio = media.width && media.height ? `${media.width}/${media.height}` : "16/9";
+  const archiveLabel = compact ? formatArchiveSummary(media) : null;
+  const archiveBadge = archiveLabel ? (
+    <span
+      data-testid="x-media-archive-badge"
+      className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2 py-0.5 text-[10px] font-medium leading-4 text-white/95 backdrop-blur-sm tabular-nums"
+    >
+      <span className="size-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+      {archiveLabel}
+    </span>
+  ) : null;
   const mediaBadge = (
     <span
       data-testid="x-media-type-badge"
@@ -204,6 +230,7 @@ function PostMedia({
           </span>
         </span>
         {mediaBadge}
+        {archiveBadge}
       </Button>
     );
   if (media.type !== "PHOTO")
@@ -230,6 +257,7 @@ function PostMedia({
           <track kind="captions" />
         </video>
         {mediaBadge}
+        {archiveBadge}
       </div>
     );
   return (
@@ -424,6 +452,8 @@ export function XBookmarkContent({
   const tweet = bookmark.tweet;
   if (!tweet) return null;
   const { text, links } = getXPostPresentation(tweet);
+  const displayText =
+    compact && tweet.media.length > 0 && links.length === 0 ? stripTrailingMediaTco(text) : text;
   const standaloneLink = !text && links.length === 1;
   const authorTitle = `${tweet.author.name} (@${tweet.author.username})`;
   const display = linkPresentation({
@@ -436,6 +466,8 @@ export function XBookmarkContent({
   const rawHeadline = originalTitle?.trim();
   const headline = rawHeadline && rawHeadline !== authorTitle ? rawHeadline : null;
   const date = formatTweetDate(tweet.created_at);
+  const showArchiveRows =
+    !compact && tweet.media.some((media) => media.type !== "PHOTO" && media.size);
   const metrics = [
     { icon: Heart, label: "喜欢", count: tweet.metrics.like_count },
     { icon: Repeat2, label: "转帖", count: tweet.metrics.retweet_count },
@@ -444,7 +476,7 @@ export function XBookmarkContent({
   ];
   return (
     <LayerCard.Body
-      className={compact ? "space-y-2.5 p-3" : "space-y-3 p-5"}
+      className={compact ? "space-y-2 p-2.5" : "space-y-3 p-5"}
       data-testid="x-bookmark-content"
     >
       {title?.trim() && (
@@ -453,7 +485,7 @@ export function XBookmarkContent({
         </div>
       )}
       <div className={cn("flex items-center", compact ? "gap-2" : "gap-2.5")}>
-        <Avatar className={cn("shrink-0 ring-1 ring-basalt-border/60", compact && "size-7")}>
+        <Avatar className={cn("shrink-0 ring-1 ring-basalt-border/60", compact && "size-6")}>
           <AvatarImage
             src={tweet.author.profile_image_url}
             alt={tweet.author.name}
@@ -461,60 +493,79 @@ export function XBookmarkContent({
           />
           <AvatarFallback>{tweet.author.name.slice(0, 1) || "X"}</AvatarFallback>
         </Avatar>
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="flex items-center gap-1.5">
+        {compact ? (
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
             <a
               href={`https://x.com/${tweet.author.username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-w-0 truncate text-sm font-semibold hover:underline"
+              className="max-w-[55%] shrink-0 truncate text-xs font-semibold hover:underline"
             >
               {tweet.author.name}
             </a>
             {tweet.author.is_verified && (
               <BadgeCheck
-                className="size-3.5 shrink-0 text-basalt-muted-foreground"
+                className="size-3 shrink-0 text-basalt-muted-foreground"
                 strokeWidth={1.5}
                 aria-label="认证账号"
               />
             )}
+            <span className="min-w-0 truncate text-[11px] text-basalt-muted-foreground">
+              @{tweet.author.username}
+            </span>
           </div>
-          <div className="flex min-w-0 items-center gap-1.5 text-xs text-basalt-muted-foreground">
-            <span className="truncate">@{tweet.author.username}</span>
-            {!compact && (
-              <>
-                <span aria-hidden>·</span>
-                <time dateTime={tweet.created_at} title={date} className="shrink-0">
-                  {date.split(" ")[0]}
-                </time>
-              </>
-            )}
+        ) : (
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex items-center gap-1.5">
+              <a
+                href={`https://x.com/${tweet.author.username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-w-0 truncate text-sm font-semibold hover:underline"
+              >
+                {tweet.author.name}
+              </a>
+              {tweet.author.is_verified && (
+                <BadgeCheck
+                  className="size-3.5 shrink-0 text-basalt-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-label="认证账号"
+                />
+              )}
+            </div>
+            <div className="flex min-w-0 items-center gap-1.5 text-xs text-basalt-muted-foreground">
+              <span className="truncate">@{tweet.author.username}</span>
+              <span aria-hidden>·</span>
+              <time dateTime={tweet.created_at} title={date} className="shrink-0">
+                {date.split(" ")[0]}
+              </time>
+            </div>
           </div>
-        </div>
+        )}
         <XSourceBadge type={getXContentTypes(tweet)[0] ?? "text"} compact={compact} />
       </div>
       <CardText text={display.note} code />
-      {text && <PostText key={tweet.id} text={text} compact={compact} />}
+      {displayText && <PostText key={tweet.id} text={displayText} compact={compact} />}
       <MediaGrid media={tweet.media} compact={compact} />
-      {(tweet.media.some((media) => media.type !== "PHOTO" && media.size) ||
-        bookmark.mediaErrors?.length) && (
+      {(showArchiveRows || bookmark.mediaErrors?.length) && (
         <div
           className="space-y-1.5 text-xs leading-5 text-basalt-muted-foreground"
           data-testid="x-video-archive-info"
         >
-          {tweet.media
-            .filter((media) => media.type !== "PHOTO" && media.size)
-            .map((media) => (
-              <p key={media.id} className="flex flex-wrap items-center gap-x-2 tabular-nums">
-                <span>已归档</span>
-                {media.resolution || (media.width && media.height) ? (
-                  <span>
-                    {media.resolution || videoResolution(media.width ?? 0, media.height ?? 0)}
-                  </span>
-                ) : null}
-                <span>{videoFileSize(media.size ?? 0)}</span>
-              </p>
-            ))}
+          {showArchiveRows &&
+            tweet.media
+              .filter((media) => media.type !== "PHOTO" && media.size)
+              .map((media) => (
+                <p key={media.id} className="flex flex-wrap items-center gap-x-2 tabular-nums">
+                  <span>已归档</span>
+                  {media.resolution || (media.width && media.height) ? (
+                    <span>
+                      {media.resolution || videoResolution(media.width ?? 0, media.height ?? 0)}
+                    </span>
+                  ) : null}
+                  <span>{videoFileSize(media.size ?? 0)}</span>
+                </p>
+              ))}
           {bookmark.mediaErrors?.map((error) => (
             <p key={error.mediaId} className="break-words text-basalt-warning" role="status">
               {xMediaFailureMessage(error.code, error.attempts, error.type)}

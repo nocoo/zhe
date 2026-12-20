@@ -157,4 +157,40 @@ describe("XMediaLightbox", () => {
     expect(player).toHaveAttribute("controls");
     expect(player).toHaveAttribute("autoplay");
   });
+
+  it("renders compact video archive metadata as a poster overlay and strips trailing t.co links", () => {
+    const video: XMedia = {
+      id: "v-archive",
+      type: "VIDEO",
+      url: "https://s.zhe.to/v1.mp4",
+      thumbnail_url: "https://s.zhe.to/v1.jpg",
+      width: 1280,
+      height: 720,
+      duration: 52,
+      size: 14_200_000,
+    };
+    const bookmark = makeBookmark([video]);
+    if (bookmark.tweet) {
+      bookmark.tweet.text = "这些台词听起来很震撼 #中国 https://t.co/2xxEaptgOo";
+    }
+    const { rerender } = render(<XBookmarkContent bookmark={bookmark} compact />);
+
+    expect(screen.getByTestId("x-media-archive-badge")).toHaveTextContent(
+      "已归档 · 720p · 14.2 MB",
+    );
+    expect(screen.queryByTestId("x-video-archive-info")).toBeNull();
+    expect(screen.getByText("这些台词听起来很震撼 #中国")).toBeInTheDocument();
+    expect(screen.queryByText(/t\.co\/2xxEaptgOo/)).toBeNull();
+
+    rerender(
+      <XBookmarkContent
+        bookmark={{
+          ...bookmark,
+          mediaErrors: [{ mediaId: "v-err", code: "download_failed", attempts: [], type: "VIDEO" }],
+        }}
+        compact
+      />,
+    );
+    expect(screen.getByTestId("x-video-archive-info")).toHaveTextContent("媒体下载中断");
+  });
 });

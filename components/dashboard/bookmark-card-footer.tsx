@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@nocoo/basalt/components/tooltip";
 import { FolderOpen } from "@nocoo/basalt/icons";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { cn, copyToClipboard, formatRelativeTime } from "@/lib/utils";
 import type { BookmarkAction } from "@/models/bookmark-actions";
 import { getTagStyles } from "@/models/tags";
@@ -23,6 +23,8 @@ export function BookmarkCardFooter({
   actions,
   triggerRef,
   compact = false,
+  dense = false,
+  meta,
   showClassification = true,
 }: {
   link: Link;
@@ -31,6 +33,8 @@ export function BookmarkCardFooter({
   actions: BookmarkAction[];
   triggerRef: Ref<HTMLButtonElement>;
   compact?: boolean;
+  dense?: boolean;
+  meta?: ReactNode;
   showClassification?: boolean;
 }) {
   const date = new Date(link.createdAt);
@@ -90,32 +94,39 @@ export function BookmarkCardFooter({
       )}
       <div
         className={cn(
-          "flex min-h-10 shrink-0 items-center justify-between gap-basalt-space-lg border-t border-basalt-border/60 px-basalt-card-sm py-basalt-space-sm",
+          "flex shrink-0 items-center justify-between gap-basalt-space-lg border-t border-basalt-border/60",
+          dense ? "min-h-8 px-2.5 py-1" : "min-h-10 px-basalt-card-sm py-basalt-space-sm",
           compact && "sm:border-t-0",
         )}
         data-bookmark-action-row
       >
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="-ml-basalt-space-lg min-w-0 px-basalt-space-lg text-basalt-xs font-normal tabular-nums text-basalt-muted-foreground [@media(pointer:coarse)]:min-h-11"
-                aria-label="复制收藏时间"
-                onClick={async () => {
-                  if (await copyToClipboard(timestamp)) toast.success("已复制收藏时间");
-                  else toast.danger("复制失败，请重试");
-                }}
-              >
-                <time dateTime={date.toISOString()} suppressHydrationWarning>
-                  {formatRelativeTime(date.toISOString())}
-                </time>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>收藏于 {timestamp} · 点击复制</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <div className="flex min-w-0 items-center gap-1">
+          {meta}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={cn(
+                    "min-w-0 shrink-0 text-basalt-xs font-normal tabular-nums text-basalt-muted-foreground [@media(pointer:coarse)]:min-h-11",
+                    meta ? "h-6 px-1" : "-ml-basalt-space-lg px-basalt-space-lg",
+                  )}
+                  aria-label="复制收藏时间"
+                  onClick={async () => {
+                    if (await copyToClipboard(timestamp)) toast.success("已复制收藏时间");
+                    else toast.danger("复制失败，请重试");
+                  }}
+                >
+                  <time dateTime={date.toISOString()} suppressHydrationWarning>
+                    {formatRelativeTime(date.toISOString())}
+                  </time>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>收藏于 {timestamp} · 点击复制</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
         <BookmarkActions actions={actions} triggerRef={triggerRef} />
       </div>
     </div>

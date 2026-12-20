@@ -26,7 +26,6 @@ import { BookmarkCardDialogs } from "./bookmark-card-dialogs";
 import { BookmarkCardFooter } from "./bookmark-card-footer";
 import { GridView } from "./link-card-parts/grid-view";
 import { ListView } from "./link-card-parts/list-view";
-import { SourceLinks } from "./link-card-parts/shared-rows";
 import { XBookmarkContent, XBookmarkPending } from "./x-bookmark-content";
 
 type ViewMode = "list" | "grid" | "feed";
@@ -136,22 +135,17 @@ export const LinkCard = memo(function LinkCard({
         data-view={viewMode}
       >
         {isXFeed ? (
-          <>
-            {xBookmark?.tweet ? (
-              <XBookmarkContent
-                bookmark={xBookmark}
-                note={link.note}
-                title={link.title}
-                originalTitle={link.metaTitle}
-                compact
-              />
-            ) : (
-              <XBookmarkPending link={link} compact />
-            )}
-            <div className="px-3 pb-2">
-              <SourceLinks link={link} shortUrl={vm.shortUrl} />
-            </div>
-          </>
+          xBookmark?.tweet ? (
+            <XBookmarkContent
+              bookmark={xBookmark}
+              note={link.note}
+              title={link.title}
+              originalTitle={link.metaTitle}
+              compact
+            />
+          ) : (
+            <XBookmarkPending link={link} compact />
+          )
         ) : viewMode === "grid" ? (
           <GridView {...preview} />
         ) : (
@@ -159,7 +153,37 @@ export const LinkCard = memo(function LinkCard({
         )}
         <BookmarkCardFooter
           compact={viewMode === "list"}
+          dense={isXFeed}
           showClassification={!isXFeed}
+          meta={
+            isXFeed ? (
+              <span
+                className="inline-flex min-w-0 items-center gap-1 text-basalt-xs text-basalt-muted-foreground"
+                data-bookmark-links
+              >
+                <a
+                  href={vm.shortUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-0 truncate font-mono text-[11px] hover:text-basalt-foreground"
+                  title={vm.shortUrl}
+                >
+                  /{link.slug}
+                </a>
+                {link.expiresAt && (
+                  <span
+                    className="shrink-0 text-basalt-warning"
+                    title={new Date(link.expiresAt).toLocaleString("zh-CN")}
+                  >
+                    限时
+                  </span>
+                )}
+                <span aria-hidden className="text-basalt-muted-foreground/60">
+                  ·
+                </span>
+              </span>
+            ) : undefined
+          }
           link={link}
           folder={folderName}
           tags={cardTags}
