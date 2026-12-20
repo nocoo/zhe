@@ -30,14 +30,14 @@ function BookmarkFooterBones({
       )}
     >
       {showClassification && (
-        <div className="flex h-9 flex-1 items-center gap-basalt-space-lg px-basalt-card-sm">
+        <div className="flex h-7 flex-1 items-center gap-basalt-space-lg px-2.5">
           <Bone className="h-3 w-16" />
           <Bone className="h-4 w-16" />
         </div>
       )}
       <div
         className={cn(
-          "flex min-h-10 items-center gap-basalt-space-sm border-t border-basalt-border/60 px-basalt-card-sm py-basalt-space-sm",
+          "flex min-h-8 items-center gap-basalt-space-sm border-t border-basalt-border/60 px-2.5 py-1",
           compact && "sm:border-t-0",
         )}
       >
@@ -81,12 +81,11 @@ export function CardListSkeleton({
               rowHeightClass,
             )}
           >
-            <div className="flex min-h-24 items-center gap-basalt-layout-sm px-basalt-card-sm py-basalt-space-lg">
-              <Bone className="hidden h-20 w-28 sm:block" />
-              <div className="flex-1 space-y-2">
+            <div className="flex min-h-20 items-center gap-3 p-2.5">
+              <Bone className="hidden h-16 w-24 sm:block" />
+              <div className="flex-1 space-y-1.5">
                 <Bone className="h-4 w-2/3" />
-                <Bone className="h-3 w-1/3" />
-                <Bone className="h-5 w-full" />
+                <Bone className="h-4 w-full" />
               </div>
             </div>
             <BookmarkFooterBones compact />
@@ -234,7 +233,7 @@ export function CardGridSkeleton({
       className={cn(
         "overflow-hidden rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card animate-pulse motion-reduce:animate-none",
         variant !== "idea" && BOOKMARK_CARD_CLASS,
-        variant !== "idea" && variant !== "x" && "h-96",
+        variant !== "idea" && variant !== "x" && "h-80",
         aspectClass,
       )}
     >

@@ -26,6 +26,7 @@ import { BookmarkCardDialogs } from "./bookmark-card-dialogs";
 import { BookmarkCardFooter } from "./bookmark-card-footer";
 import { GridView } from "./link-card-parts/grid-view";
 import { ListView } from "./link-card-parts/list-view";
+import { ShortLinkMeta } from "./link-card-parts/shared-rows";
 import { XBookmarkContent, XBookmarkPending } from "./x-bookmark-content";
 
 type ViewMode = "list" | "grid" | "feed";
@@ -128,7 +129,7 @@ export const LinkCard = memo(function LinkCard({
       <LayerCard
         ref={vm.card}
         padding="none"
-        className={`${BOOKMARK_CARD_CLASS} ${viewMode === "list" || isXFeed ? "h-auto" : "h-96"}`}
+        className={`${BOOKMARK_CARD_CLASS} ${viewMode === "list" || isXFeed ? "h-auto" : "h-80"}`}
         data-testid="link-card"
         data-card-actions-container
         data-link-id={link.id}
@@ -153,37 +154,9 @@ export const LinkCard = memo(function LinkCard({
         )}
         <BookmarkCardFooter
           compact={viewMode === "list"}
-          dense={isXFeed}
+          dense
           showClassification={!isXFeed}
-          meta={
-            isXFeed ? (
-              <span
-                className="inline-flex min-w-0 items-center gap-1 text-basalt-xs text-basalt-muted-foreground"
-                data-bookmark-links
-              >
-                <a
-                  href={vm.shortUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-w-0 truncate font-mono text-[11px] hover:text-basalt-foreground"
-                  title={vm.shortUrl}
-                >
-                  /{link.slug}
-                </a>
-                {link.expiresAt && (
-                  <span
-                    className="shrink-0 text-basalt-warning"
-                    title={new Date(link.expiresAt).toLocaleString("zh-CN")}
-                  >
-                    限时
-                  </span>
-                )}
-                <span aria-hidden className="text-basalt-muted-foreground/60">
-                  ·
-                </span>
-              </span>
-            ) : undefined
-          }
+          meta={<ShortLinkMeta link={link} shortUrl={vm.shortUrl} />}
           link={link}
           folder={folderName}
           tags={cardTags}

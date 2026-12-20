@@ -84,7 +84,7 @@ export const IdeaCard = memo(function IdeaCard({
       padding="none"
       data-card-actions-container
       className={cn(
-        "group relative flex h-full w-full flex-col p-4 text-left transition-shadow hover:ring-basalt-border",
+        "group relative flex h-full w-full flex-col p-2.5 text-left transition-shadow hover:ring-basalt-border",
         className,
       )}
     >
@@ -102,22 +102,24 @@ export const IdeaCard = memo(function IdeaCard({
       />
 
       <div className="relative z-10 flex flex-col flex-1 pointer-events-none">
-        <h3 className="font-medium text-basalt-foreground line-clamp-1 mb-2">{displayTitle}</h3>
+        <h3 className="mb-1 line-clamp-1 text-sm font-medium text-basalt-foreground">
+          {displayTitle}
+        </h3>
 
-        <div className="mb-3 min-h-15">
+        <div className="mb-2 min-h-10">
           {idea.excerpt && (
-            <p className="line-clamp-3 wrap-anywhere text-sm leading-5 text-basalt-muted-foreground">
+            <p className="line-clamp-3 wrap-anywhere text-[13px] leading-5 text-basalt-muted-foreground">
               {idea.excerpt}
             </p>
           )}
         </div>
 
         {ideaTags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-3">
+          <div className="mb-2 flex flex-wrap gap-1">
             {ideaTags.slice(0, 3).map((tag) => {
               const styles = getTagStyles(tag.name, tag.color);
               return (
-                <Badge key={tag.id} className="max-w-full text-xs" style={styles.badge}>
+                <Badge key={tag.id} className="max-w-full py-0 text-[11px]" style={styles.badge}>
                   <span className="truncate" title={tag.name}>
                     {tag.name}
                   </span>
@@ -125,15 +127,15 @@ export const IdeaCard = memo(function IdeaCard({
               );
             })}
             {ideaTags.length > 3 && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="py-0 text-[11px]">
                 +{ideaTags.length - 3}
               </Badge>
             )}
           </div>
         )}
 
-        <div className="flex items-center justify-between mt-auto pt-2 border-t border-basalt-border/30">
-          <span className="text-xs text-basalt-muted-foreground">
+        <div className="mt-auto flex items-center justify-between border-t border-basalt-border/30 pt-1.5">
+          <span className="text-[11px] tabular-nums text-basalt-muted-foreground">
             {formatRelativeDate(idea.updatedAt)}
           </span>
           <CardActions
@@ -198,7 +200,7 @@ export const IdeaRow = memo(function IdeaRow({
       padding="none"
       data-card-actions-container
       className={cn(
-        "group relative flex w-full items-center gap-4 px-4 py-3 text-left transition-shadow hover:ring-basalt-border",
+        "group relative flex w-full items-center gap-3 px-3 py-2 text-left transition-shadow hover:ring-basalt-border",
         className,
       )}
     >
@@ -215,8 +217,8 @@ export const IdeaRow = memo(function IdeaRow({
         aria-label={`打开想法 ${displayTitle}`}
       />
 
-      <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-basalt-background pointer-events-none">
-        <TagIcon className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+      <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-basalt-background pointer-events-none">
+        <TagIcon className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
       </div>
 
       <div className="relative z-10 flex-1 min-w-0 pointer-events-none">

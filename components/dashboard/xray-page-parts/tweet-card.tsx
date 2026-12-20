@@ -27,7 +27,7 @@ import {
 
 function AuthorRow({ tweet }: { tweet: XrayTweetData }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2.5">
       <a
         href={`https://x.com/${tweet.author.username}`}
         target="_blank"
@@ -37,7 +37,7 @@ function AuthorRow({ tweet }: { tweet: XrayTweetData }) {
         <img
           src={tweet.author.profile_image_url}
           alt={tweet.author.name}
-          className="h-10 w-10 rounded-full object-cover transition-opacity hover:opacity-80 [dynamic-range-limit:standard]"
+          className="h-8 w-8 rounded-full object-cover transition-opacity hover:opacity-80 [dynamic-range-limit:standard]"
         />
       </a>
       <div className="flex-1 min-w-0">
@@ -158,7 +158,7 @@ function MetricItem({
 
 function MetricsBar({ metrics }: { metrics: XrayTweetData["metrics"] }) {
   return (
-    <div className="flex flex-wrap gap-4 text-xs text-basalt-muted-foreground">
+    <div className="flex flex-wrap gap-3 text-xs text-basalt-muted-foreground">
       <MetricItem icon={Eye} value={metrics.view_count} label="浏览" />
       <MetricItem icon={Heart} value={metrics.like_count} label="喜欢" />
       <MetricItem icon={Repeat2} value={metrics.retweet_count} label="转推" />
@@ -227,7 +227,7 @@ function MediaGrid({ media }: { media: XrayTweetMedia[] }) {
 
 export function TweetCard({ tweet, action }: { tweet: XrayTweetData; action?: React.ReactNode }) {
   return (
-    <LayerCard padding="none" className="bg-basalt-secondary p-4 space-y-3">
+    <LayerCard padding="none" className="space-y-2 bg-basalt-secondary p-3">
       <AuthorRow tweet={tweet} />
 
       <p className="text-sm whitespace-pre-wrap leading-relaxed">{tweet.text}</p>

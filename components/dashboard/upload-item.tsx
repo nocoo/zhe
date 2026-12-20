@@ -107,26 +107,26 @@ export function UploadItem({ upload, onDelete }: UploadItemProps) {
       data-testid="upload-item"
       data-card-actions-container
       padding="none"
-      className="px-4 py-3"
+      className="px-3 py-2"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3 flex-1 min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {/* File type icon */}
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-basalt-widget bg-basalt-accent">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-widget bg-basalt-accent">
             {isVideo ? (
-              <Video className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+              <Video className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
             ) : isImage ? (
-              <ImageIcon className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+              <ImageIcon className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
             ) : (
-              <FileText className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+              <FileText className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
             )}
           </div>
 
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             {/* File name */}
             <p
               data-testid="upload-file-name"
-              className="text-sm font-medium text-basalt-foreground truncate"
+              className="truncate text-sm font-medium leading-5 text-basalt-foreground"
             >
               {upload.fileName}
             </p>
@@ -136,15 +136,17 @@ export function UploadItem({ upload, onDelete }: UploadItemProps) {
               href={upload.publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-basalt-muted-foreground hover:text-basalt-foreground truncate block"
+              className="block truncate text-[11px] leading-4 text-basalt-muted-foreground hover:text-basalt-foreground"
             >
               {upload.publicUrl}
             </a>
 
             {/* Meta row */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 break-all text-xs text-basalt-muted-foreground">
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] tabular-nums text-basalt-muted-foreground">
               <span>{formatFileSize(upload.fileSize)}</span>
+              <span aria-hidden>·</span>
               <span>{upload.fileType}</span>
+              <span aria-hidden>·</span>
               <span>{formatDate(upload.createdAt)}</span>
             </div>
           </div>

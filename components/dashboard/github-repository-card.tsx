@@ -44,7 +44,7 @@ import type { EditLinkCallbacks } from "@/viewmodels/useLinksViewModel";
 import { BookmarkCardDialogs } from "./bookmark-card-dialogs";
 import { BookmarkCardFooter } from "./bookmark-card-footer";
 import { CardTitleText } from "./link-card-parts/curated-text";
-import { Description, SourceLinks } from "./link-card-parts/shared-rows";
+import { Description, ShortLinkMeta } from "./link-card-parts/shared-rows";
 import { TagBadge } from "./shared-link-components";
 
 export function GitHubReadme({ link }: { link: Link }) {
@@ -166,7 +166,7 @@ function RepositoryInfo({
   return (
     <>
       <dl
-        className="grid h-8 grid-cols-3 items-end gap-2 border-t border-basalt-border/60 pt-2"
+        className="grid h-7 grid-cols-3 items-end gap-2 border-t border-basalt-border/60 pt-1.5"
         aria-label="仓库统计"
         data-testid="github-card-metrics"
       >
@@ -310,14 +310,14 @@ export function GitHubRepositoryCard({
       <LayerCard
         ref={vm.card}
         padding="none"
-        className={`${BOOKMARK_CARD_CLASS} @container/repository h-96`}
+        className={`${BOOKMARK_CARD_CLASS} @container/repository h-80`}
         data-testid="github-repository"
         data-card-actions-container
         data-link-id={link.id}
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-          <div className="flex h-7 items-center gap-2">
-            <h2 className="min-w-0 flex-1 text-sm font-semibold leading-5">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-2.5">
+          <div className="flex h-6 items-center gap-2">
+            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold leading-5">
               <a
                 href={link.originalUrl}
                 target="_blank"
@@ -330,13 +330,12 @@ export function GitHubRepositoryCard({
             {repository?.archived && <Badge className="shrink-0 text-[11px]">已归档</Badge>}
             <span
               title="来源：GitHub"
-              className="inline-flex shrink-0 items-center rounded-basalt-widget bg-basalt-foreground p-1.5 text-basalt-background"
+              className="inline-flex shrink-0 items-center text-basalt-muted-foreground/70"
             >
               <GithubIcon className="size-3.5" strokeWidth={1.5} aria-hidden />
               <span className="sr-only">GitHub</span>
             </span>
           </div>
-          <SourceLinks link={link} shortUrl={vm.shortUrl} />
           <div className="min-h-0 flex-1" data-testid="github-card-description">
             <Description
               lines={5}
@@ -345,7 +344,7 @@ export function GitHubRepositoryCard({
             />
           </div>
           <div
-            className="flex h-6 shrink-0 items-center gap-2 overflow-hidden"
+            className="flex h-5 shrink-0 items-center gap-2 overflow-hidden"
             data-testid="github-card-tags"
           >
             {topics.slice(0, 3).map((topic) => (
@@ -372,6 +371,8 @@ export function GitHubRepositoryCard({
           />
         </div>
         <BookmarkCardFooter
+          dense
+          meta={<ShortLinkMeta link={link} shortUrl={vm.shortUrl} />}
           link={link}
           folder={folder}
           tags={assignedTags}

@@ -608,34 +608,41 @@ export function XBookmarkContent({
 export function XBookmarkPending({ link, compact = false }: { link: Link; compact?: boolean }) {
   const display = linkPresentation(link);
   return (
-    <LayerCard.Body className={compact ? "space-y-2.5 p-3" : "space-y-3 p-5"}>
+    <LayerCard.Body className={compact ? "space-y-2 p-2.5" : "space-y-3 p-5"}>
       <div className={cn("flex items-center", compact ? "gap-2" : "gap-3")}>
         <span
           className={cn(
             "flex shrink-0 items-center justify-center rounded-full border border-basalt-border/60 bg-basalt-background/60 text-basalt-muted-foreground",
-            compact ? "size-7" : "size-9",
+            compact ? "size-6" : "size-9",
           )}
         >
-          <Clock3 className="size-4" strokeWidth={1.5} aria-hidden />
+          <Clock3 className={compact ? "size-3.5" : "size-4"} strokeWidth={1.5} aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">已保存的 X 帖子</p>
-          <p className="text-xs text-basalt-muted-foreground">内容暂未补全</p>
-        </div>
+        {compact ? (
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <p className="shrink-0 text-xs font-semibold">已保存的 X 帖子</p>
+            <span className="truncate text-[11px] text-basalt-muted-foreground">待补全</span>
+          </div>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">已保存的 X 帖子</p>
+            <p className="text-xs text-basalt-muted-foreground">内容暂未补全</p>
+          </div>
+        )}
         <XSourceBadge type="pending" compact={compact} />
       </div>
       {(link.title || link.metaTitle) && (
-        <div className="text-sm font-medium">
+        <div className={compact ? "text-[13px] font-medium leading-5" : "text-sm font-medium"}>
           <CardTitleText title={display.title} original={display.originalTitle} />
         </div>
       )}
       <CardText text={display.note} code />
       <p
         className={cn(
-          "text-sm text-basalt-muted-foreground",
+          "text-basalt-muted-foreground",
           compact
-            ? "line-clamp-3 leading-5"
-            : "rounded-basalt-widget border border-dashed border-basalt-border bg-basalt-background/40 p-4 leading-6",
+            ? "line-clamp-2 text-xs leading-5"
+            : "rounded-basalt-widget border border-dashed border-basalt-border bg-basalt-background/40 p-4 text-sm leading-6",
         )}
       >
         {link.metaDescription || "帖子内容尚未补全，可以先打开原帖查看。"}

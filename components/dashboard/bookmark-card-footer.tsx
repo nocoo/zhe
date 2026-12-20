@@ -57,7 +57,10 @@ export function BookmarkCardFooter({
     >
       {showClassification && (
         <div
-          className="flex h-9 min-w-0 flex-1 items-center gap-basalt-space-lg px-basalt-card-sm"
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-basalt-space-lg",
+            dense ? "h-7 px-2.5" : "h-9 px-basalt-card-sm",
+          )}
           data-bookmark-classification
         >
           <span

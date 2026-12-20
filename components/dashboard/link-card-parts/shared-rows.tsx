@@ -100,27 +100,17 @@ export function TitleRow({
   );
 }
 
-export function SourceLinks({ link, shortUrl }: { link: Link; shortUrl: string }) {
+export function ShortLinkMeta({ link, shortUrl }: { link: Link; shortUrl: string }) {
   return (
-    <div
-      className="flex h-5 min-w-0 items-center gap-basalt-space-lg text-basalt-xs text-basalt-muted-foreground"
+    <span
+      className="inline-flex min-w-0 items-center gap-1 text-basalt-xs text-basalt-muted-foreground"
       data-bookmark-links
     >
-      <a
-        href={link.originalUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="min-w-0 truncate hover:text-basalt-foreground"
-        title={link.originalUrl}
-      >
-        {new URL(link.originalUrl).hostname}
-      </a>
-      <span aria-hidden>·</span>
       <a
         href={shortUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="min-w-0 truncate hover:text-basalt-foreground"
+        className="min-w-0 truncate font-mono text-[11px] hover:text-basalt-foreground"
         title={shortUrl}
       >
         /{link.slug}
@@ -133,7 +123,10 @@ export function SourceLinks({ link, shortUrl }: { link: Link; shortUrl: string }
           限时
         </span>
       )}
-    </div>
+      <span aria-hidden className="text-basalt-muted-foreground/60">
+        ·
+      </span>
+    </span>
   );
 }
 

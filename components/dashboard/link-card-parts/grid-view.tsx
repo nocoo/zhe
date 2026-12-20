@@ -4,7 +4,7 @@ import { Button } from "@nocoo/basalt/components/button";
 import { ImageIcon } from "@nocoo/basalt/icons";
 import Image from "next/image";
 import { XIcon } from "@/components/x-icon";
-import { Description, type LinkPreviewProps, SourceLinks, TitleRow } from "./shared-rows";
+import { Description, type LinkPreviewProps, TitleRow } from "./shared-rows";
 
 export function GridView(props: LinkPreviewProps) {
   const image = props.screenshotUrl || props.faviconUrl;
@@ -43,10 +43,9 @@ export function GridView(props: LinkPreviewProps) {
           {preview}
         </a>
       )}
-      <div className="shrink-0 space-y-basalt-space-sm p-basalt-card-sm">
+      <div className="shrink-0 space-y-1.5 p-2.5">
         <TitleRow {...props} />
-        <SourceLinks link={props.link} shortUrl={props.shortUrl} />
-        <div className="h-11">
+        <div className="h-10">
           <Description link={props.link} fill />
         </div>
       </div>
