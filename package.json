@@ -82,7 +82,6 @@
   "overrides": {
     "@babel/core": "^7.29.6",
     "css-what": ">=8.1.0",
-    "domutils": ">=4.1.0",
     "es-toolkit": ">=1.53.1",
     "esbuild": ">=0.28.1",
     "fast-xml-builder": ">=1.1.7",
