@@ -24,7 +24,7 @@ Docs: [README](README.md) · [Docs Index](docs/README.md) · [Architecture](docs
 
 ## Quality Exceptions
 
-Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), `base-ci v2026.28` `bun-check` / `bun-lint-fmt` / `bun-test`, invoked by [pipeline.yml](.github/workflows/pipeline.yml), `quality / Z1: Gate` required on `main`).
+Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), `base-ci v2026.29` `bun-check` / `bun-lint-fmt` / `bun-test`, invoked by [pipeline.yml](.github/workflows/pipeline.yml), `quality / Z1: Gate` required on `main`).
 
 - `L1`: `lcov_gate.ts` enforces aggregate `>=90%` lines/functions + `source-globs` unimported check (web logic excl. views/shells/editor VM + type-only `models/ai-github-analysis.ts`; CLI excl. `src/index.ts`, `src/commands/**`; Worker excl. `local-resources.ts`).
 - `Bun LCOV / lint gaps`: `bun test --coverage` emits no `BRF`/`BRH` branch records (branches `N/A`), ignores `/* v8 ignore */`, and omits unimported files (caught by `source-globs`); `bun lint` omits Biome's `css/*`, `html/*`, `performance/noDelete`, and `security/noSecrets` (covered by G1 `gitleaks`).
