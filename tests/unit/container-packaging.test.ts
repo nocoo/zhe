@@ -81,7 +81,7 @@ describe("production container packaging", () => {
     ]);
     expect(dockerfile).toContain("COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun");
     expect(dockerfile).toContain(
-      "COPY package.json bun.lock ./\nRUN bun install --frozen-lockfile",
+      "COPY package.json bun.lock ./\nCOPY patches ./patches\nRUN bun install --frozen-lockfile",
     );
     expect(dockerfile).toContain("COPY --from=deps /app/node_modules ./node_modules");
     expect(dockerfile).toContain("COPY . .");
