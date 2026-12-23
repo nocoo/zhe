@@ -82,6 +82,7 @@
   "overrides": {
     "@babel/core": "^7.29.6",
     "css-what": ">=8.1.0",
+    "es-toolkit": ">=1.53.1",
     "esbuild": ">=0.28.1",
     "fast-xml-builder": ">=1.1.7",
     "fast-xml-parser": ">=5.5.7",
@@ -98,12 +99,16 @@
     "vite": "8.4.2",
     "ws": "^8.23.0",
     "nanoid": "^6.0.2",
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.1.8",
     "source-map-js": "1.2.2",
     "@ai-sdk/anthropic": "4.0.110",
     "@ai-sdk/openai": "4.0.125",
     "@ai-sdk/provider": "4.0.39",
     "ai": "7.0.183",
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "domutils": ">=4.1.2"
+  },
+  "patchedDependencies": {
+    "domutils@4.1.2": "patches/domutils@4.1.2.patch"
   }
 }

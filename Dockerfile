@@ -8,6 +8,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY package.json bun.lock ./
+COPY patches ./patches
 RUN bun install --frozen-lockfile
 
 FROM base AS builder
