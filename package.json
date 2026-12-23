@@ -105,6 +105,10 @@
     "@ai-sdk/openai": "4.0.125",
     "@ai-sdk/provider": "4.0.39",
     "ai": "7.0.183",
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "domutils": ">=4.1.2"
+  },
+  "patchedDependencies": {
+    "domutils@4.1.2": "patches/domutils@4.1.2.patch"
   }
 }
