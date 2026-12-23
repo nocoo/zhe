@@ -22,6 +22,8 @@ const scriptFiles = ["environment-mode", "local-client-script", "provider-fixtur
 const allowlist = [
   "package.json",
   "bun.lock",
+  "patches/",
+  "patches/**",
   "next.config.ts",
   "tsconfig.json",
   "postcss.config.mjs",
