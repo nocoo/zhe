@@ -1,6 +1,8 @@
 "use client";
 
 import { LayerCard } from "@nocoo/basalt";
+import { Button } from "@nocoo/basalt/components/button";
+import { Textarea } from "@nocoo/basalt/components/textarea";
 import { X } from "@nocoo/basalt/icons";
 import { MarkdownPreview } from "@/components/markdown-preview";
 
@@ -23,11 +25,11 @@ export function EditorSplit({
           <span className="text-xs font-medium text-basalt-muted-foreground">编辑</span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
-          <textarea
+          <Textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="在这里写下您的想法... (支持 Markdown)"
-            className="h-full min-h-80 w-full resize-none border-0 bg-transparent px-4 py-3 font-mono text-sm leading-relaxed focus:outline-hidden placeholder:text-basalt-muted-foreground/50"
+            className="h-full min-h-80 w-full resize-none border-0 bg-transparent px-4 py-3 font-mono text-sm leading-relaxed shadow-none focus-visible:ring-0"
             spellCheck
           />
         </div>
@@ -54,9 +56,15 @@ export function ErrorToast({ error, onClear }: { error: string; onClear: () => v
   return (
     <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
       <span className="text-sm">{error}</span>
-      <button type="button" onClick={onClear}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={onClear}
+        aria-label="关闭错误提示"
+        className="text-inherit hover:bg-transparent hover:text-inherit hover:opacity-80"
+      >
         <X className="h-4 w-4" />
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,6 +1,14 @@
 "use client";
 
 import { Button } from "@nocoo/basalt/components/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@nocoo/basalt/components/table";
 import { Copy } from "@nocoo/basalt/icons";
 import type { OpenApiSpec } from "@/models/webhook";
 
@@ -10,25 +18,25 @@ export function MethodsTable({ spec }: { spec: OpenApiSpec }) {
   return (
     <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">支持的方法</p>
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="border-b border-basalt-border/50 text-left text-basalt-muted-foreground">
-            <th className="pb-2 pr-3 font-medium">方法</th>
-            <th className="pb-2 font-medium">说明</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table density="compact" className="text-xs">
+        <TableHeader>
+          <TableRow>
+            <TableHead>方法</TableHead>
+            <TableHead>说明</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {(["head", "get", "post"] as const).map((method) => {
             const op = spec.paths["/"][method];
             return (
-              <tr key={method} className="border-b border-basalt-border/30">
-                <td className="py-2 pr-3 font-mono">{method.toUpperCase()}</td>
-                <td className="py-2 text-basalt-muted-foreground">{op.summary}</td>
-              </tr>
+              <TableRow key={method}>
+                <TableCell className="font-mono">{method.toUpperCase()}</TableCell>
+                <TableCell className="text-basalt-muted-foreground">{op.summary}</TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -52,26 +60,26 @@ export function PostParamsTable({
   return (
     <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">POST 请求参数</p>
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="border-b border-basalt-border/50 text-left text-basalt-muted-foreground">
-            <th className="pb-2 pr-3 font-medium">参数</th>
-            <th className="pb-2 pr-3 font-medium">类型</th>
-            <th className="pb-2 pr-3 font-medium">必填</th>
-            <th className="pb-2 font-medium">说明</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table density="compact" className="text-xs">
+        <TableHeader>
+          <TableRow>
+            <TableHead>参数</TableHead>
+            <TableHead>类型</TableHead>
+            <TableHead>必填</TableHead>
+            <TableHead>说明</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {Object.entries(properties).map(([name, prop]) => (
-            <tr key={name} className="border-b border-basalt-border/30">
-              <td className="py-2 pr-3 font-mono">{name}</td>
-              <td className="py-2 pr-3 text-basalt-muted-foreground">{prop.type}</td>
-              <td className="py-2 pr-3">{required.includes(name) ? "是" : "否"}</td>
-              <td className="py-2 text-basalt-muted-foreground">{prop.description}</td>
-            </tr>
+            <TableRow key={name}>
+              <TableCell className="font-mono">{name}</TableCell>
+              <TableCell className="text-basalt-muted-foreground">{prop.type}</TableCell>
+              <TableCell>{required.includes(name) ? "是" : "否"}</TableCell>
+              <TableCell className="text-basalt-muted-foreground">{prop.description}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -84,24 +92,24 @@ export function ErrorCodesTable({
   return (
     <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">错误码</p>
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="border-b border-basalt-border/50 text-left text-basalt-muted-foreground">
-            <th className="pb-2 pr-3 font-medium">状态码</th>
-            <th className="pb-2 font-medium">说明</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table density="compact" className="text-xs">
+        <TableHeader>
+          <TableRow>
+            <TableHead>状态码</TableHead>
+            <TableHead>说明</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {Object.entries(responses)
             .filter(([code]) => Number(code) >= 400)
             .map(([code, resp]) => (
-              <tr key={code} className="border-b border-basalt-border/30">
-                <td className="py-2 pr-3 font-mono">{code}</td>
-                <td className="py-2 text-basalt-muted-foreground">{resp.description}</td>
-              </tr>
+              <TableRow key={code}>
+                <TableCell className="font-mono">{code}</TableCell>
+                <TableCell className="text-basalt-muted-foreground">{resp.description}</TableCell>
+              </TableRow>
             ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

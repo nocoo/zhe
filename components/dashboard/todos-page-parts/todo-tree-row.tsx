@@ -152,22 +152,23 @@ export const TodoTreeRow = memo(function TodoTreeRow({
       data-todo-row={todo.id}
     >
       {node.isInternal ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
           data-todo-row-guard
           onClick={(e) => {
             e.stopPropagation();
             node.toggle();
           }}
           aria-label={node.isOpen ? "Collapse" : "Expand"}
-          className="p-1 rounded-basalt-widget hover:bg-basalt-accent/60 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-basalt-ring"
+          className="h-6 w-6"
         >
           {node.isOpen ? (
             <ChevronDown className="h-4 w-4" aria-hidden />
           ) : (
             <ChevronRight className="h-4 w-4" aria-hidden />
           )}
-        </button>
+        </Button>
       ) : (
         <span className="w-6" aria-hidden />
       )}
@@ -204,8 +205,9 @@ export const TodoTreeRow = memo(function TodoTreeRow({
           onCancel={() => node.reset()}
         />
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           data-todo-row-guard
           onDoubleClick={(e) => {
             e.stopPropagation();
@@ -219,13 +221,15 @@ export const TodoTreeRow = memo(function TodoTreeRow({
             onSelect(todo.id);
           }}
           className={cn(
-            "min-w-0 truncate rounded-basalt-xs bg-transparent border-0 px-1 py-1 text-left text-sm font-inherit",
+            "h-auto min-w-0 justify-start px-1 py-1 text-left text-sm font-normal hover:bg-transparent",
             todo.done && "line-through",
           )}
           title={todo.title}
         >
-          {todo.title || <span className="italic opacity-60">未命名</span>}
-        </button>
+          <span className="truncate">
+            {todo.title || <span className="italic opacity-60">未命名</span>}
+          </span>
+        </Button>
       )}
 
       <span className="ml-auto flex items-center gap-1" data-todo-row-guard>

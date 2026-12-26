@@ -27,13 +27,15 @@ function SearchBox({ vm }: { vm: IdeasViewModel }) {
         className="w-40 pl-8 pr-7"
       />
       {vm.searchQuery && (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
           onClick={() => vm.setSearchQuery("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 hover:bg-basalt-muted"
+          aria-label="清除搜索"
+          className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2"
         >
           <X className="h-3 w-3 text-basalt-muted-foreground" />
-        </button>
+        </Button>
       )}
     </div>
   );

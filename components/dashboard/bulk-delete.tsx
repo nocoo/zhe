@@ -10,6 +10,7 @@ import {
 } from "@nocoo/basalt/components/alert-dialog";
 import { Button } from "@nocoo/basalt/components/button";
 import { Checkbox } from "@nocoo/basalt/components/checkbox";
+import { Progress } from "@nocoo/basalt/components/progress";
 import { ListChecks, ListX, Trash2, X } from "@nocoo/basalt/icons";
 import {
   type ComponentPropsWithoutRef,
@@ -268,11 +269,10 @@ function BulkDeleteDialog({
         )}
         {batch && (running || done) && (
           <div className="space-y-3">
-            <progress
+            <Progress
               aria-label="删除进度"
-              max={batch.items.length}
+              max={Math.max(1, batch.items.length)}
               value={batch.processed}
-              className="block h-2 w-full appearance-none overflow-hidden rounded-full bg-basalt-primary/10 [&::-webkit-progress-bar]:bg-basalt-primary/10 [&::-webkit-progress-value]:bg-basalt-primary [&::-moz-progress-bar]:bg-basalt-primary"
             />
             <div
               className="flex items-center justify-between gap-3 text-sm"

@@ -2,27 +2,14 @@
 
 import { LayerCard } from "@nocoo/basalt";
 import { Button } from "@nocoo/basalt/components/button";
+import { FileDropzone } from "@nocoo/basalt/components/file-dropzone";
 import { CheckCircle, Database, Download, Upload } from "@nocoo/basalt/icons";
-import { useRef } from "react";
 import { useSettingsViewModel } from "@/viewmodels/useSettingsViewModel";
 import { DashboardPageHeader } from "./page-header";
 
 export function DataManagementPage() {
   const { isExporting, isImporting, importResult, handleExport, handleImport, clearImportResult } =
     useSettingsViewModel();
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      handleImport(file);
-    }
-    // Reset so the same file can be re-selected
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  }
 
   return (
     <div className="space-y-basalt-layout">
@@ -74,14 +61,18 @@ export function DataManagementPage() {
               </Button>
             </div>
           ) : (
-            <div>
-              <input
-                ref={fileInputRef}
-                type="file"
+            <div data-testid="import-file-input">
+              <FileDropzone
+                label="选择 JSON 文件导入链接数据"
+                description="仅支持 .json 备份文件，已存在的短链接将被自动跳过。"
                 accept=".json"
-                onChange={onFileChange}
-                data-testid="import-file-input"
-                className="block text-sm text-basalt-muted-foreground file:mr-3 file:rounded-basalt-widget file:border-0 file:bg-basalt-accent file:px-3 file:py-2 file:text-sm file:font-medium file:text-basalt-foreground hover:file:bg-basalt-accent/80 file:cursor-pointer"
+                multiple={false}
+                browseLabel="选择 JSON 文件"
+                dropLabel="释放 JSON 文件以导入"
+                onFilesAccepted={(files) => {
+                  const file = files[0];
+                  if (file) handleImport(file);
+                }}
               />
             </div>
           )}

@@ -72,21 +72,21 @@ export function SidebarFolderCreate({ onCreate, onCancel }: SidebarFolderCreateP
       {/* Icon picker grid */}
       <div className="grid grid-cols-8 gap-basalt-space-sm">
         {FOLDER_ICONS.map((iconName) => (
-          <button
-            type="button"
+          <Button
             key={iconName}
+            variant="ghost"
+            size="icon-sm"
             data-icon-name={iconName}
             data-testid={`icon-${iconName}`}
             onClick={() => setIcon(iconName)}
             className={cn(
-              "flex size-7 items-center justify-center rounded-basalt-sm transition-colors",
               icon === iconName
                 ? "bg-basalt-selected text-basalt-foreground"
-                : "text-basalt-muted-foreground hover:bg-basalt-hover hover:text-basalt-foreground",
+                : "text-basalt-muted-foreground",
             )}
           >
             <FolderIcon name={iconName} className="size-3.5" strokeWidth={1.5} />
-          </button>
+          </Button>
         ))}
       </div>
     </div>

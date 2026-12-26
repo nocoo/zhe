@@ -139,9 +139,15 @@ export function ErrorToast({ message, onClear }: { message: string; onClear: () 
   return (
     <div className="fixed bottom-4 right-4 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
       <span>{message}</span>
-      <button type="button" onClick={onClear}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={onClear}
+        aria-label="关闭错误提示"
+        className="text-inherit hover:bg-transparent hover:text-inherit hover:opacity-80"
+      >
         <X className="h-4 w-4" />
-      </button>
+      </Button>
     </div>
   );
 }

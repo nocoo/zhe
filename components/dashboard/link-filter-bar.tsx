@@ -1,6 +1,13 @@
 "use client";
 
 import { Button } from "@nocoo/basalt/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@nocoo/basalt/components/dropdown-menu";
 import { Input } from "@nocoo/basalt/components/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@nocoo/basalt/components/popover";
 import { Check, ChevronDown, FolderOpen, Tag, X } from "@nocoo/basalt/icons";
@@ -92,7 +99,9 @@ export function LinkFilterBar({
   );
 }
 
-// ── Folder Filter Popover ──
+// ── Folder Filter Menu ──
+
+const ALL_FOLDERS_VALUE = "__all__";
 
 interface FolderFilterProps {
   folders: Folder[];
@@ -107,16 +116,9 @@ function FolderFilter({
   selectedFolderName,
   onSelect,
 }: FolderFilterProps) {
-  const [open, setOpen] = useState(false);
-
-  const handleSelect = (folderId: string | null) => {
-    onSelect(folderId);
-    setOpen(false);
-  };
-
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
           size="sm"
@@ -131,60 +133,22 @@ function FolderFilter({
           <span>{selectedFolderName ?? "文件夹"}</span>
           <ChevronDown className="h-3 w-3 opacity-50" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-48 p-basalt-space-sm" align="start">
-        <div className="flex flex-col gap-basalt-space-sm" role="listbox" aria-label="文件夹">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="justify-start gap-basalt-space-lg"
-            role="option"
-            aria-selected={selectedFolderId === null}
-            onClick={() => handleSelect(null)}
-          >
-            <Check
-              className={cn("size-3.5", selectedFolderId === null ? "opacity-100" : "opacity-0")}
-            />
-            <span>全部文件夹</span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="justify-start gap-basalt-space-lg"
-            role="option"
-            aria-selected={selectedFolderId === "uncategorized"}
-            onClick={() => handleSelect("uncategorized")}
-          >
-            <Check
-              className={cn(
-                "size-3.5",
-                selectedFolderId === "uncategorized" ? "opacity-100" : "opacity-0",
-              )}
-            />
-            <span>未分类</span>
-          </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-48" align="start">
+        <DropdownMenuRadioGroup
+          value={selectedFolderId ?? ALL_FOLDERS_VALUE}
+          onValueChange={(value) => onSelect(value === ALL_FOLDERS_VALUE ? null : value)}
+        >
+          <DropdownMenuRadioItem value={ALL_FOLDERS_VALUE}>全部文件夹</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="uncategorized">未分类</DropdownMenuRadioItem>
           {folders.map((folder) => (
-            <Button
-              key={folder.id}
-              variant="ghost"
-              size="sm"
-              className="justify-start gap-basalt-space-lg"
-              role="option"
-              aria-selected={selectedFolderId === folder.id}
-              onClick={() => handleSelect(folder.id)}
-            >
-              <Check
-                className={cn(
-                  "size-3.5",
-                  selectedFolderId === folder.id ? "opacity-100" : "opacity-0",
-                )}
-              />
+            <DropdownMenuRadioItem key={folder.id} value={folder.id}>
               <span className="truncate">{folder.name}</span>
-            </Button>
+            </DropdownMenuRadioItem>
           ))}
-        </div>
-      </PopoverContent>
-    </Popover>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -227,11 +191,7 @@ export function TagFilter({ tags, selectedTagIds, onToggle }: TagFilterProps) {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <div
-          className="mt-basalt-space-sm flex max-h-64 flex-col overflow-y-auto"
-          role="listbox"
-          aria-label="标签"
-        >
+        <div className="mt-basalt-space-sm flex max-h-64 flex-col overflow-y-auto">
           {filteredTags.length === 0 ? (
             <p className="py-basalt-card-sm text-center text-basalt-sm text-basalt-muted-foreground">
               未找到标签
@@ -248,8 +208,7 @@ export function TagFilter({ tags, selectedTagIds, onToggle }: TagFilterProps) {
                   size="sm"
                   className="justify-start gap-basalt-space-lg"
                   onClick={() => onToggle(tag.id)}
-                  role="option"
-                  aria-selected={isSelected}
+                  aria-pressed={isSelected}
                   data-testid="tag-filter-item"
                   data-tag-name={tag.name}
                 >

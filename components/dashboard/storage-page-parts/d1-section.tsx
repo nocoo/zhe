@@ -2,6 +2,14 @@
 
 import { LayerCard } from "@nocoo/basalt";
 import { Badge } from "@nocoo/basalt/components/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@nocoo/basalt/components/table";
 import { Database } from "@nocoo/basalt/icons";
 import type { StorageScanResult } from "@/models/storage";
 
@@ -20,31 +28,24 @@ export function D1Section({ data }: { data: StorageScanResult["d1"] }) {
 
       {data.connected && (
         <LayerCard padding="none" className="overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-basalt-secondary/50">
-                <th className="px-4 py-2 text-left text-xs font-medium text-basalt-muted-foreground">
-                  Table
-                </th>
-                <th className="px-4 py-2 text-right text-xs font-medium text-basalt-muted-foreground">
-                  Rows
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table density="compact">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Table</TableHead>
+                <TableHead textAlign="end">Rows</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.tables.map((table) => (
-                <tr
-                  key={table.name}
-                  className="border-t border-basalt-border hover:bg-basalt-background/50 transition-colors"
-                >
-                  <td className="px-4 py-2 font-mono text-basalt-foreground">{table.name}</td>
-                  <td className="px-4 py-2 text-right tabular-nums text-basalt-muted-foreground">
+                <TableRow key={table.name}>
+                  <TableCell className="font-mono text-basalt-foreground">{table.name}</TableCell>
+                  <TableCell textAlign="end" className="text-basalt-muted-foreground">
                     {table.rows.toLocaleString()}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </LayerCard>
       )}
     </div>

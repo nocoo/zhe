@@ -86,6 +86,12 @@ export function TagPicker({
   const [search, setSearch] = useState("");
 
   const unassignedTags = allTags.filter((t) => !assignedTagIds.has(t.id));
+  const filteredTags = unassignedTags.filter((t) =>
+    t.name.toLowerCase().includes(search.toLowerCase()),
+  );
+  const canCreate =
+    Boolean(search.trim()) &&
+    !allTags.some((t) => t.name.toLowerCase() === search.trim().toLowerCase());
 
   const handleSelect = (tagId: string) => {
     onSelectTag(tagId);
@@ -104,15 +110,16 @@ export function TagPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 rounded-full border border-dashed border-basalt-border px-2 py-1 text-basalt-xs leading-none text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30 transition-colors"
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-6 border-dashed px-2 text-basalt-xs text-basalt-muted-foreground hover:text-basalt-foreground"
           aria-label="Add tag"
           data-testid="tag-picker-trigger"
         >
           <Plus className="h-3 w-3" />
           {triggerLabel}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent className={`${popoverWidth} p-2`} align="start">
         <Input
@@ -120,49 +127,39 @@ export function TagPicker({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <div
-          className="mt-1 flex max-h-64 flex-col overflow-y-auto"
-          role="listbox"
-          aria-label="标签"
-        >
-          {unassignedTags
-            .filter((t) => t.name.toLowerCase().includes(search.toLowerCase()))
-            .map((tag) => {
-              const styles = getTagStyles(tag.name, tag.color);
-              return (
-                <Button
-                  key={tag.id}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="justify-start gap-2"
-                  onClick={() => handleSelect(tag.id)}
-                  role="option"
-                  aria-selected={false}
-                >
-                  <span className="size-2 rounded-full" style={styles.dot} />
-                  <span className="truncate">{tag.name}</span>
-                </Button>
-              );
-            })}
-          {unassignedTags.filter((tag) => tag.name.toLowerCase().includes(search.toLowerCase()))
-            .length === 0 && !search.trim() ? (
-            <p className="py-3 text-center text-sm text-basalt-muted-foreground">未找到标签</p>
-          ) : null}
-          {search.trim() &&
-            !allTags.some((t) => t.name.toLowerCase() === search.trim().toLowerCase()) && (
+        <div className="mt-1 flex max-h-64 flex-col overflow-y-auto">
+          {filteredTags.map((tag) => {
+            const styles = getTagStyles(tag.name, tag.color);
+            return (
               <Button
+                key={tag.id}
                 type="button"
                 variant="ghost"
                 size="sm"
                 className="justify-start gap-2"
-                onClick={handleCreate}
-                data-testid="tag-create-option"
+                onClick={() => handleSelect(tag.id)}
               >
-                <Plus className="size-3.5" />
-                <span className="truncate">创建 &ldquo;{search.trim()}&rdquo;</span>
+                <span className="size-2 rounded-full" style={styles.dot} />
+                <span className="truncate">{tag.name}</span>
               </Button>
-            )}
+            );
+          })}
+          {filteredTags.length === 0 && !search.trim() ? (
+            <p className="py-3 text-center text-sm text-basalt-muted-foreground">未找到标签</p>
+          ) : null}
+          {canCreate && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="justify-start gap-2"
+              onClick={handleCreate}
+              data-testid="tag-create-option"
+            >
+              <Plus className="size-3.5" />
+              <span className="truncate">创建 &ldquo;{search.trim()}&rdquo;</span>
+            </Button>
+          )}
         </div>
       </PopoverContent>
     </Popover>

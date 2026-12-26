@@ -203,19 +203,18 @@ export function TodoEmojiPicker({
   };
 
   const trigger = children ?? (
-    <button
-      type="button"
+    <Button
+      variant="outline"
+      size="icon-sm"
       aria-label={triggerLabel}
       className={cn(
-        // h-8 matches the compact control row (title Input size="sm") so
-        // emoji + title share one baseline in the detail pane header.
-        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-widget border border-basalt-border bg-basalt-secondary text-base leading-none shadow-basalt-control transition-colors hover:bg-basalt-accent hover:border-basalt-foreground/20",
+        "h-8 w-8 shrink-0 text-base leading-none",
         value === null && "text-basalt-muted-foreground",
         className,
       )}
     >
       {value ?? "+"}
-    </button>
+    </Button>
   );
 
   return (
@@ -288,15 +287,16 @@ function EmojiGrid({
   return (
     <div className="grid grid-cols-8 gap-1">
       {entries.map((e) => (
-        <button
+        <Button
           key={e.char}
-          type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={() => onPick(e.char)}
           aria-label={e.keywords[0] ?? e.char}
-          className="flex h-8 w-8 items-center justify-center rounded-basalt-widget text-lg transition-colors hover:bg-basalt-accent"
+          className="h-8 w-8 text-lg"
         >
           {e.char}
-        </button>
+        </Button>
       ))}
     </div>
   );

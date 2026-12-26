@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@nocoo/basalt/components/button";
 import { CommandItem } from "@nocoo/basalt/components/command-palette";
 import { Copy, FolderOpen, Link2 } from "@nocoo/basalt/icons";
 import Image from "next/image";
@@ -59,10 +60,11 @@ function LinkMetaRow({
         <Link2 className="size-2.5 text-basalt-muted-foreground/60" strokeWidth={1.5} />
         <HighlightText segments={highlight(link.slug, trimmedQuery)} />
       </span>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-sm"
         aria-label={`Copy ${buildShortUrl(siteUrl, link.slug)}`}
-        className="shrink-0 rounded-basalt-xs p-1 text-basalt-muted-foreground/60 hover:text-basalt-foreground transition-colors"
+        className="h-5 w-5 shrink-0 text-basalt-muted-foreground/60 hover:text-basalt-foreground"
         onClick={(e) => {
           e.stopPropagation();
           onCopyShortUrl(link.slug);
@@ -75,14 +77,15 @@ function LinkMetaRow({
         }}
       >
         <Copy className="size-2.5" />
-      </button>
+      </Button>
 
       {folderName && link.folderId && (
         <>
           <span className="text-basalt-border">·</span>
-          <button
-            type="button"
-            className="flex shrink-0 items-center gap-1 text-basalt-xs text-basalt-muted-foreground/60 hover:text-basalt-foreground transition-colors"
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-5 shrink-0 gap-1 px-1 text-basalt-xs font-normal text-basalt-muted-foreground/60 hover:text-basalt-foreground"
             onClick={(e) => {
               e.stopPropagation();
               if (link.folderId) onNavigateToFolder(link.folderId);
@@ -96,7 +99,7 @@ function LinkMetaRow({
           >
             <FolderOpen className="size-2.5" />
             {folderName}
-          </button>
+          </Button>
         </>
       )}
 

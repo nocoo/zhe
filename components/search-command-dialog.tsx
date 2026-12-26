@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@nocoo/basalt/components/button";
 import {
   CommandGroup,
   CommandInput,
@@ -146,9 +147,9 @@ export function SearchCommandDialog({ open, onOpenChange }: SearchCommandDialogP
             {result.error && (
               <div role="alert" className="p-4 text-sm text-basalt-danger">
                 {result.error}
-                <button type="button" className="ml-2 underline" onClick={result.retry}>
+                <Button variant="link" size="sm" className="ml-2" onClick={result.retry}>
                   重试
-                </button>
+                </Button>
               </div>
             )}
             {result.data && (
@@ -169,9 +170,10 @@ export function SearchCommandDialog({ open, onOpenChange }: SearchCommandDialogP
                     {hit.kind === "link" && (
                       <div className="flex shrink-0 gap-1 self-center text-xs">
                         {hit.folderId && (
-                          <button
-                            type="button"
-                            className="flex size-8 items-center justify-center rounded-basalt-widget text-basalt-muted-foreground hover:text-basalt-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-basalt-muted-foreground hover:text-basalt-foreground"
                             aria-label={`打开分类 ${hit.folderName}`}
                             onKeyDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
@@ -182,12 +184,13 @@ export function SearchCommandDialog({ open, onOpenChange }: SearchCommandDialogP
                             }}
                           >
                             <Folder className="size-4" aria-hidden />
-                          </button>
+                          </Button>
                         )}
                         {hit.slug && (
-                          <button
-                            type="button"
-                            className="flex size-8 items-center justify-center rounded-basalt-widget text-basalt-muted-foreground hover:text-basalt-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-basalt-muted-foreground hover:text-basalt-foreground"
                             aria-label={`复制短链接 ${hit.slug}`}
                             onKeyDown={(e) => e.stopPropagation()}
                             onClick={async (e) => {
@@ -202,7 +205,7 @@ export function SearchCommandDialog({ open, onOpenChange }: SearchCommandDialogP
                             }}
                           >
                             <Copy className="size-4" aria-hidden />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     )}

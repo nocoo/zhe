@@ -20,6 +20,7 @@ import {
   AlertDialogTitle,
 } from "@nocoo/basalt/components/alert-dialog";
 import { DropdownMenuItem } from "@nocoo/basalt/components/dropdown-menu";
+import { Progress } from "@nocoo/basalt/components/progress";
 import {
   Check,
   Copy,
@@ -257,12 +258,12 @@ export function UploadingItem({ file, onDismiss }: UploadingItemProps) {
               <p className="mt-1 text-xs text-basalt-danger">{file.error}</p>
             )}
             {(file.status === "uploading" || file.status === "pending") && (
-              <div className="mt-2 h-1 w-full rounded-full bg-basalt-accent overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-basalt-primary transition-all duration-[var(--motion-base)]"
-                  style={{ width: `${file.progress}%` }}
-                />
-              </div>
+              <Progress
+                size="sm"
+                value={file.progress}
+                aria-label={`上传进度 ${file.fileName}`}
+                className="mt-2"
+              />
             )}
             {file.status === "success" && (
               <p className="mt-1 text-xs text-basalt-success">上传成功</p>

@@ -1,9 +1,8 @@
 "use client";
 
-import { FileUp } from "@nocoo/basalt/icons";
+import { FileDropzone } from "@nocoo/basalt/components/file-dropzone";
 import { useCallback, useRef } from "react";
 import { usePageCreateAction } from "@/contexts/create-action";
-import { cn } from "@/lib/utils";
 
 interface UploadZoneProps {
   isDragOver: boolean;
@@ -12,99 +11,30 @@ interface UploadZoneProps {
   disabled?: boolean;
 }
 
-export function UploadZone({ isDragOver, onDragOver, onFiles, disabled }: UploadZoneProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleDragOver = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!disabled) onDragOver(true);
-    },
-    [disabled, onDragOver],
-  );
-
-  const handleDragLeave = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      onDragOver(false);
-    },
-    [onDragOver],
-  );
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      onDragOver(false);
-      if (!disabled && e.dataTransfer.files.length > 0) {
-        onFiles(e.dataTransfer.files);
-      }
-    },
-    [disabled, onDragOver, onFiles],
-  );
+export function UploadZone({ onFiles, disabled }: UploadZoneProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleClick = useCallback(() => {
-    if (!disabled) inputRef.current?.click();
+    if (!disabled) {
+      containerRef.current?.querySelector<HTMLInputElement>('input[type="file"]')?.click();
+    }
   }, [disabled]);
 
   usePageCreateAction({ label: "上传文件", onClick: handleClick, disabled });
 
-  const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files && e.target.files.length > 0) {
-        onFiles(e.target.files);
-        // Reset input so the same file can be re-selected
-        e.target.value = "";
-      }
-    },
-    [onFiles],
-  );
-
   return (
-    <div className={cn(disabled && "pointer-events-none opacity-50")}>
-      {/* File input is a sibling of the button so the button content stays phrasing-valid. */}
-      <input
-        ref={inputRef}
-        type="file"
+    <div ref={containerRef} data-testid="upload-zone">
+      <FileDropzone
+        label="拖拽文件到此处，或点击选择"
+        description="支持所有文件类型，最大 10MB"
+        browseLabel="选择文件"
+        dropLabel="释放文件以上传"
         multiple
-        onChange={handleChange}
-        className="hidden"
-        data-testid="upload-input"
-        disabled={disabled}
-        tabIndex={-1}
-      />
-      <button
-        type="button"
-        data-testid="upload-zone"
-        disabled={disabled}
-        onClick={handleClick}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleClick();
-          }
+        {...(disabled !== undefined ? { disabled } : {})}
+        onFilesAccepted={(files) => {
+          if (files.length > 0) onFiles(files);
         }}
-        onDragOver={handleDragOver}
-        onDragEnter={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        className={cn(
-          "relative flex w-full flex-col items-center justify-center rounded-basalt-card border-2 border-dashed p-8 transition-all cursor-pointer",
-          isDragOver
-            ? "border-basalt-primary bg-basalt-primary/5"
-            : "border-basalt-muted-foreground/20 bg-basalt-secondary hover:border-basalt-muted-foreground/40",
-        )}
-      >
-        <span className="mb-3 flex items-center gap-2">
-          <FileUp className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
-        </span>
-        <span className="mb-1 text-sm font-medium text-basalt-foreground">
-          {isDragOver ? "释放文件以上传" : "拖拽文件到此处，或点击选择"}
-        </span>
-        <span className="text-xs text-basalt-muted-foreground">支持所有文件类型，最大 10MB</span>
-      </button>
+      />
     </div>
   );
 }
