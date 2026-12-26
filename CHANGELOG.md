@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.10] - 2026-12-26
+
+### Changed
+- Target page-header data-slot after basalt 3.9 removes aria-labelledby
+- Migrate bare HTML controls to basalt primitives
+- Normalize basalt spacing, padding, radii, and semantic ink
+- Revert basalt card anti-clipping hacks and strip CSS overrides
+- Bump @nocoo/basalt to ^3.9.0
+- Bump @nocoo/basalt to ^3.8.0
+- Bump ai 7.0.183 to 7.1.19
+- Bump @ai-sdk/openai 4.0.125 to 4.0.144
+- Bump @ai-sdk/anthropic 4.0.110 to 4.0.128
+- Bump @aws-sdk/s3-request-presigner 3.1189.0 to 3.1197.0
+- Bump @aws-sdk/client-s3 3.1189.0 to 3.1197.0
+- Bump vite 8.4.2 to 8.4.5
+- Bump url-metadata 6.3.1 to 6.3.3
+- Align .dockerignore allowlist with patches directory
+- Export P1 BuildKit GHA cache and upgrade base-ci to v2026.29
+- Bump typescript 7.0.2 to 7.1.2
+- Bump @playwright/test 1.66.0 to 1.66.1
+- Bump @types/react 19.3.3 to 19.3.4
+- Override parse5 to ^8.1.1 (GHSA-wp8c-jm64-5g84)
+
+### Fixed
+- Include patches directory in Docker build context
+- Upgrade domutils to 4.1.2 with cheerio compatibility patch
+- Revert breaking domutils@4 override (incompatible with cheerio@1.2.0)
+- Update deployment contract test SHA and patch G2 OSV overrides
+
 ## [v2.5.9] - 2026-12-20
 
 ### Changed
