@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@nocoo/basalt/components/button";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import {
   Select,
   SelectContent,
@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@nocoo/basalt/components/select";
-import { cn } from "@/lib/utils";
 import { stripProtocol } from "@/models/links";
 import type { Folder, Tag } from "@/models/types";
 import { TagBadge, TagPicker } from "../shared-link-components";
@@ -20,24 +19,23 @@ interface ModeTabsProps {
   setMode: (mode: "simple" | "custom") => void;
 }
 
+const MODE_OPTIONS = [
+  { value: "simple", label: "简单模式" },
+  { value: "custom", label: "自定义 slug" },
+] as const;
+
 export function ModeTabs({ mode, setMode }: ModeTabsProps) {
   return (
-    <div className="flex gap-2">
-      {(["simple", "custom"] as const).map((option) => (
-        <Button
-          key={option}
-          variant="outline"
-          aria-pressed={mode === option}
-          className={cn(
-            "flex-1",
-            mode === option && "border-basalt-primary/40 text-basalt-primary",
-          )}
-          onClick={() => setMode(option)}
-        >
-          {option === "simple" ? "简单模式" : "自定义 slug"}
-        </Button>
-      ))}
-    </div>
+    <SegmentControl
+      appearance="surface"
+      fullWidth
+      aria-label="创建模式"
+      value={mode}
+      onValueChange={(next) => {
+        if (next === "simple" || next === "custom") setMode(next);
+      }}
+      options={MODE_OPTIONS}
+    />
   );
 }
 
