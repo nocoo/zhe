@@ -180,7 +180,7 @@ export function TodosPage() {
                   <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>筛选</span>
                   {activeFilterCount > 0 && (
-                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-basalt-primary px-1 text-[10px] font-medium text-basalt-primary-foreground leading-none">
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-basalt-primary px-1 text-basalt-xs font-medium text-basalt-primary-foreground leading-none">
                       {activeFilterCount}
                     </span>
                   )}
@@ -207,7 +207,7 @@ export function TodosPage() {
           <Button
             size="sm"
             variant="ghost"
-            className="ml-2 h-6 text-xs"
+            className="ml-2"
             onClick={() => {
               vm.clearError();
               setCreateError(null);
@@ -278,13 +278,11 @@ export function TodosPage() {
         >
           <SheetContent
             side="right"
-            className="flex w-full min-w-0 flex-col overflow-hidden p-0 sm:max-w-xl sm:p-0"
+            className="w-full min-w-0 overflow-hidden sm:max-w-xl"
             data-todos-detail-sheet
           >
-            <SheetHeader className="flex min-w-0 flex-row items-center justify-between gap-2 space-y-0 pl-4 pr-12 pt-4 pb-2">
-              <SheetTitle className="min-w-0 flex-1 truncate text-sm">
-                {vm.detail?.title ?? "待办详情"}
-              </SheetTitle>
+            <SheetHeader>
+              <SheetTitle className="truncate text-sm">{vm.detail?.title ?? "待办详情"}</SheetTitle>
             </SheetHeader>
             <div className="flex-1 min-h-0 overflow-hidden">
               <TodoDetailPane
@@ -292,6 +290,7 @@ export function TodosPage() {
                 detail={vm.detail}
                 detailLoading={vm.detailLoading}
                 onUpdate={vm.handleUpdateTodo}
+                inset={false}
               />
             </div>
           </SheetContent>

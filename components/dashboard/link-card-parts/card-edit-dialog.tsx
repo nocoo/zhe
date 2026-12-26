@@ -231,7 +231,7 @@ export function CardEditDialog({
       <DialogContent
         ref={mountPanel}
         size="lg"
-        className={`flex flex-col gap-4 ${animated ? "link-card-editor" : "max-h-[90dvh] overflow-y-auto p-0 sm:p-0"}`}
+        className={animated ? "link-card-editor" : undefined}
         data-testid="card-edit-dialog"
         onOpenAutoFocus={(event) => {
           event.preventDefault();

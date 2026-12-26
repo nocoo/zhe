@@ -98,17 +98,16 @@ export const LinkCard = memo(function LinkCard({
     <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
       <DialogContent
         size="xl"
-        className="flex max-h-[90dvh] flex-col gap-4 overflow-y-auto p-0 sm:p-0"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           detailsTrigger.current?.focus();
         }}
       >
-        <DialogHeader className="px-6 pt-6">
+        <DialogHeader>
           <DialogTitle>X 帖子</DialogTitle>
           <DialogDescription>查看正文与全部附件</DialogDescription>
         </DialogHeader>
-        <LayerCard padding="none" className="min-w-0 rounded-none">
+        <LayerCard padding="none" className="min-w-0">
           {xBookmark?.tweet ? (
             <XBookmarkContent
               bookmark={xBookmark}

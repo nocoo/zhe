@@ -127,8 +127,8 @@ export function WebhookPage({ initialData }: { initialData?: WebhookInitialData 
         onMigrate={canMigrate ? vm.handleMigrate : undefined}
         onCopy={handleCopy}
       />
-      <LayerCard padding="none">
-        <LayerCard.Body className="px-4 py-4 md:px-5 md:py-5">
+      <LayerCard>
+        <LayerCard.Body>
           {vm.isLoading ? (
             <p className="text-sm text-basalt-muted-foreground">加载中...</p>
           ) : vm.token && vm.webhookUrl ? (

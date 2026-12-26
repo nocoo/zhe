@@ -8,7 +8,7 @@ import { Description, type LinkPreviewProps, TitleRow } from "./shared-rows";
 export function ListView(props: LinkPreviewProps) {
   const image = props.screenshotUrl || props.faviconUrl;
   return (
-    <div className="flex min-h-20 min-w-0 items-center gap-3 p-2.5">
+    <div className="flex min-h-20 min-w-0 items-center gap-3 p-3">
       <a
         href={props.link.originalUrl}
         target="_blank"

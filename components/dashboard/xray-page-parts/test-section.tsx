@@ -55,7 +55,7 @@ function TestInputArea({ vm }: { vm: XrayViewModel }) {
             <>
               <CheckCircle className="h-3.5 w-3.5 text-basalt-success" />
               <span className="text-basalt-muted-foreground">Tweet ID:</span>
-              <code className="rounded bg-basalt-accent px-1.5 py-0.5">{vm.extractedId}</code>
+              <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1">{vm.extractedId}</code>
             </>
           ) : (
             <>
@@ -71,8 +71,8 @@ function TestInputArea({ vm }: { vm: XrayViewModel }) {
 
 function FetchErrorBanner({ error }: { error: string }) {
   return (
-    <div className="mt-4 flex items-start gap-2 rounded-md border border-basalt-danger/20 bg-basalt-danger/5 p-3">
-      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+    <div className="mt-4 flex items-start gap-2 rounded-basalt-widget border border-basalt-danger/20 bg-basalt-danger/5 p-3">
+      <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-basalt-danger" />
       <p className="text-sm text-basalt-danger">{error}</p>
     </div>
   );
@@ -86,13 +86,13 @@ function TweetResultBlock({ vm }: { vm: XrayViewModel }) {
       <Button
         onClick={vm.toggleRawJson}
         variant="ghost"
-        size="md"
-        className="text-xs text-basalt-muted-foreground"
+        size="sm"
+        className="text-basalt-muted-foreground"
       >
         {vm.showRawJson ? (
-          <ChevronUp className="mr-1.5 h-3.5 w-3.5" />
+          <ChevronUp className="mr-2 h-3.5 w-3.5" />
         ) : (
-          <ChevronDown className="mr-1.5 h-3.5 w-3.5" />
+          <ChevronDown className="mr-2 h-3.5 w-3.5" />
         )}
         {vm.showRawJson ? "收起" : "展开"} 原始 JSON
       </Button>

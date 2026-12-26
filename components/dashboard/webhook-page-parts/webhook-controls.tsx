@@ -31,19 +31,19 @@ export function CredentialRow({
 }: CredentialRowProps) {
   const ids = TEST_ID_MAP[testId];
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">{label}</p>
       <div className="flex items-center gap-2">
         <code
-          className={`rounded bg-basalt-accent px-2 py-1 text-xs ${breakAll ? "break-all" : ""}`}
+          className={`rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs ${breakAll ? "break-all" : ""}`}
           data-testid={ids.value}
         >
           {value}
         </code>
         <Button
           variant="ghost"
-          size="md"
-          className={`h-7 w-7 p-0 ${breakAll ? "shrink-0" : ""}`}
+          size="icon-sm"
+          className={breakAll ? "shrink-0" : undefined}
           onClick={() => onCopy(value)}
           aria-label={ids.ariaLabel}
           data-testid={ids.copy}

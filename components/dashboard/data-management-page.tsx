@@ -28,14 +28,14 @@ export function DataManagementPage() {
     <div className="space-y-basalt-layout">
       <DashboardPageHeader icon={Database} title="数据管理" description="导入、导出链接数据" />
       {/* ── 数据导出 ──────────────────────────────────────────────── */}
-      <LayerCard padding="none">
-        <LayerCard.Header className="px-4 py-3 md:px-5 md:py-4">
+      <LayerCard>
+        <LayerCard.Header>
           <h3 className="flex items-center gap-2 text-sm font-medium">
             <Download className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
             数据导出
           </h3>
         </LayerCard.Header>
-        <LayerCard.Body className="px-4 pb-4 md:px-5 md:pb-5">
+        <LayerCard.Body>
           <p className="mb-4 text-sm text-basalt-muted-foreground">
             将所有链接数据导出为 JSON 文件，可用于备份或迁移。
           </p>
@@ -46,14 +46,14 @@ export function DataManagementPage() {
       </LayerCard>
 
       {/* ── 数据导入 ──────────────────────────────────────────────── */}
-      <LayerCard padding="none">
-        <LayerCard.Header className="px-4 py-3 md:px-5 md:py-4">
+      <LayerCard>
+        <LayerCard.Header>
           <h3 className="flex items-center gap-2 text-sm font-medium">
             <Upload className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
             数据导入
           </h3>
         </LayerCard.Header>
-        <LayerCard.Body className="px-4 pb-4 md:px-5 md:pb-5">
+        <LayerCard.Body>
           <p className="mb-4 text-sm text-basalt-muted-foreground">
             从 JSON 文件导入链接数据。已存在的短链接将被自动跳过。
           </p>
@@ -81,7 +81,7 @@ export function DataManagementPage() {
                 accept=".json"
                 onChange={onFileChange}
                 data-testid="import-file-input"
-                className="block text-sm text-basalt-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-basalt-accent file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-basalt-foreground hover:file:bg-basalt-accent/80 file:cursor-pointer"
+                className="block text-sm text-basalt-muted-foreground file:mr-3 file:rounded-basalt-widget file:border-0 file:bg-basalt-accent file:px-3 file:py-2 file:text-sm file:font-medium file:text-basalt-foreground hover:file:bg-basalt-accent/80 file:cursor-pointer"
               />
             </div>
           )}

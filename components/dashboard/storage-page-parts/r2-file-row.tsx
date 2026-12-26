@@ -58,11 +58,11 @@ export function R2FileRow({ file, selected, onToggle }: R2FileRowProps) {
         <img
           src={file.publicUrl}
           alt={getFileName(file.key)}
-          className="h-8 w-8 rounded object-cover shrink-0 bg-white scheme-light"
+          className="h-8 w-8 rounded-basalt-xs object-cover shrink-0 bg-white scheme-light"
           loading="lazy"
         />
       ) : (
-        <div className="h-8 w-8 rounded bg-basalt-secondary flex items-center justify-center shrink-0">
+        <div className="h-8 w-8 rounded-basalt-xs bg-basalt-secondary flex items-center justify-center shrink-0">
           <FileIcon fileKey={file.key} />
         </div>
       )}
@@ -77,11 +77,11 @@ export function R2FileRow({ file, selected, onToggle }: R2FileRowProps) {
       </span>
 
       {isOrphan ? (
-        <Badge tone="warning" className="text-[10px] shrink-0">
+        <Badge tone="warning" className="shrink-0">
           orphan
         </Badge>
       ) : (
-        <Badge tone="success" className="text-[10px] shrink-0">
+        <Badge tone="success" className="shrink-0">
           linked
         </Badge>
       )}

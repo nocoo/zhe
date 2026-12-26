@@ -45,9 +45,9 @@ export function MarkdownPreview({
         "prose-a:text-basalt-primary prose-a:no-underline hover:prose-a:underline",
         // Code blocks
         "prose-pre:bg-basalt-background prose-pre:rounded-basalt-widget",
-        "prose-code:text-basalt-foreground prose-code:bg-basalt-background prose-code:rounded prose-code:px-1 prose-code:py-0.5 prose-code:text-xs prose-code:before:content-none prose-code:after:content-none",
+        "prose-code:text-basalt-foreground prose-code:bg-basalt-background prose-code:rounded-basalt-xs prose-code:px-1 prose-code:py-1 prose-code:text-xs prose-code:before:content-none prose-code:after:content-none",
         // Keep transparent logos and diagrams readable in both themes.
-        "prose-img:rounded-md prose-img:bg-white prose-img:scheme-light",
+        "prose-img:rounded-basalt-widget prose-img:bg-white prose-img:scheme-light",
         // Tables
         "prose-th:text-left",
         // Task lists

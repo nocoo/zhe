@@ -148,10 +148,10 @@ export function EnrichmentDialog({
       <DialogContent
         size="xl"
         closeLabel="关闭数据采集"
-        className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:p-0"
+        className="overflow-hidden"
         data-testid="enrichment-dialog"
       >
-        <DialogHeader className="border-b border-basalt-border px-5 py-4 pr-12">
+        <DialogHeader className="border-b border-basalt-border pb-4">
           <DialogTitle>数据采集</DialogTitle>
           <DialogDescription>
             查看采集记录，并对单条链接进行首次采集、重新补全或批量重试
@@ -159,7 +159,7 @@ export function EnrichmentDialog({
         </DialogHeader>
         {vm.detailId !== null ? (
           <>
-            <div className="flex flex-wrap items-center gap-2 border-b border-basalt-border px-5 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-basalt-border pb-3">
               <Button variant="ghost" size="sm" onClick={() => vm.setDetailId(null)}>
                 <ArrowLeft />
                 全部记录
@@ -181,7 +181,7 @@ export function EnrichmentDialog({
                 requeue={vm.requeue}
               />
             </div>
-            <div className="min-h-0 overflow-y-auto px-5 py-4">
+            <div className="min-h-0 overflow-y-auto">
               <h3 className="mb-3 break-words text-base font-medium">
                 {task?.title ?? link?.title ?? link?.metaTitle ?? link?.originalUrl}
               </h3>
@@ -215,7 +215,7 @@ export function EnrichmentDialog({
           </>
         ) : (
           <>
-            <div className="space-y-3 border-b border-basalt-border px-5 py-3">
+            <div className="space-y-3 border-b border-basalt-border pb-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   value={vm.search}
@@ -292,16 +292,16 @@ export function EnrichmentDialog({
             </div>
             <div className="min-h-0 overflow-y-auto" data-testid="enrichment-tasks">
               {vm.loading ? (
-                <p className="p-5 text-sm" role="status">
+                <p className="py-4 text-sm" role="status">
                   正在读取采集记录…
                 </p>
               ) : !vm.visible.length ? (
-                <p className="p-5 text-sm text-basalt-muted-foreground">没有符合条件的采集记录</p>
+                <p className="py-4 text-sm text-basalt-muted-foreground">没有符合条件的采集记录</p>
               ) : (
                 vm.visible.map((item) => (
                   <div
                     key={item.linkId}
-                    className="flex items-start gap-3 border-b border-basalt-border/60 px-5 py-3"
+                    className="flex items-start gap-3 border-b border-basalt-border/60 py-3 last:border-b-0"
                     data-testid={`enrichment-task-${item.linkId}`}
                   >
                     <Checkbox
@@ -311,7 +311,7 @@ export function EnrichmentDialog({
                       disabled={!canRetryEnrichment(item) || busy}
                       onCheckedChange={() => vm.toggle(item.linkId)}
                     />
-                    <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex items-start gap-2">
                         <span
                           className="min-w-0 flex-1 truncate text-sm font-medium"
@@ -339,7 +339,7 @@ export function EnrichmentDialog({
                         {item.connectorName && <span>Connector：{item.connectorName}</span>}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-2">
                       {canRequeueEnrichment(item) && (
                         <Button
                           variant="ghost"
@@ -362,7 +362,7 @@ export function EnrichmentDialog({
                 ))
               )}
             </div>
-            <div className="flex items-center gap-2 border-t border-basalt-border px-5 py-3 text-xs text-basalt-muted-foreground">
+            <div className="flex items-center gap-2 border-t border-basalt-border pt-3 text-xs text-basalt-muted-foreground">
               <span className="mr-auto">共 {vm.filtered.length} 条 · 每 10 秒更新</span>
               <span>
                 {vm.currentPage + 1} / {vm.pages}
@@ -389,7 +389,7 @@ export function EnrichmentDialog({
           </>
         )}
         {vm.error && (
-          <p role="alert" className="px-5 py-3 text-sm text-basalt-warning">
+          <p role="alert" className="text-sm text-basalt-warning">
             采集记录暂时无法读取，请刷新重试。
           </p>
         )}

@@ -12,13 +12,9 @@ export function D1Section({ data }: { data: StorageScanResult["d1"] }) {
         <Database className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
         <h3 className="text-sm font-medium">Cloudflare D1</h3>
         {data.connected ? (
-          <Badge tone="success" className="text-[10px]">
-            connected
-          </Badge>
+          <Badge tone="success">connected</Badge>
         ) : (
-          <Badge tone="danger" className="text-[10px]">
-            disconnected
-          </Badge>
+          <Badge tone="danger">disconnected</Badge>
         )}
       </div>
 

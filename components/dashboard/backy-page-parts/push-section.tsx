@@ -86,20 +86,16 @@ function ConfigDisplay({ vm }: { vm: BackyViewModel }) {
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <span className="text-xs text-basalt-muted-foreground">Webhook:</span>
-        <code className="rounded bg-basalt-accent px-2 py-0.5 text-xs break-all">
+        <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs break-all">
           {vm.webhookUrl}
         </code>
       </div>
       <div className="flex items-center gap-2">
         <span className="text-xs text-basalt-muted-foreground">API Key:</span>
-        <code className="rounded bg-basalt-accent px-2 py-0.5 text-xs">{vm.maskedApiKey}</code>
-        <Button
-          variant="ghost"
-          size="md"
-          className="h-6 w-6 p-0"
-          onClick={vm.startEditing}
-          aria-label="编辑配置"
-        >
+        <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs">
+          {vm.maskedApiKey}
+        </code>
+        <Button variant="ghost" size="icon-sm" onClick={vm.startEditing} aria-label="编辑配置">
           <Pencil className="h-3 w-3" />
         </Button>
       </div>
@@ -111,7 +107,7 @@ function TestResult({ result }: { result: BackyViewModel["testResult"] }) {
   if (!result) return null;
   return (
     <div
-      className={`flex items-start gap-2 rounded-md border p-3 ${
+      className={`flex items-start gap-2 rounded-basalt-widget border p-3 ${
         result.ok
           ? "border-basalt-success/20 bg-basalt-success/5"
           : "border-basalt-danger/20 bg-basalt-danger/5"
@@ -122,7 +118,7 @@ function TestResult({ result }: { result: BackyViewModel["testResult"] }) {
         <p className="text-sm text-basalt-success">{result.message}</p>
       ) : (
         <>
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+          <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-basalt-danger" />
           <p className="text-sm text-basalt-danger">{result.message}</p>
         </>
       )}
@@ -134,7 +130,7 @@ function PushResult({ result }: { result: BackyViewModel["pushResult"] }) {
   if (!result) return null;
   return (
     <div
-      className={`rounded-md border p-3 ${
+      className={`rounded-basalt-widget border p-3 ${
         result.ok
           ? "border-basalt-success/20 bg-basalt-success/5"
           : "border-basalt-danger/20 bg-basalt-danger/5"
@@ -150,7 +146,7 @@ function PushResult({ result }: { result: BackyViewModel["pushResult"] }) {
               <p>
                 文件: {result.request.fileName} ({formatFileSize(result.request.fileSizeBytes)})
               </p>
-              <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+              <div className="grid grid-cols-3 gap-x-4 gap-y-1">
                 {Object.entries(result.request.backupStats).map(([key, count]) => (
                   <span key={key}>
                     {STAT_LABELS[key] ?? key}: {count}
@@ -162,7 +158,7 @@ function PushResult({ result }: { result: BackyViewModel["pushResult"] }) {
         </div>
       ) : (
         <div className="flex items-start gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-basalt-danger" />
+          <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-basalt-danger" />
           <div className="text-sm text-basalt-danger">
             <p>{result.message}</p>
             {result.response && (

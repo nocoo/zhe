@@ -25,7 +25,7 @@ export function TagBadge({ tag, onRemove, size = "md" }: TagBadgeProps) {
   if (size === "sm") {
     return (
       <span
-        className="inline-flex max-w-full items-center gap-0.5 rounded-full px-1.5 py-0 text-[10px] font-medium"
+        className="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0 text-basalt-xs font-medium"
         style={styles.badge}
         data-testid="tag-badge"
         data-tag-name={tag.name}
@@ -39,7 +39,7 @@ export function TagBadge({ tag, onRemove, size = "md" }: TagBadgeProps) {
 
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-basalt-xs font-medium leading-none"
       style={styles.badge}
       data-testid="tag-badge"
       data-tag-name={tag.name}
@@ -50,7 +50,7 @@ export function TagBadge({ tag, onRemove, size = "md" }: TagBadgeProps) {
         <button
           type="button"
           onClick={() => onRemove(tag.id)}
-          className="ml-0.5 rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+          className="ml-1 rounded-full p-1 transition-colors hover:bg-basalt-hover"
           aria-label={`Remove tag ${tag.name}`}
         >
           <X className="h-2.5 w-2.5" />
@@ -106,7 +106,7 @@ export function TagPicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1 rounded-full border border-dashed border-basalt-border px-2 py-0.5 text-[11px] text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30 transition-colors"
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-basalt-border px-2 py-1 text-basalt-xs leading-none text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30 transition-colors"
           aria-label="Add tag"
           data-testid="tag-picker-trigger"
         >

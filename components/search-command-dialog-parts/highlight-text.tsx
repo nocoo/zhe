@@ -17,7 +17,7 @@ export function HighlightText({
         return seg.highlight ? (
           <mark
             key={key}
-            className="bg-basalt-warning-tint text-basalt-foreground rounded-sm px-0.5"
+            className="rounded-basalt-xs bg-basalt-warning-tint px-1 text-basalt-foreground"
           >
             {seg.text}
           </mark>

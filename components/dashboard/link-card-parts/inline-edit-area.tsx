@@ -36,7 +36,7 @@ function LabelledField({
   className?: string;
 }) {
   return (
-    <div className={cn("min-w-0 space-y-1.5", className)}>
+    <div className={cn("min-w-0 space-y-2", className)}>
       <Label htmlFor={id} className="block text-xs font-medium leading-4">
         {label}
       </Label>
@@ -61,7 +61,7 @@ function TagsRow({
   onCreate: (name: string) => Promise<unknown>;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       {assignedTags.map((tag) => (
         <TagBadge key={tag.id} tag={tag} onRemove={onRemove} />
       ))}
@@ -293,7 +293,7 @@ export function InlineEditArea({
         </fieldset>
       )}
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <p className="text-xs font-medium leading-4">标签</p>
         <TagsRow
           allTags={tags}

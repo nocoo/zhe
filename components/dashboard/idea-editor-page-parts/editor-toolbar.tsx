@@ -18,7 +18,7 @@ function TagBadges({
 }) {
   if (tags.length === 0) return null;
   return (
-    <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
+    <div className="hidden sm:flex items-center gap-2 flex-wrap">
       {tags.map((tag) => {
         const isSelected = selectedTagIds.includes(tag.id);
         const styles = getTagStyles(tag.name, tag.color);
@@ -26,7 +26,7 @@ function TagBadges({
           <Badge
             key={tag.id}
             variant={isSelected ? "solid" : "outline"}
-            className="cursor-pointer text-xs"
+            className="cursor-pointer"
             style={isSelected ? styles.badge : undefined}
             onClick={() => onToggle(tag.id)}
           >

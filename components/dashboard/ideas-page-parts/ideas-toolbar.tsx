@@ -24,13 +24,13 @@ function SearchBox({ vm }: { vm: IdeasViewModel }) {
         placeholder="搜索想法..."
         value={vm.searchQuery}
         onChange={(e) => vm.setSearchQuery(e.target.value)}
-        className="pl-8 pr-7 w-[160px]"
+        className="w-40 pl-8 pr-7"
       />
       {vm.searchQuery && (
         <button
           type="button"
           onClick={() => vm.setSearchQuery("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 hover:bg-basalt-muted"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 hover:bg-basalt-muted"
         >
           <X className="h-3 w-3 text-basalt-muted-foreground" />
         </button>
@@ -46,7 +46,7 @@ function TagFilter({ vm }: { vm: IdeasViewModel }) {
       value={vm.selectedTagId ?? "all"}
       onValueChange={(v) => vm.setSelectedTagId(v === "all" ? null : v)}
     >
-      <SelectTrigger size="sm" className="w-[128px] whitespace-nowrap">
+      <SelectTrigger size="sm" className="w-32 whitespace-nowrap">
         <Filter className="h-3.5 w-3.5 shrink-0 text-basalt-muted-foreground" />
         <SelectValue placeholder="All tags" />
       </SelectTrigger>
@@ -71,7 +71,7 @@ function TagFilter({ vm }: { vm: IdeasViewModel }) {
 function SortSelect({ vm }: { vm: IdeasViewModel }) {
   return (
     <Select value={vm.sortBy} onValueChange={(v) => vm.setSortBy(v as IdeasSortBy)}>
-      <SelectTrigger size="sm" className="w-[112px] whitespace-nowrap">
+      <SelectTrigger size="sm" className="w-28 whitespace-nowrap">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

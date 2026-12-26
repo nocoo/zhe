@@ -13,7 +13,7 @@ export function TagBadges({ tags, max = 3 }: { tags: Tag[]; max?: number }) {
         return (
           <span
             key={tag.id}
-            className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[10px] font-medium leading-normal"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0 text-basalt-xs font-medium leading-normal"
             style={styles.badge}
           >
             <span className="h-1 w-1 rounded-full" style={styles.dot} />
@@ -22,7 +22,7 @@ export function TagBadges({ tags, max = 3 }: { tags: Tag[]; max?: number }) {
         );
       })}
       {tags.length > max && (
-        <span className="text-[10px] text-basalt-muted-foreground">+{tags.length - max}</span>
+        <span className="text-basalt-xs text-basalt-muted-foreground">+{tags.length - max}</span>
       )}
     </>
   );

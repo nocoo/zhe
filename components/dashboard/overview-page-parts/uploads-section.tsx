@@ -28,22 +28,26 @@ export function UploadsSection({ stats }: { stats: OverviewStats }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4">
-          <LayerCard padding="none" className="lg:col-span-2">
-            <LayerCard.Header className="flex flex-row items-center gap-2 px-4 py-3 md:px-5 md:py-4">
-              <Upload className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-              <h3 className="text-sm font-medium">上传趋势</h3>
+          <LayerCard className="lg:col-span-2">
+            <LayerCard.Header>
+              <div className="flex items-center gap-2">
+                <Upload className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+                <h3 className="text-sm font-medium">上传趋势</h3>
+              </div>
             </LayerCard.Header>
-            <LayerCard.Body className="px-4 pb-4 md:px-5 md:pb-5">
+            <LayerCard.Body>
               <UploadTrendChart data={stats.uploadTrend} />
             </LayerCard.Body>
           </LayerCard>
 
-          <LayerCard padding="none">
-            <LayerCard.Header className="flex flex-row items-center gap-2 px-4 py-3 md:px-5 md:py-4">
-              <FileType className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-              <h3 className="text-sm font-medium">文件类型</h3>
+          <LayerCard>
+            <LayerCard.Header>
+              <div className="flex items-center gap-2">
+                <FileType className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+                <h3 className="text-sm font-medium">文件类型</h3>
+              </div>
             </LayerCard.Header>
-            <LayerCard.Body className="px-4 pb-4 md:px-5 md:pb-5">
+            <LayerCard.Body>
               <BreakdownDonut data={stats.fileTypeBreakdown} />
             </LayerCard.Body>
           </LayerCard>

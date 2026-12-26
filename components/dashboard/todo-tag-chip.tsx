@@ -60,7 +60,7 @@ export const TodoTagChip = memo(function TodoTagChip({
   const removable = typeof onRemove === "function";
 
   const wrapperClass = cn(
-    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-none",
+    "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-basalt-xs font-medium leading-none",
     className,
   );
 
@@ -78,7 +78,7 @@ export const TodoTagChip = memo(function TodoTagChip({
         )}
         data-todo-tag={displayName}
       >
-        <span className="max-w-[10rem] truncate">{displayName}</span>
+        <span className="max-w-40 truncate">{displayName}</span>
       </button>
     ) : null;
 
@@ -93,13 +93,13 @@ export const TodoTagChip = memo(function TodoTagChip({
         <button
           type="button"
           onClick={onClick}
-          className="max-w-[10rem] truncate cursor-pointer hover:opacity-90 focus:outline-hidden focus:ring-1 focus:ring-basalt-ring rounded-sm bg-transparent border-0 p-0 text-inherit font-inherit"
+          className="max-w-40 truncate cursor-pointer hover:opacity-90 focus:outline-hidden focus:ring-1 focus:ring-basalt-ring rounded-basalt-xs bg-transparent border-0 p-0 text-inherit font-inherit"
           style={{ color: "inherit" }}
         >
           {displayName}
         </button>
       ) : (
-        <span className="max-w-[10rem] truncate">{displayName}</span>
+        <span className="max-w-40 truncate">{displayName}</span>
       )}
       {removable ? (
         <button
@@ -110,7 +110,7 @@ export const TodoTagChip = memo(function TodoTagChip({
             onRemove();
           }}
           aria-label={`Remove tag ${displayName}`}
-          className="-mr-1 rounded-full p-0.5 hover:bg-black/10 focus:outline-hidden focus:ring-1 focus:ring-basalt-ring"
+          className="-mr-1 rounded-full p-1 hover:bg-basalt-hover focus:outline-hidden focus:ring-1 focus:ring-basalt-ring"
         >
           <X className="h-3 w-3" aria-hidden />
         </button>

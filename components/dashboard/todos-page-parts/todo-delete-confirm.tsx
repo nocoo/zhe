@@ -43,7 +43,7 @@ export function TodoDeleteConfirm({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="flex flex-col gap-4">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>删除待办</AlertDialogTitle>
           <AlertDialogDescription>{message}</AlertDialogDescription>

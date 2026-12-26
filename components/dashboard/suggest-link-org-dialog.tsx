@@ -114,7 +114,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
     <Dialog open={vm.open} onOpenChange={(open) => !open && vm.close()}>
       <DialogContent
         size="xl"
-        className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden sm:w-[40rem]"
+        className="overflow-hidden sm:w-160"
         data-testid="suggest-link-org-dialog"
       >
         <div className="flex shrink-0 items-start justify-between gap-4">
@@ -161,7 +161,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
                   }
                   aria-current={index === current ? "step" : undefined}
                   className={cn(
-                    "flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap text-xs leading-5",
+                    "flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap text-xs leading-5",
                     failed
                       ? "text-basalt-danger"
                       : index === current

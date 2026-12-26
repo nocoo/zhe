@@ -18,7 +18,7 @@ export function SearchHighlights({ segments }: { segments: SearchSegment[] }) {
         // Text segments have no state and retain their positional meaning.
         // biome-ignore lint/suspicious/noArrayIndexKey: immutable highlight segments
         key={`${index}:${part.text}`}
-        className="rounded-sm bg-amber-200/70 text-inherit dark:bg-amber-400/25"
+        className="rounded-basalt-xs bg-basalt-warning-tint text-inherit"
       >
         {part.text}
       </mark>
@@ -68,19 +68,19 @@ export function SearchResult({ hit, query }: { hit: SearchHit; query: string }) 
   return (
     <div className="flex w-full min-w-0 items-start gap-3">
       <div
-        className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-basalt-widget border border-basalt-border/60 text-basalt-muted-foreground"
+        className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-basalt-widget border border-basalt-border/60 text-basalt-muted-foreground"
         aria-hidden="true"
       >
         <Icon className="size-4" strokeWidth={1.5} />
       </div>
-      <div className="min-w-0 flex-1 space-y-1.5">
+      <div className="min-w-0 flex-1 space-y-2">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="min-w-0 truncate text-sm font-medium text-basalt-foreground">
             <SearchHighlights segments={searchHighlight(hit.title, query)} />
           </span>
           {hit.originalTitle && (
             <span
-              className="hidden max-w-[30%] truncate text-xs text-basalt-muted-foreground sm:inline"
+              className="hidden max-w-1/3 truncate text-xs text-basalt-muted-foreground sm:inline"
               title={hit.originalTitle}
             >
               <SearchHighlights segments={searchHighlight(hit.originalTitle, query)} />

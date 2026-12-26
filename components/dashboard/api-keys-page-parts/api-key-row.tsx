@@ -51,7 +51,7 @@ function RevokeButton({
           撤销
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="flex flex-col gap-4">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>撤销 API Key</AlertDialogTitle>
           <AlertDialogDescription>
@@ -80,15 +80,13 @@ export function ApiKeyRow({ apiKey, onRevoke }: ApiKeyRowProps) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-medium text-sm">{apiKey.name}</span>
-          <code className="text-xs text-basalt-muted-foreground bg-basalt-accent px-1.5 py-0.5 rounded">
+          <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs text-basalt-muted-foreground">
             {apiKey.prefix}...
           </code>
         </div>
-        <div className="flex flex-wrap gap-1 mt-1.5">
+        <div className="mt-2 flex flex-wrap gap-1">
           {apiKey.scopes.split(",").map((scope) => (
-            <Badge key={scope} className="text-[10px]">
-              {scope}
-            </Badge>
+            <Badge key={scope}>{scope}</Badge>
           ))}
         </div>
         <div className="flex gap-4 mt-2 text-xs text-basalt-muted-foreground">

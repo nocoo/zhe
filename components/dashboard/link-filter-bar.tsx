@@ -73,7 +73,7 @@ export function LinkFilterBar({
             <button
               type="button"
               onClick={() => onToggleTag(tag.id)}
-              className="ml-basalt-space-xs rounded-full p-basalt-space-xs transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+              className="ml-basalt-space-sm rounded-full p-basalt-space-sm transition-colors hover:bg-basalt-hover"
               aria-label={`Remove filter ${tag.name}`}
             >
               <X className="h-2.5 w-2.5" />
@@ -121,7 +121,7 @@ function FolderFilter({
           variant="outline"
           size="sm"
           className={cn(
-            "gap-basalt-space-md",
+            "gap-basalt-space-lg",
             selectedFolderId
               ? "border-basalt-primary/30 bg-basalt-primary/5 text-basalt-foreground"
               : "border-basalt-border text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30",
@@ -133,7 +133,7 @@ function FolderFilter({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-48 p-basalt-space-sm" align="start">
-        <div className="flex flex-col gap-basalt-space-xs" role="listbox" aria-label="文件夹">
+        <div className="flex flex-col gap-basalt-space-sm" role="listbox" aria-label="文件夹">
           <Button
             variant="ghost"
             size="sm"
@@ -209,7 +209,7 @@ export function TagFilter({ tags, selectedTagIds, onToggle }: TagFilterProps) {
           variant="outline"
           size="sm"
           className={cn(
-            "gap-basalt-space-md",
+            "gap-basalt-space-lg",
             selectedTagIds.size > 0
               ? "border-basalt-primary/30 bg-basalt-primary/5 text-basalt-foreground"
               : "border-basalt-border text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30",

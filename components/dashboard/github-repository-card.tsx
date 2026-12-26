@@ -166,14 +166,14 @@ function RepositoryInfo({
   return (
     <>
       <dl
-        className="grid h-7 grid-cols-3 items-end gap-2 border-t border-basalt-border/60 pt-1.5"
+        className="grid h-7 grid-cols-3 items-end gap-2 border-t border-basalt-border/60 pt-2"
         aria-label="仓库统计"
         data-testid="github-card-metrics"
       >
         {metrics.map(({ icon: Icon, label, count, title }) => (
           <div
             key={label}
-            className="flex h-5 min-w-0 items-center gap-1.5 whitespace-nowrap leading-5"
+            className="flex h-5 min-w-0 items-center gap-2 whitespace-nowrap leading-5"
             title={`${title} · ${count?.toLocaleString() ?? "等待补全"}`}
           >
             <dt className="text-basalt-muted-foreground">
@@ -184,7 +184,7 @@ function RepositoryInfo({
               <span aria-hidden>{count === undefined ? "—" : formatNumber(count)}</span>
               <span className="sr-only">{count?.toLocaleString() ?? "未采集"}</span>
               <span
-                className="hidden text-[11px] font-normal text-basalt-muted-foreground @[22rem]/repository:inline"
+                className="hidden text-basalt-xs font-normal text-basalt-muted-foreground @[22rem]/repository:inline"
                 aria-hidden
               >
                 {label}
@@ -201,21 +201,21 @@ function RepositoryInfo({
           data-testid="github-card-metadata"
         >
           <span
-            className="inline-flex min-w-0 items-center gap-1.5"
+            className="inline-flex min-w-0 items-center gap-2"
             title={`主要语言：${repository?.language || "未标注"}`}
           >
             <Code2 className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
             <span className="truncate">{repository?.language || "未标注"}</span>
           </span>
           <span
-            className="inline-flex min-w-0 items-center gap-1.5"
+            className="inline-flex min-w-0 items-center gap-2"
             title={`默认分支：${repository?.defaultBranch ?? "未知"}`}
           >
             <GitBranch className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
             <span className="truncate">{repository?.defaultBranch ?? "—"}</span>
           </span>
           {license && (
-            <span className="inline-flex min-w-0 items-center gap-1.5" title={`许可证：${license}`}>
+            <span className="inline-flex min-w-0 items-center gap-2" title={`许可证：${license}`}>
               <Scale className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
               <span className="truncate">{license}</span>
             </span>
@@ -239,7 +239,7 @@ function RepositoryStatus({
       title={errorText || GITHUB_STATE_LABELS[state]}
       data-testid="github-card-metadata"
       className={cn(
-        "flex h-5 min-w-0 items-center gap-1.5 text-xs leading-5 text-basalt-muted-foreground",
+        "flex h-5 min-w-0 items-center gap-2 text-xs leading-5 text-basalt-muted-foreground",
         (state === "failed" || state === "unavailable") && "[&>svg]:text-basalt-warning",
       )}
     >
@@ -315,7 +315,7 @@ export function GitHubRepositoryCard({
         data-card-actions-container
         data-link-id={link.id}
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
           <div className="flex h-6 items-center gap-2">
             <h2 className="min-w-0 flex-1 truncate text-sm font-semibold leading-5">
               <a
@@ -327,7 +327,7 @@ export function GitHubRepositoryCard({
                 <CardTitleText title={display.title} original={display.originalTitle} />
               </a>
             </h2>
-            {repository?.archived && <Badge className="shrink-0 text-[11px]">已归档</Badge>}
+            {repository?.archived && <Badge className="shrink-0">已归档</Badge>}
             <span
               title="来源：GitHub"
               className="inline-flex shrink-0 items-center text-basalt-muted-foreground/70"
@@ -399,11 +399,7 @@ export function GitHubRepositoryCard({
         editCallbacks={editCallbacks}
       />
       <Dialog open={reading} onOpenChange={setReading}>
-        <DialogContent
-          size="xl"
-          closeLabel="关闭 README"
-          className="flex max-h-[90dvh] flex-col gap-4 overflow-hidden"
-        >
+        <DialogContent size="xl" closeLabel="关闭 README" className="overflow-hidden">
           <DialogHeader>
             <DialogTitle className="break-all">{name}</DialogTitle>
             <DialogDescription>
@@ -431,11 +427,11 @@ export function GitHubRepositoryCard({
                   ))}
                 </dl>
               )}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {topics.map((topic) => (
                   <span
                     key={topic}
-                    className="inline-flex max-w-full items-center gap-1.5 break-all text-xs text-basalt-muted-foreground"
+                    className="inline-flex max-w-full items-center gap-2 break-all text-xs text-basalt-muted-foreground"
                     title={`GitHub 仓库标签：${topic}`}
                   >
                     <span
@@ -452,7 +448,7 @@ export function GitHubRepositoryCard({
                   {link.note}
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-2 text-xs text-basalt-muted-foreground">{folder}</span>
                 {assignedTags.map((tag) => (
                   <TagBadge key={tag.id} tag={tag} size="sm" />

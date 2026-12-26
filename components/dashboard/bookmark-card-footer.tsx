@@ -59,12 +59,12 @@ export function BookmarkCardFooter({
         <div
           className={cn(
             "flex min-w-0 flex-1 items-center gap-basalt-space-lg",
-            dense ? "h-7 px-2.5" : "h-9 px-basalt-card-sm",
+            dense ? "h-7 px-3" : "h-9 px-basalt-card-sm",
           )}
           data-bookmark-classification
         >
           <span
-            className="inline-flex min-w-0 max-w-[45%] shrink-0 items-center gap-basalt-space-md text-basalt-xs text-basalt-muted-foreground"
+            className="inline-flex min-w-0 max-w-2/5 shrink-0 items-center gap-basalt-space-sm text-basalt-xs text-basalt-muted-foreground"
             title={folder}
           >
             <FolderOpen className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
@@ -80,12 +80,12 @@ export function BookmarkCardFooter({
                 event.preventDefault();
                 event.currentTarget.scrollLeft += event.key === "ArrowRight" ? 40 : -40;
               }}
-              className="flex h-full min-w-0 flex-1 items-center gap-basalt-space-md overflow-x-auto overscroll-x-contain whitespace-nowrap rounded-basalt-widget [scrollbar-width:thin] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
+              className="flex h-full min-w-0 flex-1 items-center gap-basalt-space-sm overflow-x-auto overscroll-x-contain whitespace-nowrap rounded-basalt-widget [scrollbar-width:thin] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
             >
               {tags.map((tag) => (
                 <li
                   key={tag.id}
-                  className="shrink-0 rounded-full px-basalt-space-lg py-basalt-space-xs text-basalt-xs"
+                  className="shrink-0 rounded-full px-basalt-space-lg py-basalt-space-sm text-basalt-xs leading-none"
                   style={getTagStyles(tag.name, tag.color).badge}
                 >
                   {tag.name}
@@ -98,7 +98,7 @@ export function BookmarkCardFooter({
       <div
         className={cn(
           "flex shrink-0 items-center justify-between gap-basalt-space-lg border-t border-basalt-border/60",
-          dense ? "min-h-8 px-2.5 py-1" : "min-h-10 px-basalt-card-sm py-basalt-space-sm",
+          dense ? "min-h-8 px-3 py-1" : "min-h-10 px-basalt-card-sm py-basalt-space-sm",
           compact && "sm:border-t-0",
         )}
         data-bookmark-action-row

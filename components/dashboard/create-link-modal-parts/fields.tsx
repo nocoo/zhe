@@ -53,7 +53,7 @@ export function SlugInput({
   required: boolean;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor="slug" className="block text-xs font-medium leading-4">
         自定义 slug
       </Label>
@@ -88,7 +88,7 @@ export function FolderSelect({
 }) {
   if (folders.length === 0) return null;
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor="folder" className="block text-xs font-medium leading-4">
         文件夹
       </Label>
@@ -128,9 +128,9 @@ export function TagsField({
   onCreateTag: (name: string) => Promise<void>;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label className="block text-xs font-medium leading-4">标签</Label>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {assignedTags.map((tag) => (
           <TagBadge key={tag.id} tag={tag} onRemove={onRemoveTag} />
         ))}

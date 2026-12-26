@@ -61,7 +61,7 @@ export function TagManageRow({ row, disabled, onRename, onRecolor, onDelete }: T
       data-tag-id={row.id}
     >
       <span
-        className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+        className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-1 text-basalt-xs font-medium leading-none"
         style={styles.badge}
         data-testid="tag-badge"
         data-tag-name={row.name}
@@ -114,7 +114,7 @@ export function TagManageRow({ row, disabled, onRename, onRecolor, onDelete }: T
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
           </Button>
         </AlertDialogTrigger>
-        <AlertDialogContent className="flex flex-col gap-4">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>删除标签「{row.name}」？</AlertDialogTitle>
             <AlertDialogDescription>

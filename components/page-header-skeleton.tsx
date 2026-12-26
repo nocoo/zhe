@@ -14,7 +14,7 @@ export function PageHeaderSkeleton({
         <div className="min-w-0 flex-1 space-y-2">
           <div className="h-8 w-32 rounded-basalt-widget bg-basalt-secondary animate-pulse motion-reduce:animate-none" />
           {hasDescription ? (
-            <div className="h-4 w-56 max-w-[65ch] rounded-basalt-widget bg-basalt-secondary animate-pulse motion-reduce:animate-none" />
+            <div className="h-4 w-56 max-w-prose rounded-basalt-widget bg-basalt-secondary animate-pulse motion-reduce:animate-none" />
           ) : null}
         </div>
         {hasActions ? (

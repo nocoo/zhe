@@ -72,13 +72,7 @@ function StaticNavGroupBlock({
           icon={<item.icon className="size-4" strokeWidth={1.5} aria-hidden />}
           label={item.title}
           tooltip={item.badge ? `${item.title} · ${item.badge}` : undefined}
-          badge={
-            item.badge ? (
-              <Badge className="shrink-0 px-basalt-space-md py-basalt-space-xs text-basalt-sm font-medium leading-basalt-tight text-basalt-muted-foreground">
-                {item.badge}
-              </Badge>
-            ) : undefined
-          }
+          badge={item.badge ? <Badge className="shrink-0">{item.badge}</Badge> : undefined}
         />
       ))}
     </SidebarGroup>

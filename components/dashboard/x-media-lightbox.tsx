@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { useMediaDownload } from "@/viewmodels/useMediaDownload";
 
 const FLOATING_ICON_BUTTON_CLASS =
-  "flex size-10 [@media(pointer:coarse)]:size-11 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white/90 backdrop-blur-sm transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex size-10 [@media(pointer:coarse)]:size-11 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 disabled:cursor-not-allowed disabled:opacity-50";
 
 function LightboxDownloadButton({ media, index }: { media: XMedia; index: number }) {
   const { pending, download } = useMediaDownload(media);
@@ -43,7 +43,7 @@ function LightboxStageMedia({ media, index }: { media: XMedia; index: number }) 
 
   if (failed) {
     return (
-      <div className="pointer-events-auto flex flex-col items-center justify-center gap-3 rounded-basalt-widget border border-white/15 bg-black/60 px-6 py-5 text-white/80 backdrop-blur-sm">
+      <div className="pointer-events-auto flex flex-col items-center justify-center gap-3 rounded-basalt-widget border border-white/15 bg-black/80 px-6 py-5 text-white/80">
         <ImageOff className="size-8" strokeWidth={1.5} aria-hidden />
         <span role="status" className="text-sm">
           {media.type === "PHOTO" ? "图片暂时无法加载" : "媒体暂时无法播放"}
@@ -129,7 +129,7 @@ export function XMediaLightbox({
     >
       <DialogContent
         showCloseButton={false}
-        className="x-media-lightbox fixed inset-0 top-0 left-0 flex h-dvh w-screen max-h-none max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none border-0 bg-black/92 p-0 text-white shadow-none ring-0 backdrop-blur-md focus:outline-none sm:w-screen sm:p-0"
+        className="x-media-lightbox fixed inset-0 top-0 left-0 flex h-dvh w-screen max-h-none max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none border-0 bg-black/92 p-0 text-white shadow-none ring-0 focus:outline-none sm:w-screen sm:p-0"
       >
         <DialogTitle className="sr-only">
           {items.length > 0 ? `媒体预览 (${currentIndex + 1}/${items.length})` : "媒体预览"}
@@ -148,7 +148,7 @@ export function XMediaLightbox({
           {hasMultiple ? (
             <span
               data-testid="x-lightbox-counter"
-              className="pointer-events-auto rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-medium tabular-nums text-white/90 backdrop-blur-sm"
+              className="pointer-events-auto rounded-full border border-white/15 bg-black/75 px-3 py-1 text-xs font-medium tabular-nums text-white/90"
             >
               {currentIndex + 1} / {items.length}
             </span>

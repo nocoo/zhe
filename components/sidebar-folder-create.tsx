@@ -70,7 +70,7 @@ export function SidebarFolderCreate({ onCreate, onCancel }: SidebarFolderCreateP
       </div>
 
       {/* Icon picker grid */}
-      <div className="grid grid-cols-8 gap-basalt-space-xs">
+      <div className="grid grid-cols-8 gap-basalt-space-sm">
         {FOLDER_ICONS.map((iconName) => (
           <button
             type="button"

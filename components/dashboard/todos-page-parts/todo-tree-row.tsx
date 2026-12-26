@@ -145,7 +145,7 @@ export const TodoTreeRow = memo(function TodoTreeRow({
       aria-selected={isSelected}
       aria-expanded={node.isInternal ? node.isOpen : undefined}
       className={cn(
-        "group flex h-full items-center gap-1.5 mx-1 pr-2 text-sm select-none cursor-pointer rounded-basalt-widget transition-colors",
+        "group flex h-full items-center gap-2 mx-1 pr-2 text-sm select-none cursor-pointer rounded-basalt-widget transition-colors",
         isSelected ? "bg-basalt-accent/80 text-basalt-foreground" : "hover:bg-basalt-accent/40",
         todo.done && "opacity-60",
       )}
@@ -219,7 +219,7 @@ export const TodoTreeRow = memo(function TodoTreeRow({
             onSelect(todo.id);
           }}
           className={cn(
-            "min-w-0 truncate rounded-sm bg-transparent border-0 px-1 py-0.5 text-left text-sm font-inherit",
+            "min-w-0 truncate rounded-basalt-xs bg-transparent border-0 px-1 py-1 text-left text-sm font-inherit",
             todo.done && "line-through",
           )}
           title={todo.title}
@@ -241,7 +241,7 @@ export const TodoTreeRow = memo(function TodoTreeRow({
         ))}
         {todo.tagNames.length > 3 ? (
           <span
-            className="text-[10px] text-basalt-muted-foreground"
+            className="text-basalt-xs text-basalt-muted-foreground"
             title={todo.tagNames.slice(3).join(", ")}
           >
             +{todo.tagNames.length - 3}

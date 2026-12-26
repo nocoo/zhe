@@ -32,14 +32,14 @@ function BookmarkFooterBones({
       )}
     >
       {showClassification && (
-        <div className="flex h-7 flex-1 items-center gap-basalt-space-lg px-2.5">
+        <div className="flex h-7 flex-1 items-center gap-basalt-space-lg px-3">
           <Bone className="h-3 w-16" />
           <Bone className="h-4 w-16" />
         </div>
       )}
       <div
         className={cn(
-          "flex min-h-8 items-center gap-basalt-space-sm border-t border-basalt-border/60 px-2.5 py-1",
+          "flex min-h-8 items-center gap-basalt-space-sm border-t border-basalt-border/60 px-3 py-1",
           compact && "sm:border-t-0",
         )}
       >
@@ -84,9 +84,9 @@ export function CardListSkeleton({
               rowHeightClass,
             )}
           >
-            <div className="flex min-h-20 items-center gap-3 p-2.5">
+            <div className="flex min-h-20 items-center gap-3 p-3">
               <Bone className="hidden h-16 w-24 sm:block" />
-              <div className="flex-1 space-y-1.5">
+              <div className="flex-1 space-y-2">
                 <Bone className="h-4 w-2/3" />
                 <Bone className="h-4 w-full" />
               </div>
@@ -111,12 +111,7 @@ export function CardListSkeleton({
           aria-hidden
           className={cn("overflow-hidden animate-pulse motion-reduce:animate-none", rowHeightClass)}
         >
-          <div
-            className={cn(
-              "flex items-center gap-4",
-              variant === "idea" ? "h-[46px]" : "min-h-[62px]",
-            )}
-          >
+          <div className={cn("flex items-center gap-4", variant === "idea" ? "h-12" : "min-h-16")}>
             <Bone className={"size-10 rounded-basalt-widget"} />
             <div className="min-w-0 flex-1 space-y-2">
               <Bone className="h-4 w-1/3" />
@@ -137,7 +132,7 @@ function GridCardBones({ variant, index }: { variant: GridVariant; index: number
   if (variant === "x")
     return (
       <>
-        <div className="space-y-2.5 p-3">
+        <div className="space-y-3 p-3">
           <div className="flex items-center gap-2">
             <Bone className="size-7 rounded-full" />
             <Bone className="h-4 w-2/3" />
@@ -163,7 +158,7 @@ function GridCardBones({ variant, index }: { variant: GridVariant; index: number
           <Bone className="h-3 w-2/3" />
         </div>
         <Bone className="mb-3 h-5 w-16 rounded-full" />
-        <div className="flex h-[37px] items-center justify-between border-t border-basalt-border/60 pt-2">
+        <div className="flex h-9 items-center justify-between border-t border-basalt-border/60 pt-2">
           <Bone className="h-3 w-12" />
           <Bone className="h-5 w-12" />
         </div>
@@ -172,7 +167,7 @@ function GridCardBones({ variant, index }: { variant: GridVariant; index: number
   if (variant === "link")
     return (
       <>
-        <Bone className="min-h-0 w-full flex-1 rounded-none border-b border-basalt-border/60" />
+        <div className="min-h-0 w-full flex-1 border-b border-basalt-border/60 bg-basalt-muted-foreground/10" />
         <div className="shrink-0 space-y-basalt-space-sm p-basalt-card-sm">
           <div className="flex h-5 items-center">
             <Bone className="h-4 w-3/4" />

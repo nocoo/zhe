@@ -11,7 +11,7 @@ interface TagColorPickerProps {
 
 export function TagColorPicker({ value, onChange, disabled }: TagColorPickerProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       {TAG_PALETTE.map((color) => {
         const styles = getTagStyles(color, color);
         const selected = value === color;

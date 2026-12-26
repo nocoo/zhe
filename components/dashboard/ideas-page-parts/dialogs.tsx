@@ -42,7 +42,7 @@ export function CreateIdeaModal({
   const focusReturn = useDialogReturnFocus();
   return (
     <Dialog open={vm.isCreateModalOpen} onOpenChange={vm.setIsCreateModalOpen}>
-      <DialogContent size="xl" className="create-dialog flex flex-col gap-4" {...focusReturn}>
+      <DialogContent size="xl" className="create-dialog" {...focusReturn}>
         <DialogHeader>
           <DialogTitle>新想法</DialogTitle>
           <DialogDescription>记录新的想法，支持 Markdown 格式。</DialogDescription>
@@ -111,7 +111,7 @@ export function DeleteIdeaConfirm({ vm }: { vm: IdeasViewModel }) {
   const focusReturn = useDialogReturnFocus();
   return (
     <Dialog open={vm.isDeleteConfirmOpen} onOpenChange={vm.cancelDelete}>
-      <DialogContent className="flex flex-col gap-4" {...focusReturn}>
+      <DialogContent {...focusReturn}>
         <DialogHeader>
           <DialogTitle>删除想法</DialogTitle>
           <DialogDescription>确定要删除这个想法吗？此操作无法撤销。</DialogDescription>
@@ -137,7 +137,7 @@ export function DeleteIdeaConfirm({ vm }: { vm: IdeasViewModel }) {
 
 export function ErrorToast({ message, onClear }: { message: string; onClear: () => void }) {
   return (
-    <div className="fixed bottom-4 right-4 bg-basalt-danger-solid text-basalt-danger-solid-foreground px-4 py-2 rounded-md shadow-lg flex items-center gap-2">
+    <div className="fixed bottom-4 right-4 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
       <span>{message}</span>
       <button type="button" onClick={onClear}>
         <X className="h-4 w-4" />

@@ -28,13 +28,13 @@ function Favicon({ src }: { src: string | null | undefined }) {
         alt=""
         width={14}
         height={14}
-        className="w-3.5 h-3.5 box-content rounded-[3px] bg-white p-0.5 object-contain scheme-light"
+        className="w-3.5 h-3.5 box-content rounded-basalt-xs bg-white p-0.5 object-contain scheme-light"
         unoptimized
       />
     );
   }
   return (
-    <div className="w-3.5 h-3.5 rounded-[3px] bg-basalt-accent flex items-center justify-center">
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded-basalt-xs bg-basalt-accent">
       <Link2 className="w-2 h-2 text-basalt-muted-foreground/60" strokeWidth={2} />
     </div>
   );
@@ -54,15 +54,15 @@ function LinkMetaRow({
   onNavigateToFolder,
 }: Omit<LinkResultItemProps, "onOpenOriginalUrl">) {
   return (
-    <div className="flex items-center gap-1.5 mt-1 text-[11px] text-basalt-muted-foreground leading-none flex-wrap">
-      <span className="flex items-center gap-0.5 shrink-0">
-        <Link2 className="h-[9px] w-[9px] text-basalt-muted-foreground/60" strokeWidth={1.5} />
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-basalt-xs leading-none text-basalt-muted-foreground">
+      <span className="flex shrink-0 items-center gap-1">
+        <Link2 className="size-2.5 text-basalt-muted-foreground/60" strokeWidth={1.5} />
         <HighlightText segments={highlight(link.slug, trimmedQuery)} />
       </span>
       <button
         type="button"
         aria-label={`Copy ${buildShortUrl(siteUrl, link.slug)}`}
-        className="shrink-0 rounded-sm p-px text-basalt-muted-foreground/60 hover:text-basalt-foreground transition-colors"
+        className="shrink-0 rounded-basalt-xs p-1 text-basalt-muted-foreground/60 hover:text-basalt-foreground transition-colors"
         onClick={(e) => {
           e.stopPropagation();
           onCopyShortUrl(link.slug);
@@ -74,7 +74,7 @@ function LinkMetaRow({
           }
         }}
       >
-        <Copy className="h-[9px] w-[9px]" />
+        <Copy className="size-2.5" />
       </button>
 
       {folderName && link.folderId && (
@@ -82,7 +82,7 @@ function LinkMetaRow({
           <span className="text-basalt-border">·</span>
           <button
             type="button"
-            className="flex items-center gap-0.5 text-[11px] text-basalt-muted-foreground/60 hover:text-basalt-foreground transition-colors shrink-0"
+            className="flex shrink-0 items-center gap-1 text-basalt-xs text-basalt-muted-foreground/60 hover:text-basalt-foreground transition-colors"
             onClick={(e) => {
               e.stopPropagation();
               if (link.folderId) onNavigateToFolder(link.folderId);
@@ -94,7 +94,7 @@ function LinkMetaRow({
               }
             }}
           >
-            <FolderOpen className="h-[9px] w-[9px]" />
+            <FolderOpen className="size-2.5" />
             {folderName}
           </button>
         </>
@@ -119,10 +119,10 @@ export function LinkResultItem(props: LinkResultItemProps) {
     <CommandItem
       key={link.id}
       value={link.slug}
-      className="flex items-start gap-2.5 py-2"
+      className="flex items-start gap-3 py-2"
       onSelect={() => onOpenOriginalUrl(link.originalUrl)}
     >
-      <div className="mt-0.5 shrink-0">
+      <div className="mt-1 shrink-0">
         <Favicon src={link.metaFavicon} />
       </div>
       <div className="min-w-0 flex-1">
@@ -130,12 +130,12 @@ export function LinkResultItem(props: LinkResultItemProps) {
           <HighlightText segments={highlight(titleText, trimmedQuery)} />
         </p>
         {link.metaDescription && (
-          <p className="truncate text-xs text-basalt-muted-foreground/70 mt-0.5 leading-tight">
+          <p className="mt-1 truncate text-xs leading-tight text-basalt-muted-foreground/70">
             <HighlightText segments={highlight(link.metaDescription, trimmedQuery)} />
           </p>
         )}
         {link.note && (
-          <p className="truncate text-xs text-basalt-muted-foreground/60 mt-0.5 italic leading-tight">
+          <p className="mt-1 truncate text-xs italic leading-tight text-basalt-muted-foreground/60">
             <HighlightText segments={highlight(link.note, trimmedQuery)} />
           </p>
         )}

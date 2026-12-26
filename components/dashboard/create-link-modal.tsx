@@ -47,7 +47,7 @@ function LabelledInput({
   inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor={id} className="block text-xs font-medium leading-4">
         {label}
       </Label>
@@ -109,7 +109,7 @@ export function CreateLinkModal({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
         size="lg"
-        className="create-dialog flex max-h-[90dvh] flex-col gap-4 overflow-y-auto rounded-basalt-card border-0"
+        className="create-dialog"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           urlInput.current?.focus();
@@ -153,7 +153,7 @@ export function CreateLinkModal({
             onChange={vm.setTitle}
           />
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="note" className="block text-xs font-medium leading-4">
               备注
             </Label>

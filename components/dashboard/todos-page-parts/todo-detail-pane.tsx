@@ -39,6 +39,7 @@ export interface TodoDetailPaneProps {
   detail: TodoDetail | null;
   detailLoading: boolean;
   onUpdate: (id: number, patch: UpdateInput) => Promise<unknown>;
+  inset?: boolean;
 }
 
 /**
@@ -69,7 +70,12 @@ function dateInputValueToMs(value: string): number | null {
   return new Date(y, m, d, 23, 59, 59, 999).getTime();
 }
 
-export function TodoDetailPane({ detail, detailLoading, onUpdate }: TodoDetailPaneProps) {
+export function TodoDetailPane({
+  detail,
+  detailLoading,
+  onUpdate,
+  inset = true,
+}: TodoDetailPaneProps) {
   if (!detail) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-basalt-muted-foreground">
@@ -80,15 +86,17 @@ export function TodoDetailPane({ detail, detailLoading, onUpdate }: TodoDetailPa
   // The pane is keyed on `detail.id` by the parent, so we get a fresh
   // component per selection and don't need to reset local state on id
   // changes here.
-  return <TodoDetailPaneBody detail={detail} onUpdate={onUpdate} />;
+  return <TodoDetailPaneBody detail={detail} onUpdate={onUpdate} inset={inset} />;
 }
 
 function TodoDetailPaneBody({
   detail,
   onUpdate,
+  inset = true,
 }: {
   detail: TodoDetail;
   onUpdate: (id: number, patch: UpdateInput) => Promise<unknown>;
+  inset?: boolean;
 }) {
   const [title, setTitle] = useState(detail.title);
   const [contentDraft, setContentDraft] = useState(detail.content ?? "");
@@ -164,7 +172,7 @@ function TodoDetailPaneBody({
   );
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
+    <div className={cn("flex h-full flex-col gap-4 overflow-y-auto", inset && "p-4")}>
       <div className="flex items-center gap-2" data-detail-title-row>
         <TodoEmojiPicker
           value={detail.emoji}
@@ -186,7 +194,7 @@ function TodoDetailPaneBody({
           aria-label="Todo title"
           className={cn(
             "h-8 flex-1 border-transparent bg-transparent px-1 text-base font-medium shadow-none",
-            "hover:border-basalt-border/60 focus-visible:border-basalt-ring focus-visible:bg-basalt-secondary focus-visible:shadow-xs",
+            "hover:border-basalt-border/60 focus-visible:border-basalt-ring focus-visible:bg-basalt-secondary focus-visible:shadow-basalt-control",
           )}
         />
       </div>
@@ -229,11 +237,11 @@ function TodoDetailPaneBody({
           }}
           placeholder="添加标签…"
           aria-label="Add tag"
-          className="h-6 min-w-[6rem] w-auto px-2"
+          className="h-6 min-w-24 w-auto px-2"
         />
       </div>
 
-      <div className="flex-1 min-h-[10rem]" data-detail-content-region>
+      <div className="flex-1 min-h-40" data-detail-content-region>
         <div className="mb-1 flex items-center justify-between text-xs text-basalt-muted-foreground">
           <span>备注</span>
           <Button
@@ -251,7 +259,7 @@ function TodoDetailPaneBody({
             onChange={(e) => setContentDraft(e.target.value)}
             onBlur={commitContent}
             placeholder="支持 Markdown 备注…"
-            className="min-h-[10rem] rounded-basalt-widget text-sm"
+            className="min-h-40 text-sm"
             aria-label="Todo notes"
           />
         ) : (
@@ -261,7 +269,7 @@ function TodoDetailPaneBody({
           // biome-ignore lint/a11y/noStaticElementInteractions: double-click affordance only; header 编辑 is the accessible control
           <div
             onDoubleClick={() => setContentMode("edit")}
-            className="min-h-[10rem] w-full cursor-text rounded-basalt-widget border border-transparent p-2 text-left hover:border-basalt-border/60"
+            className="min-h-40 w-full cursor-text rounded-basalt-widget border border-transparent p-2 text-left hover:border-basalt-border/60"
           >
             <MarkdownPreview content={contentDraft} placeholder="暂无备注，双击进入编辑。" />
           </div>

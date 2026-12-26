@@ -27,7 +27,7 @@ import {
 
 function AuthorRow({ tweet }: { tweet: XrayTweetData }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-3">
       <a
         href={`https://x.com/${tweet.author.username}`}
         target="_blank"
@@ -41,7 +41,7 @@ function AuthorRow({ tweet }: { tweet: XrayTweetData }) {
         />
       </a>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <a
             href={`https://x.com/${tweet.author.username}`}
             target="_blank"
@@ -73,7 +73,7 @@ function EntitiesBlock({ entities }: { entities: XrayTweetData["entities"] }) {
   return (
     <>
       {entities.urls.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {entities.urls.map((url) => (
             <a
               key={url}
@@ -88,16 +88,14 @@ function EntitiesBlock({ entities }: { entities: XrayTweetData["entities"] }) {
         </div>
       )}
       {entities.hashtags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {entities.hashtags.map((tag) => (
-            <Badge key={tag} className="text-xs">
-              #{tag}
-            </Badge>
+            <Badge key={tag}>#{tag}</Badge>
           ))}
         </div>
       )}
       {entities.mentioned_users.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {entities.mentioned_users.map((user) => (
             <a
               key={user}
@@ -121,9 +119,9 @@ function MetadataRow({ tweet }: { tweet: XrayTweetData }) {
       <span>{formatTweetDate(tweet.created_at)}</span>
       <span>·</span>
       <span className="uppercase">{tweet.lang}</span>
-      {tweet.is_retweet && <Badge className="text-[10px]">转推</Badge>}
-      {tweet.is_quote && <Badge className="text-[10px]">引用</Badge>}
-      {tweet.is_reply && <Badge className="text-[10px]">回复</Badge>}
+      {tweet.is_retweet && <Badge>转推</Badge>}
+      {tweet.is_quote && <Badge>引用</Badge>}
+      {tweet.is_reply && <Badge>回复</Badge>}
       <span>·</span>
       <a
         href={tweet.url}
@@ -148,7 +146,7 @@ function MetricItem({
   label: string;
 }) {
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-2">
       <Icon className="h-3.5 w-3.5" />
       <span className="font-medium tabular-nums">{formatCount(value)}</span>
       <span>{label}</span>
@@ -206,7 +204,7 @@ function MediaGrid({ media }: { media: XrayTweetMedia[] }) {
                     <Play className="size-5 fill-current text-white" />
                   </span>
                 </span>
-                <Badge className="absolute top-2 left-2 text-[11px]">
+                <Badge className="absolute top-2 left-2">
                   {item.type === "VIDEO" ? (
                     <Play className="mr-1 size-2.5" aria-hidden />
                   ) : (
@@ -245,7 +243,7 @@ export function TweetCard({ tweet, action }: { tweet: XrayTweetData; action?: Re
         <>
           <Separator />
           <div className="pl-3 border-l-2 border-basalt-muted-foreground/20">
-            <p className="text-[10px] uppercase tracking-wider text-basalt-muted-foreground mb-2">
+            <p className="mb-2 text-basalt-xs uppercase tracking-wider text-basalt-muted-foreground">
               引用推文
             </p>
             <TweetCard tweet={tweet.quoted_tweet} />

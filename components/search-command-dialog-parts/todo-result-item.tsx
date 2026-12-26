@@ -23,11 +23,11 @@ export function TodoResultItem({ todo, trimmedQuery, now, onNavigate }: TodoResu
     <CommandItem
       key={`todo-${todo.id}`}
       value={`todo-${todo.id}`}
-      className="flex items-start gap-2.5 py-2"
+      className="flex items-start gap-3 py-2"
       onSelect={() => onNavigate(todo.id)}
     >
-      <div className="mt-0.5 shrink-0">
-        <div className="w-3.5 h-3.5 rounded-[3px] bg-basalt-accent flex items-center justify-center">
+      <div className="mt-1 shrink-0">
+        <div className="flex h-3.5 w-3.5 items-center justify-center rounded-basalt-xs bg-basalt-accent">
           <ListTodo className="w-2 h-2 text-basalt-muted-foreground/60" strokeWidth={2} />
         </div>
       </div>
@@ -41,17 +41,17 @@ export function TodoResultItem({ todo, trimmedQuery, now, onNavigate }: TodoResu
           <HighlightText segments={highlightMatches(displayTitle, trimmedQuery)} />
         </p>
         {todo.excerpt ? (
-          <p className="truncate text-xs text-basalt-muted-foreground/70 mt-0.5 leading-tight">
+          <p className="mt-1 truncate text-xs leading-tight text-basalt-muted-foreground/70">
             <HighlightText segments={highlightMatches(todo.excerpt, trimmedQuery)} />
           </p>
         ) : null}
         {(todo.tagNames.length > 0 || todo.dueAt !== null) && (
-          <div className="flex items-center gap-1.5 mt-1 text-[11px] text-basalt-muted-foreground leading-none flex-wrap">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-basalt-xs leading-none text-basalt-muted-foreground">
             {todo.tagNames.slice(0, 3).map((name) => (
               <TodoTagChip key={name} name={name} />
             ))}
             {todo.tagNames.length > 3 ? (
-              <span className="text-[10px] text-basalt-muted-foreground/70">
+              <span className="text-basalt-xs text-basalt-muted-foreground/70">
                 +{todo.tagNames.length - 3}
               </span>
             ) : null}

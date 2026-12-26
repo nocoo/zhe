@@ -53,7 +53,7 @@ export function XSourceBadge({
         "inline-flex shrink-0 items-center",
         compact
           ? "text-basalt-muted-foreground/70"
-          : "gap-1.5 rounded-basalt-widget bg-basalt-foreground px-2 py-1.5 text-basalt-background",
+          : "gap-2 rounded-basalt-widget bg-basalt-foreground px-2 py-1 text-basalt-background",
       )}
     >
       <XIcon className="size-3.5" />
@@ -62,7 +62,7 @@ export function XSourceBadge({
         className={
           compact
             ? "sr-only"
-            : "border-l border-basalt-background/25 pl-2 text-[11px] font-medium leading-none"
+            : "border-l border-basalt-background/25 pl-2 text-basalt-xs font-medium leading-none"
         }
       >
         {type === "video" ? (
@@ -100,7 +100,7 @@ function PostText({ text, compact = false }: { text: string; compact?: boolean }
       <p
         className={cn(
           "whitespace-pre-wrap break-words text-basalt-foreground",
-          compact ? "line-clamp-3 text-[13px] leading-5" : "text-sm leading-6",
+          compact ? "line-clamp-3 text-basalt-md leading-5" : "text-sm leading-6",
           !compact && collapsible && !expanded && "line-clamp-6",
         )}
       >
@@ -156,16 +156,16 @@ function PostMedia({
   const archiveBadge = archiveLabel ? (
     <span
       data-testid="x-media-archive-badge"
-      className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2 py-0.5 text-[10px] font-medium leading-4 text-white/95 backdrop-blur-sm tabular-nums"
+      className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/75 px-2 py-1 text-basalt-xs font-medium leading-4 text-white/95 tabular-nums"
     >
-      <span className="size-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+      <span className="size-1.5 shrink-0 rounded-full bg-basalt-success-solid" aria-hidden />
       {archiveLabel}
     </span>
   ) : null;
   const mediaBadge = (
     <span
       data-testid="x-media-type-badge"
-      className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm"
+      className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/75 px-2 py-1 text-basalt-xs font-medium text-white"
     >
       {media.type === "GIF" ? (
         "GIF"
@@ -195,7 +195,7 @@ function PostMedia({
     return (
       <Button
         variant="ghost"
-        className="group/media relative block h-auto w-full overflow-hidden rounded-basalt-widget border border-basalt-border/60 bg-basalt-accent p-0 hover:bg-basalt-accent"
+        className="group/media relative block h-auto w-full overflow-hidden border border-basalt-border/60 bg-basalt-accent p-0 hover:bg-basalt-accent"
         aria-label={`播放视频 ${index + 1}`}
         aria-haspopup={onPreview ? "dialog" : undefined}
         onClick={onPreview ?? (() => setPlaying(true))}
@@ -225,7 +225,7 @@ function PostMedia({
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden
         >
-          <span className="flex size-10 items-center justify-center rounded-basalt-widget border border-white/30 bg-black/45 text-white shadow-sm backdrop-blur-sm transition-colors group-hover/media:bg-black/65">
+          <span className="flex size-10 items-center justify-center rounded-basalt-widget border border-white/30 bg-black/70 text-white shadow-basalt-control transition-colors group-hover/media:bg-black/85">
             <Play className="size-4 fill-current" />
           </span>
         </span>
@@ -247,10 +247,7 @@ function PostMedia({
           muted={media.type === "GIF"}
           preload="none"
           aria-label={media.type === "GIF" ? "已归档的 X GIF" : "已归档的 X 视频"}
-          className={cn(
-            "mx-auto block w-full object-contain",
-            compact ? "max-h-64" : "max-h-[32rem]",
-          )}
+          className={cn("mx-auto block w-full object-contain", compact ? "max-h-64" : "max-h-128")}
           style={{ aspectRatio }}
           onError={() => setFailed(true)}
         >
@@ -263,7 +260,7 @@ function PostMedia({
   return (
     <Button
       variant="ghost"
-      className="block h-auto w-full overflow-hidden rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/60 p-0"
+      className="block h-auto w-full overflow-hidden border border-basalt-border/60 bg-basalt-background/60 p-0"
       aria-label={`查看图片 ${index + 1}`}
       aria-haspopup={onPreview ? "dialog" : undefined}
       onClick={onPreview}
@@ -312,7 +309,7 @@ function MediaGrid({ media, compact = false }: { media: XMedia[]; compact?: bool
           </div>
         ))}
         {visible.length < media.length && (
-          <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-[11px] text-white">
+          <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/75 px-2 py-1 text-basalt-xs text-white">
             {media.length} 个附件
           </span>
         )}
@@ -342,7 +339,7 @@ function PostLinks({
 }) {
   if (!links.length) return null;
   return (
-    <div className={compact ? "space-y-1.5" : "space-y-2"}>
+    <div className={compact ? "space-y-1" : "space-y-2"}>
       {(compact ? links.slice(0, 1) : links).map(({ url, hostname, isXArticle, isArticle }) => {
         const pathname = new URL(url).pathname;
         const compactLabel =
@@ -356,7 +353,7 @@ function PostLinks({
               target="_blank"
               rel="noopener noreferrer"
               title={url}
-              className="group/article flex min-w-0 items-center gap-1.5 rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/50 px-2.5 py-1.5 text-xs text-basalt-foreground transition-colors hover:border-basalt-primary/30 hover:bg-basalt-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
+              className="group/article flex min-w-0 items-center gap-2 rounded-basalt-widget border border-basalt-border/60 bg-basalt-background/50 px-3 py-2 text-xs text-basalt-foreground transition-colors hover:border-basalt-primary/30 hover:bg-basalt-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-basalt-ring"
               data-testid="x-link-preview"
             >
               {isArticle ? (
@@ -374,7 +371,7 @@ function PostLinks({
               )}
               <span className="min-w-0 flex-1 truncate font-medium">{compactLabel}</span>
               {(headline || isXArticle) && (
-                <span className="shrink-0 text-[11px] text-basalt-muted-foreground">
+                <span className="shrink-0 text-basalt-xs text-basalt-muted-foreground">
                   {hostname}
                 </span>
               )}
@@ -400,7 +397,7 @@ function PostLinks({
               <XIcon className="pointer-events-none absolute -right-3 -top-3 size-28 text-basalt-foreground/[0.035]" />
             )}
             <div className="relative space-y-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-basalt-muted-foreground">
+              <div className="flex items-center gap-2 text-basalt-xs font-medium text-basalt-muted-foreground">
                 {isArticle ? (
                   <FileText className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
                 ) : (
@@ -438,7 +435,7 @@ function Quote({ tweet, compact = false }: { tweet: XPost; compact?: boolean }) 
         compact ? "space-y-1 p-2" : "space-y-2 p-4",
       )}
     >
-      <div className={cn("flex min-w-0 items-center", compact ? "gap-1.5" : "gap-2")}>
+      <div className={cn("flex min-w-0 items-center", compact ? "gap-1" : "gap-2")}>
         <Avatar className={compact ? "size-5" : "size-6"}>
           <AvatarImage
             src={tweet.author.profile_image_url}
@@ -511,7 +508,7 @@ export function XBookmarkContent({
   ];
   return (
     <LayerCard.Body
-      className={compact ? "space-y-2 p-2.5" : "space-y-3 p-5"}
+      className={compact ? "space-y-2" : "space-y-3"}
       data-testid="x-bookmark-content"
     >
       {title?.trim() && (
@@ -519,7 +516,7 @@ export function XBookmarkContent({
           <CardTitleText title={display.title} />
         </div>
       )}
-      <div className={cn("flex items-center", compact ? "gap-2" : "gap-2.5")}>
+      <div className={cn("flex items-center", compact ? "gap-2" : "gap-3")}>
         <Avatar className={cn("shrink-0 ring-1 ring-basalt-border/60", compact && "size-6")}>
           <AvatarImage
             src={tweet.author.profile_image_url}
@@ -529,12 +526,12 @@ export function XBookmarkContent({
           <AvatarFallback>{tweet.author.name.slice(0, 1) || "X"}</AvatarFallback>
         </Avatar>
         {compact ? (
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <a
               href={`https://x.com/${tweet.author.username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="max-w-[55%] shrink-0 truncate text-xs font-semibold hover:underline"
+              className="max-w-1/2 shrink-0 truncate text-xs font-semibold hover:underline"
             >
               {tweet.author.name}
             </a>
@@ -545,13 +542,13 @@ export function XBookmarkContent({
                 aria-label="认证账号"
               />
             )}
-            <span className="min-w-0 truncate text-[11px] text-basalt-muted-foreground">
+            <span className="min-w-0 truncate text-basalt-xs text-basalt-muted-foreground">
               @{tweet.author.username}
             </span>
           </div>
         ) : (
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-1.5">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center gap-2">
               <a
                 href={`https://x.com/${tweet.author.username}`}
                 target="_blank"
@@ -568,7 +565,7 @@ export function XBookmarkContent({
                 />
               )}
             </div>
-            <div className="flex min-w-0 items-center gap-1.5 text-xs text-basalt-muted-foreground">
+            <div className="flex min-w-0 items-center gap-2 text-xs text-basalt-muted-foreground">
               <span className="truncate">@{tweet.author.username}</span>
               <span aria-hidden>·</span>
               <time dateTime={tweet.created_at} title={date} className="shrink-0">
@@ -584,7 +581,7 @@ export function XBookmarkContent({
       <MediaGrid media={tweet.media} compact={compact} />
       {(showArchiveRows || bookmark.mediaErrors?.length) && (
         <div
-          className="space-y-1.5 text-xs leading-5 text-basalt-muted-foreground"
+          className="space-y-2 text-xs leading-5 text-basalt-muted-foreground"
           data-testid="x-video-archive-info"
         >
           {showArchiveRows &&
@@ -622,7 +619,7 @@ export function XBookmarkContent({
               <span
                 key={label}
                 title={`${label} ${count}`}
-                className="inline-flex items-center justify-center gap-1.5 tabular-nums first:justify-start last:justify-end"
+                className="inline-flex items-center justify-center gap-2 tabular-nums first:justify-start last:justify-end"
               >
                 <Icon className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
                 <span aria-hidden className="font-medium">
@@ -643,7 +640,7 @@ export function XBookmarkContent({
 export function XBookmarkPending({ link, compact = false }: { link: Link; compact?: boolean }) {
   const display = linkPresentation(link);
   return (
-    <LayerCard.Body className={compact ? "space-y-2 p-2.5" : "space-y-3 p-5"}>
+    <LayerCard.Body className={compact ? "space-y-2" : "space-y-3"}>
       <div className={cn("flex items-center", compact ? "gap-2" : "gap-3")}>
         <span
           className={cn(
@@ -654,9 +651,9 @@ export function XBookmarkPending({ link, compact = false }: { link: Link; compac
           <Clock3 className={compact ? "size-3.5" : "size-4"} strokeWidth={1.5} aria-hidden />
         </span>
         {compact ? (
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <p className="shrink-0 text-xs font-semibold">已保存的 X 帖子</p>
-            <span className="truncate text-[11px] text-basalt-muted-foreground">待补全</span>
+            <span className="truncate text-basalt-xs text-basalt-muted-foreground">待补全</span>
           </div>
         ) : (
           <div className="min-w-0 flex-1">
@@ -667,7 +664,7 @@ export function XBookmarkPending({ link, compact = false }: { link: Link; compac
         <XSourceBadge type="pending" compact={compact} />
       </div>
       {(link.title || link.metaTitle) && (
-        <div className={compact ? "text-[13px] font-medium leading-5" : "text-sm font-medium"}>
+        <div className={compact ? "text-basalt-md font-medium leading-5" : "text-sm font-medium"}>
           <CardTitleText title={display.title} original={display.originalTitle} />
         </div>
       )}

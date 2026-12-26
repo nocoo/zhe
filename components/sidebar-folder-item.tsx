@@ -86,7 +86,7 @@ function FolderItemEditor({ initialName, initialIcon, onSave, onCancel }: Folder
         </Button>
       </div>
 
-      <div className="grid grid-cols-8 gap-basalt-space-xs">
+      <div className="grid grid-cols-8 gap-basalt-space-sm">
         {FOLDER_ICONS.map((iconName) => (
           <button
             type="button"

@@ -46,25 +46,25 @@ function CredentialsView({
 }) {
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <p className="text-xs text-basalt-muted-foreground">Webhook URL</p>
         <div className="flex items-center gap-2">
-          <code className="rounded bg-basalt-accent px-2 py-1 text-xs break-all">
+          <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs break-all">
             {pullWebhookUrl}
           </code>
           <CopyButton value={pullWebhookUrl} label="复制 Webhook URL" />
         </div>
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <div className="flex items-center gap-1">
           <p className="text-xs text-basalt-muted-foreground">Key</p>
-          <code className="rounded bg-basalt-accent/60 px-1.5 py-0.5 text-[10px] text-basalt-muted-foreground/70 font-mono">
+          <code className="rounded-basalt-xs bg-basalt-accent/60 px-2 py-1 text-basalt-xs text-basalt-muted-foreground/70 font-mono">
             X-Webhook-Key
           </code>
           <CopyButton value="X-Webhook-Key" label="复制 Header 名" />
         </div>
         <div className="flex items-center gap-2">
-          <code className="rounded bg-basalt-accent px-2 py-1 text-xs break-all font-mono">
+          <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs break-all font-mono">
             {pullKey}
           </code>
           <CopyButton value={pullKey} label="复制 Key" />
@@ -100,7 +100,7 @@ function CredentialsView({
       </div>
       <div className="rounded-basalt-widget bg-basalt-background p-3">
         <p className="mb-2 text-xs font-medium text-basalt-muted-foreground">调用示例</p>
-        <code className="block whitespace-pre-wrap text-[11px] text-basalt-muted-foreground">
+        <code className="block whitespace-pre-wrap text-basalt-xs text-basalt-muted-foreground">
           {`curl -X POST ${pullWebhookUrl} \\\n  -H "X-Webhook-Key: ${pullKey}"`}
         </code>
       </div>

@@ -80,13 +80,13 @@ export function TodosFilterBar({
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
           placeholder="搜索待办..."
-          className="pl-8 w-[160px]"
+          className="w-40 pl-8"
           aria-label="Search todos"
         />
       </div>
 
       <Select value={dueFilter} onValueChange={(v) => onDueFilterChange(v as TodoDueFilterKind)}>
-        <SelectTrigger size="sm" className="w-[110px]" aria-label="Due date filter">
+        <SelectTrigger size="sm" className="w-28" aria-label="Due date filter">
           <SelectValue placeholder="全部截止" />
         </SelectTrigger>
         <SelectContent>
@@ -102,7 +102,7 @@ export function TodosFilterBar({
         value={selectedTagName ?? "__any"}
         onValueChange={(v) => onSelectedTagNameChange(v === "__any" ? null : v)}
       >
-        <SelectTrigger size="sm" className="w-[110px]" aria-label="Tag filter">
+        <SelectTrigger size="sm" className="w-28" aria-label="Tag filter">
           <SelectValue placeholder="全部标签" />
         </SelectTrigger>
         <SelectContent>
@@ -115,7 +115,7 @@ export function TodosFilterBar({
         </SelectContent>
       </Select>
 
-      <Label className="flex items-center gap-1.5 text-xs font-normal text-basalt-muted-foreground whitespace-nowrap">
+      <Label className="flex items-center gap-2 text-xs font-normal text-basalt-muted-foreground whitespace-nowrap">
         <Checkbox
           size="sm"
           checked={showDone}

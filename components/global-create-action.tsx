@@ -23,7 +23,7 @@ const CreateFab = forwardRef<HTMLButtonElement, ButtonProps & { label: string }>
         data-testid="global-create"
         aria-keyshortcuts="Meta+J Control+J"
         shortcut="⌘J / Ctrl+J"
-        className="global-create-fab fixed z-30 size-14 rounded-full shadow-lg transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none [&_svg]:size-6 data-[state=open]:[&_svg]:rotate-45 aria-expanded:[&_svg]:rotate-45"
+        className="global-create-fab fixed z-30 size-14 rounded-full shadow-basalt-floating transition-[transform,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none [&_svg]:size-6 data-[state=open]:[&_svg]:rotate-45 aria-expanded:[&_svg]:rotate-45"
       >
         <Plus
           aria-hidden

@@ -68,7 +68,7 @@ function DeleteUploadDialog({
   const focusReturn = useDialogReturnFocus();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="flex flex-col gap-4" {...focusReturn}>
+      <AlertDialogContent {...focusReturn}>
         <AlertDialogHeader>
           <AlertDialogTitle>确认删除</AlertDialogTitle>
           <AlertDialogDescription>此操作不可撤销，确定要删除这个文件吗？</AlertDialogDescription>
@@ -103,14 +103,9 @@ export function UploadItem({ upload, onDelete }: UploadItemProps) {
   const isVideo = upload.fileType.startsWith("video/");
 
   return (
-    <LayerCard
-      data-testid="upload-item"
-      data-card-actions-container
-      padding="none"
-      className="px-3 py-2"
-    >
+    <LayerCard data-testid="upload-item" data-card-actions-container padding="sm">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {/* File type icon */}
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-widget bg-basalt-accent">
             {isVideo ? (
@@ -136,13 +131,13 @@ export function UploadItem({ upload, onDelete }: UploadItemProps) {
               href={upload.publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block truncate text-[11px] leading-4 text-basalt-muted-foreground hover:text-basalt-foreground"
+              className="block truncate text-basalt-xs leading-4 text-basalt-muted-foreground hover:text-basalt-foreground"
             >
               {upload.publicUrl}
             </a>
 
             {/* Meta row */}
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] tabular-nums text-basalt-muted-foreground">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 text-basalt-xs tabular-nums text-basalt-muted-foreground">
               <span>{formatFileSize(upload.fileSize)}</span>
               <span aria-hidden>·</span>
               <span>{upload.fileType}</span>
@@ -156,8 +151,7 @@ export function UploadItem({ upload, onDelete }: UploadItemProps) {
           primary={
             <Button
               variant="ghost"
-              size="sm"
-              className="w-8 px-0"
+              size="icon-sm"
               onClick={(event) => {
                 if (isVideo) {
                   event.currentTarget.focus();
@@ -206,7 +200,7 @@ export function UploadItem({ upload, onDelete }: UploadItemProps) {
         />
         {isVideo && (
           <Dialog open={preview} onOpenChange={setPreview}>
-            <DialogContent size="xl" className="flex flex-col gap-4" {...previewFocusReturn}>
+            <DialogContent size="xl" {...previewFocusReturn}>
               <DialogHeader>
                 <DialogTitle>{upload.fileName}</DialogTitle>
                 <DialogDescription>已保存在您的 Zhe 存储</DialogDescription>
@@ -240,7 +234,7 @@ interface UploadingItemProps {
 
 export function UploadingItem({ file, onDismiss }: UploadingItemProps) {
   return (
-    <LayerCard data-testid="uploading-item" padding="none" className="px-4 py-3">
+    <LayerCard data-testid="uploading-item" padding="sm">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           {/* Status icon */}
@@ -260,7 +254,7 @@ export function UploadingItem({ file, onDismiss }: UploadingItemProps) {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-basalt-foreground truncate">{file.fileName}</p>
             {file.status === "error" && file.error && (
-              <p className="text-xs text-basalt-danger mt-0.5">{file.error}</p>
+              <p className="mt-1 text-xs text-basalt-danger">{file.error}</p>
             )}
             {(file.status === "uploading" || file.status === "pending") && (
               <div className="mt-2 h-1 w-full rounded-full bg-basalt-accent overflow-hidden">
@@ -271,7 +265,7 @@ export function UploadingItem({ file, onDismiss }: UploadingItemProps) {
               </div>
             )}
             {file.status === "success" && (
-              <p className="text-xs text-basalt-success mt-0.5">上传成功</p>
+              <p className="mt-1 text-xs text-basalt-success">上传成功</p>
             )}
           </div>
         </div>

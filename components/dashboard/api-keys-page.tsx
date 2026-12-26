@@ -58,8 +58,8 @@ export function ApiKeysPage() {
           )
         }
       />
-      <LayerCard padding="none">
-        <LayerCard.Body className="px-4 py-4 md:px-5 md:py-5">
+      <LayerCard>
+        <LayerCard.Body>
           {vm.newlyCreatedKey && (
             <NewKeyBanner newKey={vm.newlyCreatedKey} onDismiss={vm.clearNewKey} />
           )}

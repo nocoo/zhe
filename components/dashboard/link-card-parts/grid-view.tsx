@@ -24,14 +24,16 @@ export function GridView(props: LinkPreviewProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {props.onOpenDetails ? (
-        <Button
-          variant="ghost"
-          className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-none border-b border-basalt-border/60 bg-basalt-accent p-0"
-          onClick={props.onOpenDetails}
-          aria-label="查看帖子详情"
-        >
-          {preview}
-        </Button>
+        <div className="relative flex min-h-0 flex-1 overflow-hidden border-b border-basalt-border/60 bg-basalt-accent">
+          <Button
+            variant="ghost"
+            className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center p-0"
+            onClick={props.onOpenDetails}
+            aria-label="查看帖子详情"
+          >
+            {preview}
+          </Button>
+        </div>
       ) : (
         <a
           href={props.link.originalUrl}
@@ -43,7 +45,7 @@ export function GridView(props: LinkPreviewProps) {
           {preview}
         </a>
       )}
-      <div className="shrink-0 space-y-1.5 p-2.5">
+      <div className="shrink-0 space-y-2 p-3">
         <TitleRow {...props} />
         <div className="h-10">
           <Description link={props.link} fill />

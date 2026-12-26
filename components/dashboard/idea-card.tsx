@@ -105,7 +105,7 @@ export const IdeaCard = memo(function IdeaCard({
 
         <div className="mb-2 min-h-10">
           {idea.excerpt && (
-            <p className="line-clamp-3 wrap-anywhere text-[13px] leading-5 text-basalt-muted-foreground">
+            <p className="line-clamp-3 wrap-anywhere text-basalt-md leading-5 text-basalt-muted-foreground">
               {idea.excerpt}
             </p>
           )}
@@ -116,23 +116,19 @@ export const IdeaCard = memo(function IdeaCard({
             {ideaTags.slice(0, 3).map((tag) => {
               const styles = getTagStyles(tag.name, tag.color);
               return (
-                <Badge key={tag.id} className="max-w-full py-0 text-[11px]" style={styles.badge}>
+                <Badge key={tag.id} className="max-w-full" style={styles.badge}>
                   <span className="truncate" title={tag.name}>
                     {tag.name}
                   </span>
                 </Badge>
               );
             })}
-            {ideaTags.length > 3 && (
-              <Badge variant="outline" className="py-0 text-[11px]">
-                +{ideaTags.length - 3}
-              </Badge>
-            )}
+            {ideaTags.length > 3 && <Badge variant="outline">+{ideaTags.length - 3}</Badge>}
           </div>
         )}
 
-        <div className="mt-auto flex items-center justify-between border-t border-basalt-border/30 pt-1.5">
-          <span className="text-[11px] tabular-nums text-basalt-muted-foreground">
+        <div className="mt-auto flex items-center justify-between border-t border-basalt-border/30 pt-2">
+          <span className="text-basalt-xs tabular-nums text-basalt-muted-foreground">
             {formatRelativeDate(idea.updatedAt)}
           </span>
           <CardActions
@@ -140,8 +136,7 @@ export const IdeaCard = memo(function IdeaCard({
             primary={
               <Button
                 variant="ghost"
-                size="sm"
-                className="w-8 px-0"
+                size="icon-sm"
                 onClick={() => onEdit(idea)}
                 aria-label="编辑想法"
               >
@@ -211,7 +206,7 @@ export const IdeaRow = memo(function IdeaRow({
         aria-label={`打开想法 ${displayTitle}`}
       />
 
-      <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-basalt-background pointer-events-none">
+      <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-basalt-widget bg-basalt-background pointer-events-none">
         <TagIcon className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
       </div>
 
@@ -238,7 +233,7 @@ export const IdeaRow = memo(function IdeaRow({
           )}
         </div>
         {idea.excerpt && (
-          <p className="text-sm text-basalt-muted-foreground truncate mt-0.5">{idea.excerpt}</p>
+          <p className="mt-1 truncate text-sm text-basalt-muted-foreground">{idea.excerpt}</p>
         )}
       </div>
 

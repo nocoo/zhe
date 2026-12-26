@@ -66,27 +66,24 @@ export function Sparkline({ data }: { data: number[] }) {
 export function StatCard({ label, value, icon: Icon, sparkline, index = 0 }: StatCardProps) {
   return (
     <LayerCard
-      padding="none"
       className="animate-fade-up"
       style={{ animationDelay: `calc(var(--motion-stagger) * ${index})` }}
       data-testid="stat-card"
       data-stat-label={label}
     >
-      <LayerCard.Body className="p-4 md:p-5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-basalt-muted-foreground">{label}</span>
-          <Icon className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-        </div>
-        <div className="mt-2 flex items-center gap-3">
-          <p
-            className="text-xl md:text-2xl font-semibold font-display tabular-nums tracking-tight"
-            data-testid="stat-value"
-          >
-            {value}
-          </p>
-          {sparkline && sparkline.length >= 2 && <Sparkline data={sparkline} />}
-        </div>
-      </LayerCard.Body>
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-basalt-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <p
+          className="text-xl md:text-2xl font-semibold font-display tabular-nums tracking-tight"
+          data-testid="stat-value"
+        >
+          {value}
+        </p>
+        {sparkline && sparkline.length >= 2 && <Sparkline data={sparkline} />}
+      </div>
     </LayerCard>
   );
 }
@@ -95,26 +92,24 @@ export function StatCard({ label, value, icon: Icon, sparkline, index = 0 }: Sta
 
 export function StatSkeleton() {
   return (
-    <LayerCard padding="none" className="animate-pulse" data-testid="stat-skeleton">
-      <LayerCard.Body className="p-4 md:p-5">
-        <div className="flex items-center justify-between">
-          <div className="h-3 w-16 rounded bg-basalt-background" />
-          <div className="h-4 w-4 rounded bg-basalt-background" />
-        </div>
-        <div className="mt-3 h-7 w-20 rounded bg-basalt-background" />
-      </LayerCard.Body>
+    <LayerCard className="animate-pulse" data-testid="stat-skeleton">
+      <div className="flex items-center justify-between">
+        <div className="h-3 w-16 rounded-basalt-xs bg-basalt-background" />
+        <div className="h-4 w-4 rounded-basalt-xs bg-basalt-background" />
+      </div>
+      <div className="mt-3 h-7 w-20 rounded-basalt-xs bg-basalt-background" />
     </LayerCard>
   );
 }
 
 export function ChartSkeleton({ className }: { className?: string }) {
   return (
-    <LayerCard padding="none" className={className ?? ""} data-testid="stat-skeleton">
-      <LayerCard.Header className="px-4 py-3 md:px-5 md:py-4">
-        <div className="h-4 w-24 rounded bg-basalt-background animate-pulse" />
+    <LayerCard className={className ?? ""} data-testid="stat-skeleton">
+      <LayerCard.Header>
+        <div className="h-4 w-24 rounded-basalt-xs bg-basalt-background animate-pulse" />
       </LayerCard.Header>
-      <LayerCard.Body className="px-4 pb-4 md:px-5 md:pb-5">
-        <div className="h-[200px] w-full rounded bg-basalt-background animate-pulse" />
+      <LayerCard.Body>
+        <div className="h-50 w-full rounded-basalt-xs bg-basalt-background animate-pulse" />
       </LayerCard.Body>
     </LayerCard>
   );
@@ -125,14 +120,14 @@ export function ChartSkeleton({ className }: { className?: string }) {
 export function ClickTrendChart({ data }: { data: ClickTrendPoint[] }) {
   if (data.length === 0) {
     return (
-      <div className="flex min-h-[200px] flex-1 items-center justify-center text-sm text-basalt-muted-foreground">
+      <div className="flex min-h-50 flex-1 items-center justify-center text-sm text-basalt-muted-foreground">
         暂无点击数据
       </div>
     );
   }
 
   return (
-    <div className="min-h-[200px] flex-1">
+    <div className="min-h-50 flex-1">
       <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
         <AreaChart data={data} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
           <defs>
@@ -219,14 +214,14 @@ export function ClickTrendChart({ data }: { data: ClickTrendPoint[] }) {
 export function UploadTrendChart({ data }: { data: UploadTrendPoint[] }) {
   if (data.length === 0) {
     return (
-      <div className="flex h-[200px] items-center justify-center text-sm text-basalt-muted-foreground">
+      <div className="flex h-50 items-center justify-center text-sm text-basalt-muted-foreground">
         暂无上传数据
       </div>
     );
   }
 
   return (
-    <div className="h-[200px] md:h-[250px]">
+    <div className="h-50 md:h-64">
       <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
         <AreaChart data={data} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
           <defs>
@@ -283,7 +278,7 @@ export function BreakdownDonut({ data }: { data: Record<string, number> }) {
 
   if (entries.length === 0) {
     return (
-      <div className="flex h-[200px] items-center justify-center text-sm text-basalt-muted-foreground">
+      <div className="flex h-50 items-center justify-center text-sm text-basalt-muted-foreground">
         暂无数据
       </div>
     );
@@ -293,7 +288,7 @@ export function BreakdownDonut({ data }: { data: Record<string, number> }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="h-[180px] w-full">
+      <div className="h-45 w-full">
         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
           <PieChart>
             <Pie
@@ -323,7 +318,7 @@ export function BreakdownDonut({ data }: { data: Record<string, number> }) {
       {/* Legend */}
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
         {entries.slice(0, 6).map(([name, count], i) => (
-          <div key={name} className="flex items-center gap-1.5 text-xs">
+          <div key={name} className="flex items-center gap-2 text-xs">
             <span
               className="inline-block h-2.5 w-2.5 rounded-full"
               style={{ background: CHART_COLORS[i % CHART_COLORS.length] }}
@@ -342,7 +337,7 @@ export function BreakdownDonut({ data }: { data: Record<string, number> }) {
 export function TopLinksList({ links }: { links: TopLinkEntry[] }) {
   if (links.length === 0) {
     return (
-      <div className="flex h-[200px] items-center justify-center text-sm text-basalt-muted-foreground">
+      <div className="flex h-50 items-center justify-center text-sm text-basalt-muted-foreground">
         暂无链接
       </div>
     );
@@ -353,7 +348,7 @@ export function TopLinksList({ links }: { links: TopLinkEntry[] }) {
       {links.slice(0, 8).map((link, i) => (
         <div
           key={link.slug}
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-basalt-accent/50 transition-colors"
+          className="flex items-center gap-3 rounded-basalt-widget px-3 py-2 text-sm hover:bg-basalt-accent/50 transition-colors"
           data-testid="top-link-item"
           data-slug={link.slug}
         >

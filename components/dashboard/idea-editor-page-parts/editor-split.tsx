@@ -27,7 +27,7 @@ export function EditorSplit({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="在这里写下您的想法... (支持 Markdown)"
-            className="h-full min-h-[20rem] w-full resize-none border-0 bg-transparent px-4 py-3 font-mono text-sm leading-relaxed focus:outline-hidden placeholder:text-basalt-muted-foreground/50"
+            className="h-full min-h-80 w-full resize-none border-0 bg-transparent px-4 py-3 font-mono text-sm leading-relaxed focus:outline-hidden placeholder:text-basalt-muted-foreground/50"
             spellCheck
           />
         </div>
@@ -52,7 +52,7 @@ export function EditorSplit({
 
 export function ErrorToast({ error, onClear }: { error: string; onClear: () => void }) {
   return (
-    <div className="fixed bottom-4 right-4 bg-basalt-danger-solid text-basalt-danger-solid-foreground px-4 py-2 rounded-md shadow-lg flex items-center gap-2 z-50">
+    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
       <span className="text-sm">{error}</span>
       <button type="button" onClick={onClear}>
         <X className="h-4 w-4" />

@@ -27,14 +27,16 @@ export function AiSettingsPage() {
       />
 
       {!vm.loaded ? (
-        <LayerCard padding="none">
-          <LayerCard.Body className="flex items-center justify-center py-12">
-            <Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
+        <LayerCard>
+          <LayerCard.Body>
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
+            </div>
           </LayerCard.Body>
         </LayerCard>
       ) : (
-        <LayerCard padding="none">
-          <LayerCard.Body className="space-y-4 p-4 md:p-5">
+        <LayerCard>
+          <LayerCard.Body className="space-y-4">
             <div className="space-y-1">
               <Label htmlFor="ai-provider">供应商</Label>
               <Select

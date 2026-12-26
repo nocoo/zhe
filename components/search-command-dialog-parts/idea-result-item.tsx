@@ -32,11 +32,11 @@ export function IdeaResultItem({ idea, trimmedQuery, tags, onNavigate }: IdeaRes
     <CommandItem
       key={`idea-${idea.id}`}
       value={`idea-${idea.id}`}
-      className="flex items-start gap-2.5 py-2"
+      className="flex items-start gap-3 py-2"
       onSelect={() => onNavigate(idea.id)}
     >
-      <div className="mt-0.5 shrink-0">
-        <div className="w-3.5 h-3.5 rounded-[3px] bg-basalt-accent flex items-center justify-center">
+      <div className="mt-1 shrink-0">
+        <div className="flex h-3.5 w-3.5 items-center justify-center rounded-basalt-xs bg-basalt-accent">
           <Lightbulb className="w-2 h-2 text-basalt-muted-foreground/60" strokeWidth={2} />
         </div>
       </div>
@@ -45,12 +45,12 @@ export function IdeaResultItem({ idea, trimmedQuery, tags, onNavigate }: IdeaRes
           <HighlightText segments={highlightMatches(displayTitle, trimmedQuery)} />
         </p>
         {idea.excerpt && (
-          <p className="truncate text-xs text-basalt-muted-foreground/70 mt-0.5 leading-tight">
+          <p className="mt-1 truncate text-xs leading-tight text-basalt-muted-foreground/70">
             <HighlightText segments={highlightMatches(idea.excerpt, trimmedQuery)} />
           </p>
         )}
         {tags && tags.length > 0 && (
-          <div className="flex items-center gap-1.5 mt-1 text-[11px] text-basalt-muted-foreground leading-none flex-wrap">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-basalt-xs leading-none text-basalt-muted-foreground">
             <TagBadges tags={tags} />
           </div>
         )}

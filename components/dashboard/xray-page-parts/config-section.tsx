@@ -16,13 +16,12 @@ function UrlModeSelector({ vm }: { vm: XrayViewModel }) {
   return (
     <div className="space-y-1">
       <Label className="text-sm">API URL</Label>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {urlModes.map((mode) => (
           <Button
             key={mode.label}
             variant={vm.urlMode === mode.label ? "default" : "outline"}
-            size="md"
-            className="h-7 text-xs"
+            size="sm"
             onClick={() => vm.handleUrlModeChange(mode.label)}
           >
             {mode.display}
@@ -36,7 +35,7 @@ function UrlModeSelector({ vm }: { vm: XrayViewModel }) {
           placeholder="https://your-xray-api.example.com"
           value={vm.apiUrl}
           onChange={(e) => vm.setApiUrl(e.target.value)}
-          className="mt-1.5 h-9"
+          className="mt-2"
         />
       ) : (
         <p className="mt-1 text-xs text-basalt-muted-foreground">{vm.apiUrl}</p>
@@ -61,7 +60,6 @@ function ConfigForm({ vm }: { vm: XrayViewModel }) {
           placeholder="输入 API Key"
           value={vm.apiToken}
           onChange={(e) => vm.setApiToken(e.target.value)}
-          className="h-9"
         />
       </div>
 
@@ -92,18 +90,16 @@ function ConfiguredView({ vm }: { vm: XrayViewModel }) {
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <span className="text-xs text-basalt-muted-foreground">API URL:</span>
-        <code className="rounded bg-basalt-accent px-2 py-0.5 text-xs break-all">{vm.apiUrl}</code>
+        <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs break-all">
+          {vm.apiUrl}
+        </code>
       </div>
       <div className="flex items-center gap-2">
         <span className="text-xs text-basalt-muted-foreground">Key:</span>
-        <code className="rounded bg-basalt-accent px-2 py-0.5 text-xs">{vm.maskedToken}</code>
-        <Button
-          variant="ghost"
-          size="md"
-          className="h-6 w-6 p-0"
-          onClick={vm.startEditing}
-          aria-label="编辑配置"
-        >
+        <code className="rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs">
+          {vm.maskedToken}
+        </code>
+        <Button variant="ghost" size="icon-sm" onClick={vm.startEditing} aria-label="编辑配置">
           <Pencil className="h-3 w-3" />
         </Button>
       </div>

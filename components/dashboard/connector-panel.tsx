@@ -44,8 +44,8 @@ export function ConnectorPanel() {
     };
   }, [refresh]);
   return (
-    <LayerCard padding="none">
-      <LayerCard.Header className="flex items-center justify-between gap-3">
+    <LayerCard>
+      <LayerCard.Header>
         <h2 className="text-base font-semibold">本机 Connector</h2>
         <div className="ml-auto flex items-center gap-2">
           <EnrichmentButton />

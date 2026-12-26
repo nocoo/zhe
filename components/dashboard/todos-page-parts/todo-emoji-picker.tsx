@@ -209,7 +209,7 @@ export function TodoEmojiPicker({
       className={cn(
         // h-8 matches the compact control row (title Input size="sm") so
         // emoji + title share one baseline in the detail pane header.
-        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-widget border border-basalt-border bg-basalt-secondary text-base leading-none shadow-xs transition-colors hover:bg-basalt-accent hover:border-basalt-foreground/20",
+        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-widget border border-basalt-border bg-basalt-secondary text-base leading-none shadow-basalt-control transition-colors hover:bg-basalt-accent hover:border-basalt-foreground/20",
         value === null && "text-basalt-muted-foreground",
         className,
       )}
@@ -258,7 +258,7 @@ export function TodoEmojiPicker({
           ) : (
             EMOJI_GROUPS.map((group) => (
               <div key={group.label} className="mb-2 last:mb-0">
-                <div className="mb-1 px-1 text-[11px] font-medium text-basalt-muted-foreground">
+                <div className="mb-1 px-1 text-basalt-xs font-medium text-basalt-muted-foreground">
                   {group.label}
                 </div>
                 <EmojiGrid entries={group.entries} onPick={commit} />

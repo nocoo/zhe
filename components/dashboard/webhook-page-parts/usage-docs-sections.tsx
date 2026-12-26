@@ -8,13 +8,13 @@ import type { OpenApiSpec } from "@/models/webhook";
 
 export function MethodsTable({ spec }: { spec: OpenApiSpec }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">支持的方法</p>
       <table className="w-full text-xs">
         <thead>
           <tr className="border-b border-basalt-border/50 text-left text-basalt-muted-foreground">
-            <th className="pb-1.5 pr-3 font-medium">方法</th>
-            <th className="pb-1.5 font-medium">说明</th>
+            <th className="pb-2 pr-3 font-medium">方法</th>
+            <th className="pb-2 font-medium">说明</th>
           </tr>
         </thead>
         <tbody>
@@ -22,8 +22,8 @@ export function MethodsTable({ spec }: { spec: OpenApiSpec }) {
             const op = spec.paths["/"][method];
             return (
               <tr key={method} className="border-b border-basalt-border/30">
-                <td className="py-1.5 pr-3 font-mono">{method.toUpperCase()}</td>
-                <td className="py-1.5 text-basalt-muted-foreground">{op.summary}</td>
+                <td className="py-2 pr-3 font-mono">{method.toUpperCase()}</td>
+                <td className="py-2 text-basalt-muted-foreground">{op.summary}</td>
               </tr>
             );
           })}
@@ -50,24 +50,24 @@ export function PostParamsTable({
   required: string[];
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">POST 请求参数</p>
       <table className="w-full text-xs">
         <thead>
           <tr className="border-b border-basalt-border/50 text-left text-basalt-muted-foreground">
-            <th className="pb-1.5 pr-3 font-medium">参数</th>
-            <th className="pb-1.5 pr-3 font-medium">类型</th>
-            <th className="pb-1.5 pr-3 font-medium">必填</th>
-            <th className="pb-1.5 font-medium">说明</th>
+            <th className="pb-2 pr-3 font-medium">参数</th>
+            <th className="pb-2 pr-3 font-medium">类型</th>
+            <th className="pb-2 pr-3 font-medium">必填</th>
+            <th className="pb-2 font-medium">说明</th>
           </tr>
         </thead>
         <tbody>
           {Object.entries(properties).map(([name, prop]) => (
             <tr key={name} className="border-b border-basalt-border/30">
-              <td className="py-1.5 pr-3 font-mono">{name}</td>
-              <td className="py-1.5 pr-3 text-basalt-muted-foreground">{prop.type}</td>
-              <td className="py-1.5 pr-3">{required.includes(name) ? "是" : "否"}</td>
-              <td className="py-1.5 text-basalt-muted-foreground">{prop.description}</td>
+              <td className="py-2 pr-3 font-mono">{name}</td>
+              <td className="py-2 pr-3 text-basalt-muted-foreground">{prop.type}</td>
+              <td className="py-2 pr-3">{required.includes(name) ? "是" : "否"}</td>
+              <td className="py-2 text-basalt-muted-foreground">{prop.description}</td>
             </tr>
           ))}
         </tbody>
@@ -82,13 +82,13 @@ export function ErrorCodesTable({
   responses: Record<string, { description: string }>;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">错误码</p>
       <table className="w-full text-xs">
         <thead>
           <tr className="border-b border-basalt-border/50 text-left text-basalt-muted-foreground">
-            <th className="pb-1.5 pr-3 font-medium">状态码</th>
-            <th className="pb-1.5 font-medium">说明</th>
+            <th className="pb-2 pr-3 font-medium">状态码</th>
+            <th className="pb-2 font-medium">说明</th>
           </tr>
         </thead>
         <tbody>
@@ -96,8 +96,8 @@ export function ErrorCodesTable({
             .filter(([code]) => Number(code) >= 400)
             .map(([code, resp]) => (
               <tr key={code} className="border-b border-basalt-border/30">
-                <td className="py-1.5 pr-3 font-mono">{code}</td>
-                <td className="py-1.5 text-basalt-muted-foreground">{resp.description}</td>
+                <td className="py-2 pr-3 font-mono">{code}</td>
+                <td className="py-2 text-basalt-muted-foreground">{resp.description}</td>
               </tr>
             ))}
         </tbody>
@@ -117,22 +117,22 @@ export function CurlExamples({
 }) {
   return (
     <>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <p className="text-xs text-basalt-muted-foreground">请求示例</p>
-        <pre className="overflow-x-auto rounded bg-basalt-accent px-3 py-2 text-xs leading-relaxed">
+        <pre className="overflow-x-auto rounded-basalt-widget bg-basalt-accent px-3 py-2 text-xs leading-relaxed">
           {`# HEAD\ncurl -I ${webhookUrl}\n\n# GET\ncurl ${webhookUrl}\n\n# POST\ncurl -X POST ${webhookUrl} \\\n  -H "Content-Type: application/json" \\\n  -d '{"url": "https://example.com/page", "note": "Interesting article"}'`}
         </pre>
       </div>
 
       {tmpUploadUrl && (
-        <div className="space-y-1.5" data-testid="tmp-upload-docs">
+        <div className="space-y-2" data-testid="tmp-upload-docs">
           <p className="text-xs text-basalt-muted-foreground">临时文件上传</p>
           <p className="text-xs text-basalt-muted-foreground">
             使用相同令牌上传临时文件到 R2 存储，文件在{" "}
             <strong className="text-basalt-foreground">1 小时</strong>后自动清理。最大文件大小 10
             MB。
           </p>
-          <pre className="overflow-x-auto rounded bg-basalt-accent px-3 py-2 text-xs leading-relaxed">
+          <pre className="overflow-x-auto rounded-basalt-widget bg-basalt-accent px-3 py-2 text-xs leading-relaxed">
             {`# Upload a file\ncurl -X POST ${tmpUploadUrl} \\\n  -F "file=@myfile.zip"`}
           </pre>
         </div>
@@ -143,9 +143,9 @@ export function CurlExamples({
 
 export function PostResponseFormat() {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">POST 响应格式</p>
-      <pre className="overflow-x-auto rounded bg-basalt-accent px-3 py-2 text-xs leading-relaxed">
+      <pre className="overflow-x-auto rounded-basalt-widget bg-basalt-accent px-3 py-2 text-xs leading-relaxed">
         {JSON.stringify(
           {
             slug: "(string) The generated or custom slug",
@@ -164,7 +164,7 @@ export function PostResponseFormat() {
 
 export function RateLimitNote({ rateLimit }: { rateLimit: number }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">速率限制</p>
       <p className="text-xs text-basalt-muted-foreground">
         每个令牌最多 <strong className="text-basalt-foreground">{rateLimit}</strong> 次请求 /
@@ -176,7 +176,7 @@ export function RateLimitNote({ rateLimit }: { rateLimit: number }) {
 
 export function BehaviorNotes() {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs text-basalt-muted-foreground">行为说明</p>
       <ul className="list-disc space-y-1 pl-4 text-xs text-basalt-muted-foreground">
         <li>
@@ -197,15 +197,14 @@ export function AgentPromptSection({
 }) {
   return (
     <div
-      className="space-y-1.5 border-t border-basalt-border/50 pt-4"
+      className="space-y-2 border-t border-basalt-border/50 pt-4"
       data-testid="webhook-agent-prompt"
     >
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-basalt-foreground">AI Agent Prompt</p>
         <Button
           variant="ghost"
-          size="md"
-          className="h-7 gap-1 px-2 text-xs"
+          size="sm"
           onClick={() => copyToClipboard(agentPrompt)}
           aria-label="复制 Prompt"
           data-testid="copy-agent-prompt-btn"
@@ -219,7 +218,7 @@ export function AgentPromptSection({
         OpenAPI 3.1 Schema。
       </p>
       <pre
-        className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-basalt-accent px-3 py-2 text-xs leading-relaxed"
+        className="max-h-64 overflow-auto whitespace-pre-wrap rounded-basalt-widget bg-basalt-accent px-3 py-2 text-xs leading-relaxed"
         data-testid="agent-prompt-content"
       >
         {agentPrompt}

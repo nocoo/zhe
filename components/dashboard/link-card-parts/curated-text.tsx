@@ -10,7 +10,7 @@ export function CardTitleText({ title, original }: { title: string; original?: s
     >
       <span className="min-w-0 truncate">{title}</span>
       {original && (
-        <span className="min-w-0 max-w-[40%] shrink-[2] truncate text-xs font-normal text-basalt-muted-foreground">
+        <span className="min-w-0 max-w-2/5 shrink-[2] truncate text-xs font-normal text-basalt-muted-foreground">
           {original}
         </span>
       )}
@@ -36,7 +36,7 @@ export function CardText({
       className={cn(
         "group/text min-w-0",
         code &&
-          "rounded-basalt-widget border border-basalt-primary/15 bg-basalt-primary/5 px-2.5 py-2",
+          "rounded-basalt-widget border border-basalt-primary/15 bg-basalt-primary/5 px-3 py-2",
       )}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}

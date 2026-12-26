@@ -37,13 +37,9 @@ function R2Header({ connected }: { connected: boolean }) {
       <HardDrive className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
       <h3 className="text-sm font-medium">Cloudflare R2</h3>
       {connected ? (
-        <Badge tone="success" className="text-[10px]">
-          connected
-        </Badge>
+        <Badge tone="success">connected</Badge>
       ) : (
-        <Badge tone="danger" className="text-[10px]">
-          disconnected
-        </Badge>
+        <Badge tone="danger">disconnected</Badge>
       )}
     </div>
   );
@@ -87,9 +83,8 @@ function SortControls({
           <Button
             key={field}
             variant={sortField === field ? "secondary" : "ghost"}
-            size="md"
+            size="sm"
             onClick={() => toggleSort(field)}
-            className="gap-1 text-xs h-7 px-2"
             aria-pressed={sortField === field}
             aria-label={`按${label}排序，当前${sortState}`}
           >
@@ -134,7 +129,7 @@ function ActionBar(props: ActionBarProps) {
       <div className="flex items-center gap-2">
         {hasOrphans && (
           <Fragment>
-            <Button variant="outline" size="md" onClick={onSelectAllOrphans} className="gap-1.5">
+            <Button variant="outline" size="md" onClick={onSelectAllOrphans}>
               <AlertTriangle className="h-3.5 w-3.5 text-basalt-warning" strokeWidth={1.5} />
               选择全部孤儿文件
             </Button>
@@ -155,13 +150,7 @@ function ActionBar(props: ActionBarProps) {
             <span className="text-xs text-basalt-muted-foreground">
               已选 {selectedKeys.size} 个文件 ({formatBytes(selectedSize)})
             </span>
-            <Button
-              variant="destructive"
-              size="md"
-              onClick={onDeleteSelected}
-              disabled={cleaning}
-              className="gap-1.5"
-            >
+            <Button variant="destructive" size="md" onClick={onDeleteSelected} disabled={cleaning}>
               {cleaning ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (

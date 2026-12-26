@@ -37,14 +37,16 @@ export function Favicon({
         alt="favicon"
         width={dim}
         height={dim}
-        className={`${cls} box-content shrink-0 rounded-sm bg-white p-0.5 object-contain scheme-light`}
+        className={`${cls} box-content shrink-0 rounded-basalt-xs bg-white p-0.5 object-contain scheme-light`}
         unoptimized
         onError={onError}
       />
     );
   }
   return (
-    <div className={`${cls} shrink-0 rounded-sm bg-basalt-accent flex items-center justify-center`}>
+    <div
+      className={`${cls} shrink-0 rounded-basalt-xs bg-basalt-accent flex items-center justify-center`}
+    >
       <Link2 className={`${iconCls} text-basalt-muted-foreground/60`} strokeWidth={2} />
     </div>
   );
@@ -110,7 +112,7 @@ export function ShortLinkMeta({ link, shortUrl }: { link: Link; shortUrl: string
         href={shortUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="min-w-0 truncate font-mono text-[11px] hover:text-basalt-foreground"
+        className="min-w-0 truncate font-mono text-basalt-xs hover:text-basalt-foreground"
         title={shortUrl}
       >
         /{link.slug}
@@ -158,7 +160,7 @@ export function Description({
           </span>
         </Button>
       </DialogTrigger>
-      <DialogContent size="lg" className="flex max-h-[90dvh] flex-col gap-4 overflow-y-auto">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{display.title}</DialogTitle>
           <DialogDescription>收藏内容</DialogDescription>
