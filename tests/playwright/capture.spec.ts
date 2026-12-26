@@ -62,7 +62,7 @@ test("reviewable demo catalog in disposable native E2E storage", async ({ page }
       await expect(page.getByText("A weekly reading ritual", { exact: true })).toBeVisible();
     if (route === "settings/ai")
       await expect(page.getByRole("button", { name: /保存/ })).toBeVisible();
-    const heading = page.locator("[data-basalt-island] header[aria-labelledby]").first();
+    const heading = page.locator('[data-basalt-island] header[data-slot="page-header"]').first();
     await expect(heading).toBeVisible();
     const title = heading.getByRole("heading", { level: 1 });
     await expect(title).toHaveCSS("font-size", "24px");
