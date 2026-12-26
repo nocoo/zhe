@@ -22,10 +22,7 @@ function UploadListSkeleton() {
         <div className="h-6 w-36 rounded-basalt-widget bg-basalt-secondary animate-pulse motion-reduce:animate-none" />
       </div>
       <div>
-        <LayerCard
-          padding="none"
-          className="h-32 border-2 border-dashed border-basalt-muted bg-basalt-secondary animate-pulse motion-reduce:animate-none"
-        />
+        <LayerCard padding="none" className="h-32 animate-pulse motion-reduce:animate-none" />
       </div>
       <CardListSkeleton rows={4} variant="upload" />
     </div>

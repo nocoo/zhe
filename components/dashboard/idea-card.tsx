@@ -81,12 +81,9 @@ export const IdeaCard = memo(function IdeaCard({
 
   return (
     <LayerCard
-      padding="none"
+      padding="sm"
       data-card-actions-container
-      className={cn(
-        "group relative flex h-full w-full flex-col p-2.5 text-left transition-shadow hover:ring-basalt-border",
-        className,
-      )}
+      className={cn("group relative flex h-full w-full flex-col text-left", className)}
     >
       <button
         type="button"
@@ -197,12 +194,9 @@ export const IdeaRow = memo(function IdeaRow({
 
   return (
     <LayerCard
-      padding="none"
+      padding="sm"
       data-card-actions-container
-      className={cn(
-        "group relative flex w-full items-center gap-3 px-3 py-2 text-left transition-shadow hover:ring-basalt-border",
-        className,
-      )}
+      className={cn("group relative flex w-full items-center gap-3 text-left", className)}
     >
       <button
         type="button"

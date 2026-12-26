@@ -227,7 +227,7 @@ function MediaGrid({ media }: { media: XrayTweetMedia[] }) {
 
 export function TweetCard({ tweet, action }: { tweet: XrayTweetData; action?: React.ReactNode }) {
   return (
-    <LayerCard padding="none" className="space-y-2 bg-basalt-secondary p-3">
+    <LayerCard padding="sm" className="space-y-2">
       <AuthorRow tweet={tweet} />
 
       <p className="text-sm whitespace-pre-wrap leading-relaxed">{tweet.text}</p>

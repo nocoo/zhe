@@ -5,24 +5,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
-}
-
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
-}
-
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -41,19 +23,7 @@
   }
 }
 
-:is([role="dialog"], [role="alertdialog"])[data-basalt-surface-root] {
-  --basalt-background: var(--basalt-bright);
-  --basalt-card: var(--basalt-bright);
-  --basalt-secondary: var(--basalt-bright);
-  --basalt-muted: var(--basalt-bright);
-  --basalt-control-fill: hsl(var(--basalt-bright));
-}
-
-[data-radix-popper-content-wrapper] {
-  --basalt-control-fill: hsl(var(--basalt-popover));
-}
-
-.link-card-editor[data-basalt-surface-root] {
+.link-card-editor.link-card-editor {
   padding: 0;
   overflow: visible;
   max-height: none;
@@ -63,13 +33,13 @@
   perspective: 1600px;
 }
 
-.x-media-lightbox[data-basalt-surface-root] {
+.x-media-lightbox.x-media-lightbox {
   background: rgb(0 0 0 / 0.92);
   box-shadow: none;
 }
 
 [data-card-backdrop] {
-  animation: none !important;
+  animation: none;
 }
 
 .link-card-flight {
@@ -82,7 +52,7 @@
 
 .link-card-front,
 .link-card-back {
-  border-radius: var(--radius-card);
+  border-radius: var(--basalt-radius-card);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
@@ -100,7 +70,7 @@
   overscroll-behavior: contain;
   transform: rotateY(180deg);
   background: hsl(var(--basalt-secondary));
-  box-shadow: 0 24px 80px -20px rgb(0 0 0 / 0.3);
+  box-shadow: var(--basalt-shadow-modal);
   outline: 1px solid hsl(var(--basalt-border) / 0.6);
 }
 
@@ -134,17 +104,6 @@
 }
 
 :root {
-  --basalt-hover: color-mix(
-    in srgb,
-    hsl(var(--basalt-foreground)) 8%,
-    hsl(var(--basalt-surface-elevated))
-  );
-
-  --radius: 0.75rem;
-  --radius-island: 20px;
-  --radius-card: 14px;
-  --radius-widget: 10px;
-
   --motion-fast: 150ms;
   --motion-base: 250ms;
   --motion-slow: 400ms;

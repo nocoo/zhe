@@ -22,21 +22,38 @@ export function SummaryCard({
 }: SummaryCardProps) {
   return (
     <LayerCard
-      padding="none"
-      className={cn(
-        "p-4 animate-fade-up",
-        variant === "warning" && "bg-basalt-warning/5",
-        variant === "success" && "bg-basalt-success/5",
-        variant === "default" && "bg-basalt-secondary",
-      )}
+      className="animate-fade-up"
       style={{ animationDelay: `calc(var(--motion-stagger) * ${index})` }}
     >
       <div className="flex items-center justify-between">
         <span className="text-xs text-basalt-muted-foreground">{label}</span>
-        <Icon className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+        <Icon
+          className={cn(
+            "h-4 w-4",
+            variant === "warning"
+              ? "text-basalt-warning"
+              : variant === "success"
+                ? "text-basalt-success"
+                : "text-basalt-muted-foreground",
+          )}
+          strokeWidth={1.5}
+        />
       </div>
       <p className="mt-2 text-xl font-semibold font-display tabular-nums tracking-tight">{value}</p>
-      {sub && <p className="text-xs text-basalt-muted-foreground mt-0.5">{sub}</p>}
+      {sub && (
+        <p
+          className={cn(
+            "mt-1 text-xs",
+            variant === "warning"
+              ? "text-basalt-warning"
+              : variant === "success"
+                ? "text-basalt-success"
+                : "text-basalt-muted-foreground",
+          )}
+        >
+          {sub}
+        </p>
+      )}
     </LayerCard>
   );
 }

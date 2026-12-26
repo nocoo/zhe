@@ -55,8 +55,8 @@ export function TagManageRow({ row, disabled, onRename, onRecolor, onDelete }: T
 
   return (
     <LayerCard
-      padding="none"
-      className="flex flex-col gap-3 bg-basalt-secondary p-3 md:flex-row md:items-center"
+      padding="sm"
+      className="flex flex-col gap-3 md:flex-row md:items-center"
       data-testid="tag-manage-row"
       data-tag-id={row.id}
     >

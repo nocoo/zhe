@@ -1,3 +1,4 @@
+import { LayerCard } from "@nocoo/basalt";
 import { AnimatedCardList } from "@/components/animated-card-list";
 import { cn } from "@/lib/utils";
 
@@ -6,11 +7,12 @@ export const CARD_GRID_CLASS =
 
 export const BOOKMARK_GRID_CLASS =
   "grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-basalt-layout-sm";
-export const BOOKMARK_CARD_CLASS =
-  "group flex min-w-0 flex-col overflow-hidden rounded-basalt-card ring-1 ring-basalt-border/80 shadow-basalt-card transition-shadow hover:ring-basalt-border";
+export const BOOKMARK_CARD_CLASS = "group flex min-w-0 flex-col overflow-hidden";
 
 function Bone({ className }: { className: string }) {
-  return <div className={cn("shrink-0 rounded bg-basalt-muted-foreground/10", className)} />;
+  return (
+    <div className={cn("shrink-0 rounded-basalt-xs bg-basalt-muted-foreground/10", className)} />
+  );
 }
 
 function BookmarkFooterBones({
@@ -72,12 +74,13 @@ export function CardListSkeleton({
         aria-label="正在加载列表"
       >
         {Array.from({ length: rows }, (_, i) => `bookmark-${i}`).map((id) => (
-          <div
+          <LayerCard
             key={id}
+            padding="none"
             aria-hidden
             className={cn(
               BOOKMARK_CARD_CLASS,
-              "bg-basalt-secondary animate-pulse motion-reduce:animate-none",
+              "animate-pulse motion-reduce:animate-none",
               rowHeightClass,
             )}
           >
@@ -89,7 +92,7 @@ export function CardListSkeleton({
               </div>
             </div>
             <BookmarkFooterBones compact />
-          </div>
+          </LayerCard>
         ))}
       </div>
     );
@@ -102,14 +105,11 @@ export function CardListSkeleton({
       aria-label="正在加载列表"
     >
       {Array.from({ length: rows }, (_, i) => `sk-row-${i}`).map((id) => (
-        <div
+        <LayerCard
           key={id}
+          padding={variant === "idea" ? "sm" : "md"}
           aria-hidden
-          className={cn(
-            "overflow-hidden rounded-basalt-card bg-basalt-secondary p-4 ring-1 ring-basalt-border/80 shadow-basalt-card animate-pulse motion-reduce:animate-none",
-            variant === "idea" && "py-3",
-            rowHeightClass,
-          )}
+          className={cn("overflow-hidden animate-pulse motion-reduce:animate-none", rowHeightClass)}
         >
           <div
             className={cn(
@@ -125,7 +125,7 @@ export function CardListSkeleton({
             </div>
             <Bone className="size-8 rounded-basalt-widget" />
           </div>
-        </div>
+        </LayerCard>
       ))}
     </div>
   );
@@ -227,18 +227,19 @@ export function CardGridSkeleton({
   variant?: GridVariant;
 }) {
   const cards = Array.from({ length: count }, (_, i) => `sk-card-${i}`).map((id, index) => (
-    <div
+    <LayerCard
       key={id}
+      padding="none"
       aria-hidden
       className={cn(
-        "overflow-hidden rounded-basalt-card bg-basalt-secondary ring-1 ring-basalt-border/80 shadow-basalt-card animate-pulse motion-reduce:animate-none",
+        "overflow-hidden animate-pulse motion-reduce:animate-none",
         variant !== "idea" && BOOKMARK_CARD_CLASS,
         variant !== "idea" && variant !== "x" && "h-80",
         aspectClass,
       )}
     >
       <GridCardBones variant={variant} index={index} />
-    </div>
+    </LayerCard>
   ));
   return variant === "x" ? (
     <AnimatedCardList

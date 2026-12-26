@@ -42,8 +42,8 @@ export function TagsPage() {
 
       {vm.creating && (
         <LayerCard
-          padding="none"
-          className="flex flex-col gap-3 bg-basalt-secondary p-3 md:flex-row md:items-center"
+          padding="sm"
+          className="flex flex-col gap-3 md:flex-row md:items-center"
           data-testid="tag-create-form"
         >
           <Input
