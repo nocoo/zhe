@@ -20,14 +20,18 @@ const DENSITY_CLASS: Record<IconActionDensity, string> = {
 export const IconAction = forwardRef<
   HTMLButtonElement,
   ButtonProps & { label: string; shortcut?: string; density?: IconActionDensity }
->(function IconAction({ label, shortcut, className, density = "card", children, ...props }, ref) {
+>(function IconAction(
+  { label, shortcut, className, density = "card", variant, children, ...props },
+  ref,
+) {
+  const resolvedVariant = variant ?? (density === "toolbar" ? "ghost" : "outline");
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             ref={ref}
-            variant="outline"
+            variant={resolvedVariant}
             size="sm"
             {...props}
             aria-label={label}

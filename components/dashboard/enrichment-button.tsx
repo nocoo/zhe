@@ -15,7 +15,6 @@ export function EnrichmentButton({
   const open = useOpenEnrichment();
   return (
     <IconAction
-      variant="outline"
       density={density}
       label="补全记录"
       className={className}

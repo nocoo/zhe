@@ -12,7 +12,7 @@ export function ShowHiddenButton({
 }) {
   return (
     <IconAction
-      variant={showHidden ? "secondary" : "outline"}
+      variant={showHidden ? "secondary" : "ghost"}
       density="toolbar"
       label="展示隐藏"
       aria-pressed={showHidden}

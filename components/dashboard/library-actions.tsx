@@ -35,13 +35,7 @@ export function LibraryActions({
   return (
     <div className="flex shrink-0 items-center gap-2">
       <EnrichmentButton source={source} density="toolbar" />
-      <IconAction
-        variant="outline"
-        density="toolbar"
-        label="刷新链接"
-        disabled={refreshing}
-        onClick={refresh}
-      >
+      <IconAction density="toolbar" label="刷新链接" disabled={refreshing} onClick={refresh}>
         <RefreshCw
           className={refreshing ? "animate-spin motion-reduce:animate-none" : ""}
           strokeWidth={1.5}

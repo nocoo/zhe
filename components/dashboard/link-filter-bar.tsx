@@ -125,8 +125,8 @@ function FolderFilter({
           className={cn(
             "gap-basalt-space-lg",
             selectedFolderId
-              ? "border-basalt-primary/30 bg-basalt-primary/5 text-basalt-foreground"
-              : "border-basalt-border text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30",
+              ? "border-basalt-primary/40 bg-basalt-primary/5 text-basalt-foreground"
+              : "text-basalt-muted-foreground hover:text-basalt-foreground",
           )}
         >
           <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -175,8 +175,8 @@ export function TagFilter({ tags, selectedTagIds, onToggle }: TagFilterProps) {
           className={cn(
             "gap-basalt-space-lg",
             selectedTagIds.size > 0
-              ? "border-basalt-primary/30 bg-basalt-primary/5 text-basalt-foreground"
-              : "border-basalt-border text-basalt-muted-foreground hover:text-basalt-foreground hover:border-basalt-foreground/30",
+              ? "border-basalt-primary/40 bg-basalt-primary/5 text-basalt-foreground"
+              : "text-basalt-muted-foreground hover:text-basalt-foreground",
           )}
           data-testid="tag-filter-trigger"
         >
