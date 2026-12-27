@@ -40,15 +40,15 @@ Zhe 的 Next.js 应用以单个 Docker 容器运行在 jp4 的 `/data/zhe`，由
 
 ### Dockerfile
 
-三阶段构建：Bun 装依赖，Node 构建与运行。
+四阶段构建：Bun 装依赖，Node 执行 Next.js standalone 构建后由 Bun 1.5 AOT 编译成单二进制，最终运行于 `gcr.io/distroless/cc-debian13:nonroot`。
 
-| 阶段      | 基础镜像                     | 内容                                                                     |
-| --------- | ---------------------------- | ------------------------------------------------------------------------ |
-| `deps`    | `oven/bun:1`                 | `bun install --frozen-lockfile` 安装依赖                                 |
-| `builder` | `node:26.15.1-bookworm-slim` | `node …/next build` 构建 Next.js（standalone）                           |
-| `runner`  | `node:26.15.1-bookworm-slim` | 复制 `.next/standalone`、`.next/static`、`public`，运行 `node server.js` |
+| 阶段      | 基础镜像                             | 内容                                                                                                      |
+| --------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `deps`    | `node:26.15.1-bookworm-slim` + `bun` | `bun install --frozen-lockfile` 安装依赖                                                                  |
+| `builder` | `node:26.15.1-bookworm-slim` + `bun` | `node …/next build` 生成 standalone，随后 `bun build --compile --aot --trim` 封箱为 `/app/zhe`            |
+| `runtime` | `gcr.io/distroless/cc-debian13:nonroot` | 仅包含 `/app/zhe`（UID `1000:1000`），通过 `--healthcheck`/`--version`/`--server-actions` 暴露运维子命令 |
 
-> **为何 build/runtime 不用 Bun**：Bun 1.3.14 在 `next build` 收尾阶段会 segfault（SIGILL / exit 132），导致 Docker `RUN` 失败。`bun install` 本身稳定，故仅 deps 阶段使用 Bun。
+> **为何 `next build` 仍用 Node**：Bun 在 `next build` 收尾阶段存在崩溃风险；先由 Node 完成构建，再用 Bun 1.5 AOT 将 `server.js`、`.next/server/**/*.js` 与静态资源打包为单二进制，两阶段解耦且不依赖运行时 `node`/`sharp`。
 
 运行时环境变量：
 
@@ -73,6 +73,8 @@ Zhe 的 Next.js 应用以单个 Docker 容器运行在 jp4 的 `/data/zhe`，由
 | 配置项                                      | 值                     | 说明                                                                                                                  |
 | ------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `output`                                    | `standalone`           | Docker 部署所需的独立输出模式                                                                                         |
+| `images.unoptimized`                        | `true`                 | 关闭服务端 `/_next/image` 优化，去除运行时 `sharp`/`libvips` 依赖                                                     |
+| `cacheMaxMemorySize`                        | `0`                    | 全站动态走 D1/Worker，关闭 50 MB 默认 ISR 内存缓存并支持只读根盘运行                                                  |
 | `allowedDevOrigins`                         | `["zhe.dev.hexly.ai"]` | 开发环境允许的来源                                                                                                    |
 | `experimental.serverActions.allowedOrigins` | `["zhe.to"]`           | 前面的反向代理把 `x-forwarded-host` 改写成 `origin.zhe.to`，与浏览器 `Origin`（`zhe.to`）不一致，需显式信任浏览器域名 |
 | Webpack/Turbopack alias                     | 替换 polyfill 为空模块 | 目标浏览器原生支持所有 polyfill，节省 ~11 KiB                                                                         |

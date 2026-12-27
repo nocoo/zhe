@@ -63,7 +63,7 @@ jobs:
                 or image.get('Config', {}).get('Labels', {}).get('org.opencontainers.image.revision') != source):
             raise SystemExit('Running container does not match the verified image digest and source revision')
         version = subprocess.check_output(
-            ['docker', 'exec', 'zhe-app', 'node', '-p', "JSON.parse(require('fs').readFileSync('/app/package.json')).version"],
+            ['docker', 'exec', 'zhe-app', '/app/zhe', '--version'],
             text=True).strip()
         if not re.fullmatch(r'\d+\.\d+\.\d+', version):
             raise SystemExit('Running image package version is invalid')
@@ -125,8 +125,7 @@ jobs:
         if request('/api/v1/links')[0] != 401 or request('/api/v1/links', 'POST', b'{}')[0] != 401:
             raise SystemExit('Private unauthenticated read/write denial check failed')
         actions = json.loads(subprocess.check_output(
-            ['docker', 'exec', 'zhe-app', 'node', '-p',
-             "JSON.stringify(require('/app/.next/server/server-reference-manifest.json').node)"], text=True))
+            ['docker', 'exec', 'zhe-app', '/app/zhe', '--server-actions'], text=True))
         action_ids = [key for key, action in actions.items()
                       if action.get('filename') == 'actions/links.ts' and action.get('exportedName') == 'getLinks'
                       and 'app/(dashboard)/dashboard/page' in action.get('workers', {})]

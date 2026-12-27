@@ -1,16 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
 
-assert.equal(process.getuid(), 1000);
-assert.equal(process.env.NODE_ENV, "production");
-assert.equal(process.version, "v26.15.1");
-for (const key of Object.keys(process.env)) {
-  assert(!/^(AUTH_|D1_PROXY_|R2_|LOCAL_|E2E_|PLAYWRIGHT|ZHE_)/.test(key), key);
-}
+const expectedVersion = process.env.EXPECTED_VERSION;
+assert(expectedVersion, "EXPECTED_VERSION is required");
+const expectedActionId = process.env.EXPECTED_ACTION_ID;
+const origin = process.env.BASE_URL || `http://127.0.0.1:${process.env.PORT || "7006"}`;
 
-const { version } = JSON.parse(await readFile("/app/package.json", "utf8"));
-const origin = `http://127.0.0.1:${process.env.PORT}`;
 let response;
 for (let attempt = 0; attempt < 30; attempt++) {
   response = await fetch(`${origin}/api/live`, {
@@ -18,14 +13,14 @@ for (let attempt = 0; attempt < 30; attempt++) {
     signal: AbortSignal.timeout(5000),
   }).catch(() => null);
   if (response) break;
-  await setTimeout(1000);
+  await setTimeout(500);
 }
 assert(response, "Standalone server did not start");
 assert.equal(response.status, 503);
 assert.equal(response.headers.get("cache-control"), "no-store");
 const live = await response.json();
 assert.equal(live.component, "zhe");
-assert.equal(live.version, version);
+assert.equal(live.version, expectedVersion);
 assert.equal(live.database.connected, false);
 
 for (const method of ["GET", "POST"]) {
@@ -36,12 +31,15 @@ for (const method of ["GET", "POST"]) {
   });
   assert.equal(denied.status, 401);
 }
-const asset = await fetch(`${origin}/github-preview.jpg`, {
-  redirect: "error",
-  signal: AbortSignal.timeout(5000),
-});
-assert.equal(asset.status, 200);
-assert((await asset.arrayBuffer()).byteLength > 0);
+
+for (const assetPath of ["/github-preview.jpg", "/logo-24.png"]) {
+  const asset = await fetch(`${origin}${assetPath}`, {
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(asset.status, 200, assetPath);
+  assert((await asset.arrayBuffer()).byteLength > 0, assetPath);
+}
 
 const home = await fetch(origin, { redirect: "error", signal: AbortSignal.timeout(5000) });
 assert.equal(home.status, 200);
@@ -58,18 +56,39 @@ assert(
   "No Next stylesheet found",
 );
 for (const path of new Set(paths)) {
-  const response = await fetch(`${origin}${path}`, {
+  const assetResponse = await fetch(`${origin}${path}`, {
     redirect: "error",
     signal: AbortSignal.timeout(5000),
   });
-  assert.equal(response.status, 200, path);
-  assert((await response.arrayBuffer()).byteLength > 0, path);
+  assert.equal(assetResponse.status, 200, path);
+  assert((await assetResponse.arrayBuffer()).byteLength > 0, path);
 }
 
-await mkdir("/app/.next/cache", { recursive: true });
-const probe = "/app/.next/cache/container-smoke";
-await writeFile(probe, "writable");
-await unlink(probe);
+if (expectedActionId) {
+  const actionResponse = await fetch(`${origin}/dashboard`, {
+    method: "POST",
+    redirect: "manual",
+    headers: {
+      Host: "zhe.to",
+      Origin: "https://zhe.to",
+      "X-Forwarded-Host": "zhe.to",
+      "X-Forwarded-Proto": "https",
+      "Next-Action": expectedActionId,
+      Accept: "text/x-component",
+      "Content-Type": "text/plain;charset=UTF-8",
+    },
+    body: "[]",
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(actionResponse.status, 307);
+  assert(
+    ["/?callbackUrl=%2Fdashboard", "https://zhe.to/?callbackUrl=%2Fdashboard"].includes(
+      actionResponse.headers.get("location") ?? "",
+    ),
+    `Unexpected Server Action redirect location: ${actionResponse.headers.get("location")}`,
+  );
+}
+
 console.log(
-  `Container acceptance passed: UID 1000, node ${process.version}, app ${version}, isolated health/auth/assets/cache`,
+  `Container acceptance passed: app ${expectedVersion}, isolated read-only health/auth/assets/actions`,
 );

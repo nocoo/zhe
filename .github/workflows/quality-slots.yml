@@ -314,8 +314,43 @@ jobs:
           cache-to: type=gha,mode=max,scope=zhe-web
       - name: Verify isolated runtime
         run: |
-          docker run -d --name zhe-container-smoke --network none zhe-container-smoke
-          docker exec -i zhe-container-smoke node --input-type=module < scripts/check-container.mjs
+          docker run -d --name zhe-container-smoke --network none --read-only --cap-drop ALL zhe-container-smoke
+          UID_OUT="$(docker exec zhe-container-smoke /app/zhe --uid)"
+          test "$UID_OUT" = "1000"
+          VERSION="$(docker exec zhe-container-smoke /app/zhe --version)"
+          PKG_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json','utf8')).version")"
+          test "$VERSION" = "$PKG_VERSION"
+          docker inspect zhe-container-smoke | node -e '
+            const [c] = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const env = Object.fromEntries((c.Config.Env || []).map((e) => {
+              const i = e.indexOf("=");
+              return [e.slice(0, i), e.slice(i + 1)];
+            }));
+            if (env.NODE_ENV !== "production") throw new Error("Expected NODE_ENV=production");
+            if (env.PORT !== "7006") throw new Error("Expected PORT=7006");
+            for (const key of Object.keys(env)) {
+              if (/^(AUTH_|D1_PROXY_|R2_|LOCAL_|E2E_|PLAYWRIGHT|ZHE_)/.test(key)) {
+                throw new Error("Unexpected env var leaked in image: " + key);
+              }
+            }
+          '
+          ACTION_ID="$(docker exec zhe-container-smoke /app/zhe --server-actions | node -e '
+            const actions = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const ids = Object.entries(actions)
+              .filter(([, a]) => a.filename === "actions/links.ts" && a.exportedName === "getLinks" && "app/(dashboard)/dashboard/page" in (a.workers || {}))
+              .map(([k]) => k);
+            if (ids.length !== 1) throw new Error("Expected 1 getLinks action, got " + ids.length);
+            process.stdout.write(ids[0]);
+          ')"
+          docker run --rm --network container:zhe-container-smoke \
+            -e EXPECTED_VERSION="$VERSION" \
+            -e EXPECTED_ACTION_ID="$ACTION_ID" \
+            -i node:26.15.1-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e \
+            node --input-type=module < scripts/check-container.mjs
+          if docker exec zhe-container-smoke /app/zhe --healthcheck; then
+            echo "Expected --healthcheck to fail while D1 is unconfigured" >&2
+            exit 1
+          fi
       - name: Container logs and cleanup
         if: always()
         run: |

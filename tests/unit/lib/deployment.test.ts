@@ -76,7 +76,7 @@ describe("Docker deployment contract", () => {
       "request('/api/v1/links', 'POST', b'{}')[0] != 401",
     );
     expect(workflow.jobs.deploy.with["remote-verify-command"]).toContain(
-      "server-reference-manifest.json",
+      "'/app/zhe', '--server-actions'",
     );
     expect(workflow.jobs.deploy.with["remote-verify-command"]).toContain(
       "action.get('exportedName') == 'getLinks'",
@@ -100,6 +100,7 @@ describe("Docker deployment contract", () => {
           env_file: Array<{ path: string; required: boolean; format: string }>;
           mem_limit: number;
           image: string;
+          healthcheck: { test: string[] };
         };
       };
       networks: {
@@ -113,6 +114,7 @@ describe("Docker deployment contract", () => {
     expect(compose.services.web).not.toHaveProperty("environment");
     expect(compose.services.web.mem_limit).toBe(4_000_000_000);
     expect(compose.services.web.image).toMatch(/\$\{IMAGE_SHA:\?IMAGE_SHA is required\}/);
+    expect(compose.services.web.healthcheck.test).toEqual(["CMD", "/app/zhe", "--healthcheck"]);
     expect(compose.networks.edge.external).toBe(true);
   });
 
@@ -243,9 +245,7 @@ describe("deployment verification", () => {
     expect(releaseWorkflow).toContain("'X-Forwarded-Proto': 'https'");
     expect(releaseWorkflow).toContain("headers.get('Cache-Control') == 'no-store'");
     expect(releaseWorkflow).toContain("live.get('version') != version");
-    expect(releaseWorkflow).toContain(
-      "JSON.parse(require('fs').readFileSync('/app/package.json')).version",
-    );
+    expect(releaseWorkflow).toContain("'/app/zhe', '--version'");
   });
 
   it("rejects redirects rather than accepting an old or unexpected production origin", async () => {
