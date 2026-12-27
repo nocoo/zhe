@@ -36,6 +36,7 @@ const allowlist = [
   "cli/src/connector/",
   ...connectorFiles.map((name) => `cli/src/connector/${name}.ts`),
   "scripts/",
+  "scripts/container-main.ts",
   "scripts/lib",
   ...scriptFiles.map((name) => `scripts/lib/${name}.ts`),
 ];
@@ -73,13 +74,13 @@ const exclusions = [
 ];
 
 describe("production container packaging", () => {
-  it("pins official Bun and shared Node 26 Debian images with a frozen install", () => {
+  it("pins official Bun, Node 26 builder, and distroless runtime images with a frozen install", () => {
     expect(dockerfile.match(/^FROM .*$/gm)).toEqual([
       "FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS bun",
       "FROM node:26.15.1-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e AS base",
       "FROM base AS deps",
       "FROM base AS builder",
-      "FROM base AS runner",
+      "FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runtime",
     ]);
     expect(dockerfile).toContain("COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun");
     expect(dockerfile).toContain(
@@ -88,9 +89,15 @@ describe("production container packaging", () => {
     expect(dockerfile).toContain("COPY --from=deps /app/node_modules ./node_modules");
     expect(dockerfile).toContain("COPY . .");
     expect(dockerfile).toContain("RUN node node_modules/next/dist/bin/next build");
-    expect(dockerfile).not.toMatch(
-      /bun (?:run |--bun )?(?:next|build)|--(?:production|omit|ignore-scripts)/,
-    );
+    expect(dockerfile).toContain("bun build --compile --aot --trim");
+    expect(dockerfile).toContain("--external sharp");
+    expect(dockerfile).toContain("--no-compile-autoload-dotenv");
+    expect(dockerfile).toContain("--no-compile-autoload-bunfig");
+    expect(dockerfile).toContain("--asset .next");
+    expect(dockerfile).toContain("--asset public");
+    expect(dockerfile).toContain("--asset package.json");
+    expect(dockerfile).toContain("--outfile /app/zhe");
+    expect(dockerfile).not.toMatch(/bun (?:run |--bun )?next|--(?:production|omit|ignore-scripts)/);
   });
 
   it("has no build arguments, credentials or test-mode overrides", () => {
@@ -99,35 +106,22 @@ describe("production container packaging", () => {
       "ENV NEXT_TELEMETRY_DISABLED=1",
       "ENV NEXT_WORKER_COUNT=2",
       "ENV NODE_OPTIONS=--max-old-space-size=2048",
-      "ENV NODE_ENV=production \\\n    PORT=7006 \\\n    HOSTNAME=0.0.0.0",
+      "ENV NODE_ENV=production \\\n    NEXT_TELEMETRY_DISABLED=1 \\\n    PORT=7006 \\\n    HOSTNAME=0.0.0.0",
     ]);
   });
 
-  it("ships standalone assets with a writable owned Next cache and overridable port", () => {
-    const runner = dockerfile.split("FROM base AS runner\n")[1] ?? "";
-    for (const [input, output] of [
-      [".next/standalone", "./"],
-      [".next/static", "./.next/static"],
-      ["public", "./public"],
-    ]) {
-      expect(runner).toContain(`COPY --from=builder --chown=node:node /app/${input} ${output}`);
-    }
-    expect(runner).toContain("RUN mkdir -p .next/cache && chown node:node .next/cache\nUSER node");
-    expect(runner).toContain("RUN test -w .next/cache && node --unhandled-rejections=strict");
-    expect(runner).toContain("PORT=7006");
-    expect(runner).toContain("HOSTNAME=0.0.0.0");
-    expect(runner).toContain("EXPOSE 7006");
-    expect(runner.trim().endsWith('CMD ["node", "server.js"]')).toBe(true);
+  it("ships a single AOT binary on distroless nonroot with unoptimized images and zero memory cache", () => {
+    const runtime = dockerfile.split("AS runtime\n")[1] ?? "";
+    expect(runtime).toContain("COPY --from=builder --chown=1000:1000 /app/zhe /app/zhe");
+    expect(runtime).toContain("USER 1000:1000");
+    expect(runtime).toContain("PORT=7006");
+    expect(runtime).toContain("HOSTNAME=0.0.0.0");
+    expect(runtime).toContain("EXPOSE 7006");
+    expect(runtime).toContain('CMD ["/app/zhe", "--healthcheck"]');
+    expect(runtime.trim().endsWith('ENTRYPOINT ["/app/zhe"]')).toBe(true);
     expect(source("next.config.ts")).toMatch(/output:\s*"standalone"/);
-  });
-
-  it("exercises native Sharp with a real tiny PNG in the final stage as node", () => {
-    const runner = dockerfile.split("FROM base AS runner\n")[1] ?? "";
-    expect(runner).toMatch(
-      /USER node\nRUN test -w \.next\/cache && node --unhandled-rejections=strict/,
-    );
-    expect(runner).toContain("require('sharp')({ create: { width: 1, height: 1, channels: 4,");
-    expect(runner).toContain("}).png().toBuffer().then(() => console.log('Sharp ready'))");
+    expect(source("next.config.ts")).toMatch(/unoptimized:\s*true/);
+    expect(source("next.config.ts")).toMatch(/cacheMaxMemorySize:\s*0/);
   });
 
   it("allowlists only build inputs, then excludes nested secrets and host state", () => {

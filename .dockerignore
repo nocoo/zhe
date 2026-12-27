@@ -41,6 +41,7 @@ cli/src/connector/*
 !cli/src/connector/types.ts
 !scripts/
 scripts/*
+!scripts/container-main.ts
 !scripts/lib
 scripts/lib/*
 !scripts/lib/environment-mode.ts

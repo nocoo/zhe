@@ -12,25 +12,39 @@ COPY patches ./patches
 RUN bun install --frozen-lockfile
 
 FROM base AS builder
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Bun can segfault during Next build teardown; keep the build on Node.
 # Limit static-generation memory on constrained builders.
 ENV NEXT_WORKER_COUNT=2
 ENV NODE_OPTIONS=--max-old-space-size=2048
-RUN node node_modules/next/dist/bin/next build
+RUN node node_modules/next/dist/bin/next build \
+    && cp -a .next/static .next/standalone/.next/static \
+    && cp -a public .next/standalone/public \
+    && cp scripts/container-main.ts .next/standalone/container-main.ts \
+    && cd .next/standalone \
+    && bun build --compile --aot --trim \
+        --external sharp \
+        --no-compile-autoload-dotenv \
+        --no-compile-autoload-bunfig \
+        ./container-main.ts ./server.js $(find .next/server -name '*.js' | sort) \
+        --asset .next \
+        --asset public \
+        --asset package.json \
+        --outfile /app/zhe
 
-FROM base AS runner
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runtime
+WORKDIR /app
 ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
     PORT=7006 \
     HOSTNAME=0.0.0.0
 
-COPY --from=builder --chown=node:node /app/.next/standalone ./
-COPY --from=builder --chown=node:node /app/.next/static ./.next/static
-COPY --from=builder --chown=node:node /app/public ./public
-RUN mkdir -p .next/cache && chown node:node .next/cache
-USER node
-RUN test -w .next/cache && node --unhandled-rejections=strict -e "require('sharp')({ create: { width: 1, height: 1, channels: 4, background: '#fff' } }).png().toBuffer().then(() => console.log('Sharp ready'))"
+COPY --from=builder --chown=1000:1000 /app/zhe /app/zhe
+USER 1000:1000
 
 EXPOSE 7006
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=30s --timeout=15s --start-period=90s --retries=3 \
+    CMD ["/app/zhe", "--healthcheck"]
+ENTRYPOINT ["/app/zhe"]
