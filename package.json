@@ -1,6 +1,6 @@
 {
   "name": "zhe",
-  "version": "2.5.10",
+  "version": "2.5.11",
   "private": true,
   "packageManager": "bun@1.5.0",
   "scripts": {

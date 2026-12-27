@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.11] - 2026-12-27
+
+### Added
+- Migrate runtime container to bun 1.5 aot
+- Upgrade basalt 3.10 and segment tabs
+
+### Changed
+- Adapt container smoke and deploy verification
+- Disable next image opt and move vite
+- Unify filter borders and toolbar icons
+
 ## [v2.5.10] - 2026-12-26
 
 ### Changed
