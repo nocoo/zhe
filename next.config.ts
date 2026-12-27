@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     ? { typescript: { tsconfigPath: process.env.ZHE_TEST_TSCONFIG } }
     : {}),
   allowedDevOrigins: ["zhe.dev.hexly.ai"],
+  images: {
+    unoptimized: true,
+  },
+  cacheMaxMemorySize: 0,
 
   // The Worker proxies zhe.to traffic through origin.zhe.to, and the proxy in
   // front of the container rewrites X-Forwarded-Host to origin.zhe.to while the
