@@ -23,18 +23,21 @@ describe("GET /api/live", () => {
     expect(body.component).toBe("zhe");
   });
 
-  it("sets no-cache headers for monitoring accuracy", async () => {
+  it("sets required B2 headers for monitoring accuracy", async () => {
     const res = await apiGet("/api/live");
 
-    const cc = res.headers.get("Cache-Control");
-    expect(cc).toContain("no-store");
+    expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
-  it("returns required fields: component, status, version, timestamp, uptime, database", async () => {
+  it("returns required fields: checks, component, status, version, timestamp, uptime, database", async () => {
     const res = await apiGet("/api/live");
     const { body } = await jsonResponse<Record<string, unknown>>(res);
 
     expect(Object.keys(body).sort()).toEqual([
+      "checks",
       "component",
       "database",
       "status",
@@ -42,5 +45,6 @@ describe("GET /api/live", () => {
       "uptime",
       "version",
     ]);
+    expect(body.checks).toEqual({ db: "ok" });
   });
 });

@@ -20,6 +20,7 @@ Docs: [README](README.md) · [Docs Index](docs/README.md) · [Architecture](docs
 - UI & Basalt 3: keep routes thin (`viewmodels/`/`models/` own logic); reuse Basalt 3 primitives and contract tests ([design tokens](docs/22-design-tokens.md)).
 - Versioning: bare SemVer lives in root `package.json` only (`APP_VERSION`, `v` UI prefix); sync `cli/package.json` only on `@nocoo/zhe` releases.
 - Releases: `bun run release` (approval); CD deploys to jp4 via [pipeline.yml](.github/workflows/pipeline.yml) ([ops](docs/29-maintainer-operations.md)).
+- Liveness: For `/api/live` and monitoring setup, use `system1-live` (`D` class Docker origin with 2,000 ms D1 proxy deadline; `zhe-edge` Worker is manual deploy).
 - jp4 host: preserve `origin.zhe.to`; never alter DNS, TLS, or shared Caddy without approval; validate and hot-reload Caddy, never restart.
 
 ## Quality Exceptions

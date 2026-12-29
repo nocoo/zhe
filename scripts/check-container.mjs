@@ -17,8 +17,13 @@ for (let attempt = 0; attempt < 30; attempt++) {
 }
 assert(response, "Standalone server did not start");
 assert.equal(response.status, 503);
+assert.equal(response.headers.get("content-type"), "application/json; charset=utf-8");
 assert.equal(response.headers.get("cache-control"), "no-store");
+assert.equal(response.headers.get("x-robots-tag"), "noindex");
+assert.equal(response.headers.get("x-content-type-options"), "nosniff");
 const live = await response.json();
+assert.equal(live.status, "down");
+assert.equal(live.checks?.db, "error");
 assert.equal(live.component, "zhe");
 assert.equal(live.version, expectedVersion);
 assert.equal(live.database.connected, false);
