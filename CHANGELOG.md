@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.12] - 2026-12-29
+
+### Fixed
+- Align `/api/live` with `system1-live`: wrap D1 proxy `SELECT 1 AS ok` in a shared 2,000 ms deadline (`withDeadline`), return fail-closed `503` with `status: "down"` and `checks.db` when D1 is unconfigured or failing, remove raw error message leakage, log structured `console.error` only on failure, and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, and `X-Content-Type-Options: nosniff`.
+
 ## [v2.5.11] - 2026-12-27
 
 ### Added
