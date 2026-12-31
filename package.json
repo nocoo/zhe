@@ -28,7 +28,7 @@
     "release": "bun run scripts/release.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.128",
+    "@ai-sdk/anthropic": "4.0.129",
     "@ai-sdk/openai": "4.0.144",
     "@auth/core": "^0.41.3",
     "@aws-sdk/client-s3": "3.1197.0",
@@ -101,7 +101,7 @@
     "nanoid": "^6.0.2",
     "postcss-selector-parser": "^7.1.8",
     "source-map-js": "1.2.2",
-    "@ai-sdk/anthropic": "4.0.128",
+    "@ai-sdk/anthropic": "4.0.129",
     "@ai-sdk/openai": "4.0.144",
     "@ai-sdk/provider": "4.0.43",
     "ai": "7.1.23",
