@@ -1,5 +1,5 @@
 import { Toaster } from "@nocoo/basalt";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Inter } from "next/font/google";
 import { BasaltProviders } from "@/components/basalt-providers";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-init";
@@ -15,6 +15,16 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.AUTH_URL || "https://zhe.to"),
@@ -51,7 +61,7 @@ export default function RootLayout({
       <body className={`${inter.variable} ${dmSans.variable} antialiased`}>
         <BasaltProviders>
           {children}
-          <Toaster mobileOffset={{ bottom: "calc(env(safe-area-inset-bottom) + 6rem)" }} />
+          <Toaster mobileOffset={{ bottom: "calc(var(--basalt-safe-bottom) + 6rem)" }} />
         </BasaltProviders>
       </body>
     </html>

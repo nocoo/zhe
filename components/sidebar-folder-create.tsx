@@ -54,7 +54,7 @@ export function SidebarFolderCreate({ onCreate, onCancel }: SidebarFolderCreateP
           size="icon"
           onClick={handleConfirm}
           aria-label="确认"
-          className="size-6 shrink-0 [&_svg]:size-3.5"
+          className="size-6 [&_svg]:size-3.5"
         >
           <Check aria-hidden />
         </Button>
@@ -63,7 +63,7 @@ export function SidebarFolderCreate({ onCreate, onCancel }: SidebarFolderCreateP
           size="icon"
           onClick={onCancel}
           aria-label="取消"
-          className="size-6 shrink-0 [&_svg]:size-3.5"
+          className="size-6 [&_svg]:size-3.5"
         >
           <X aria-hidden />
         </Button>

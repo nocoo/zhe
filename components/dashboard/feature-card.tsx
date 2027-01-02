@@ -41,7 +41,7 @@ export function FeatureCard({
   const colors = ACCENT_CLASSES[accent];
 
   return (
-    <LayerCard>
+    <LayerCard className="min-w-0">
       <LayerCard.Header>
         <h3 className="flex min-w-0 flex-1 items-center gap-3 text-sm font-medium">
           <div

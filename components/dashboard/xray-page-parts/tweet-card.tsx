@@ -170,7 +170,7 @@ function MetricsBar({ metrics }: { metrics: XrayTweetData["metrics"] }) {
 function MediaGrid({ media }: { media: XrayTweetMedia[] }) {
   const grouped = media.length > 1;
   return (
-    <div className={cn("grid gap-2", grouped && "grid-cols-2")}>
+    <div className={cn("grid gap-2", grouped ? "grid-cols-2" : "grid-cols-1")}>
       {media.map((item) => {
         const photo = item.type === "PHOTO";
         const preview = photo ? item.url : item.thumbnail_url;

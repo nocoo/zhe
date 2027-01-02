@@ -43,7 +43,6 @@ export function CredentialRow({
         <Button
           variant="ghost"
           size="icon-sm"
-          className={breakAll ? "shrink-0" : undefined}
           onClick={() => onCopy(value)}
           aria-label={ids.ariaLabel}
           data-testid={ids.copy}

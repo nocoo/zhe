@@ -15,8 +15,8 @@ export function EditorSkeleton() {
           <div className="h-8 w-48 rounded-basalt-widget bg-basalt-secondary" />
         </div>
         <div className="flex items-center gap-2 animate-pulse">
-          <div className="hidden h-5 w-12 rounded bg-basalt-secondary sm:block" />
-          <div className="hidden h-5 w-12 rounded bg-basalt-secondary sm:block" />
+          <div className="hidden h-5 w-12 rounded-basalt-xs bg-basalt-secondary sm:block" />
+          <div className="hidden h-5 w-12 rounded-basalt-xs bg-basalt-secondary sm:block" />
           <div className="h-8 w-8 rounded-basalt-widget bg-basalt-secondary" />
         </div>
       </div>

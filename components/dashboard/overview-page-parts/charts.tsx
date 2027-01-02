@@ -66,16 +66,16 @@ export function Sparkline({ data }: { data: number[] }) {
 export function StatCard({ label, value, icon: Icon, sparkline, index = 0 }: StatCardProps) {
   return (
     <LayerCard
-      className="animate-fade-up"
+      className="min-w-0 animate-fade-up"
       style={{ animationDelay: `calc(var(--motion-stagger) * ${index})` }}
       data-testid="stat-card"
       data-stat-label={label}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-basalt-muted-foreground">{label}</span>
-        <Icon className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-xs text-basalt-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 shrink-0 text-basalt-muted-foreground" strokeWidth={1.5} />
       </div>
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-3">
         <p
           className="text-xl md:text-2xl font-semibold font-display tabular-nums tracking-tight"
           data-testid="stat-value"
@@ -92,7 +92,7 @@ export function StatCard({ label, value, icon: Icon, sparkline, index = 0 }: Sta
 
 export function StatSkeleton() {
   return (
-    <LayerCard className="animate-pulse" data-testid="stat-skeleton">
+    <LayerCard className="min-w-0 animate-pulse" data-testid="stat-skeleton">
       <div className="flex items-center justify-between">
         <div className="h-3 w-16 rounded-basalt-xs bg-basalt-background" />
         <div className="h-4 w-4 rounded-basalt-xs bg-basalt-background" />
@@ -104,7 +104,10 @@ export function StatSkeleton() {
 
 export function ChartSkeleton({ className }: { className?: string }) {
   return (
-    <LayerCard className={className ?? ""} data-testid="stat-skeleton">
+    <LayerCard
+      className={className ? `min-w-0 ${className}` : "min-w-0"}
+      data-testid="stat-skeleton"
+    >
       <LayerCard.Header>
         <div className="h-4 w-24 rounded-basalt-xs bg-basalt-background animate-pulse" />
       </LayerCard.Header>

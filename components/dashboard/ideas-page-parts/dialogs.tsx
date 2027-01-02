@@ -137,7 +137,7 @@ export function DeleteIdeaConfirm({ vm }: { vm: IdeasViewModel }) {
 
 export function ErrorToast({ message, onClear }: { message: string; onClear: () => void }) {
   return (
-    <div className="fixed bottom-4 right-4 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
+    <div className="fixed bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))] right-[calc(var(--basalt-space-4)+var(--basalt-safe-right))] z-50 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
       <span>{message}</span>
       <Button
         variant="ghost"

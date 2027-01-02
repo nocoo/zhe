@@ -18,10 +18,12 @@ export interface SidebarProps {
     image?: string | null;
   };
   signOutAction: () => Promise<void>;
+  mode?: "desktop" | "drawer";
 }
 
-export function Sidebar({ user, signOutAction }: SidebarProps) {
-  const { toggle, isMobile } = useSidebar();
+export function Sidebar({ user, signOutAction, mode = "desktop" }: SidebarProps) {
+  const { toggle, closeMobileSidebar } = useSidebar();
+  const isDrawer = mode === "drawer";
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentFolder =
@@ -48,8 +50,8 @@ export function Sidebar({ user, signOutAction }: SidebarProps) {
   );
 
   return (
-    <BasaltSidebar>
-      <SidebarMarkHeader onToggle={toggle} isMobile={isMobile} />
+    <BasaltSidebar resizable={!isDrawer}>
+      <SidebarMarkHeader onToggle={isDrawer ? closeMobileSidebar : toggle} isMobile={isDrawer} />
       <SidebarExpanded
         pathname={pathname}
         currentFolder={currentFolder}

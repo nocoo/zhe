@@ -172,7 +172,7 @@ function TodoDetailPaneBody({
   );
 
   return (
-    <div className={cn("flex h-full flex-col gap-4 overflow-y-auto", inset && "p-4")}>
+    <div className={cn("flex flex-col gap-4", inset && "h-full overflow-y-auto p-4")}>
       <div className="flex items-center gap-2" data-detail-title-row>
         <TodoEmojiPicker
           value={detail.emoji}

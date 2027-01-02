@@ -15,7 +15,7 @@ export function KVCacheSection({
   if (isLoading) {
     return (
       <SectionRule title="KV 缓存" data-testid="section-kv">
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
           <StatSkeleton />
           <StatSkeleton />
         </div>
@@ -35,7 +35,7 @@ export function KVCacheSection({
 
   return (
     <SectionRule title="KV 缓存" data-testid="section-kv">
-      <div className="grid grid-cols-2 gap-3 md:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
         <StatCard label="运行模式" value="纯边缘直连" icon={Globe} index={0} />
         <StatCard
           label="KV 键数"

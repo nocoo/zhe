@@ -18,7 +18,13 @@
 import { LayerCard } from "@nocoo/basalt";
 import { Button } from "@nocoo/basalt/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@nocoo/basalt/components/popover";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@nocoo/basalt/components/sheet";
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@nocoo/basalt/components/sheet";
 import { ListTodo, Plus, SlidersHorizontal } from "@nocoo/basalt/icons";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -276,15 +282,11 @@ export function TodosPage() {
             if (!open) vm.setSelectedId(null);
           }}
         >
-          <SheetContent
-            side="right"
-            className="w-full min-w-0 overflow-hidden sm:max-w-xl"
-            data-todos-detail-sheet
-          >
+          <SheetContent side="right" className="w-full min-w-0 sm:max-w-xl" data-todos-detail-sheet>
             <SheetHeader>
               <SheetTitle className="truncate text-sm">{vm.detail?.title ?? "待办详情"}</SheetTitle>
             </SheetHeader>
-            <div className="flex-1 min-h-0 overflow-hidden">
+            <SheetBody>
               <TodoDetailPane
                 key={vm.detail?.id ?? "empty"}
                 detail={vm.detail}
@@ -292,7 +294,7 @@ export function TodosPage() {
                 onUpdate={vm.handleUpdateTodo}
                 inset={false}
               />
-            </div>
+            </SheetBody>
           </SheetContent>
         </Sheet>
       ) : null}

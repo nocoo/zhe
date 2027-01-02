@@ -87,7 +87,7 @@ export function R2FileRow({ file, selected, onToggle }: R2FileRowProps) {
       )}
 
       {file.publicUrl && (
-        <Button variant="ghost" size="icon" className="shrink-0" asChild>
+        <Button variant="ghost" size="icon" asChild>
           <a
             href={file.publicUrl}
             target="_blank"
