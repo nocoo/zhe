@@ -208,7 +208,7 @@ export function TodoEmojiPicker({
       size="icon-sm"
       aria-label={triggerLabel}
       className={cn(
-        "h-8 w-8 shrink-0 text-base leading-none",
+        "h-8 w-8 text-base leading-none",
         value === null && "text-basalt-muted-foreground",
         className,
       )}

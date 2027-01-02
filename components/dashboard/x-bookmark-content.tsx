@@ -195,7 +195,7 @@ function PostMedia({
     return (
       <Button
         variant="ghost"
-        className="group/media relative block h-auto w-full overflow-hidden border border-basalt-border/60 bg-basalt-accent p-0 hover:bg-basalt-accent"
+        className="group/media relative block h-auto w-full shrink overflow-hidden bg-basalt-accent p-0 ring-1 ring-inset ring-basalt-border/60 hover:bg-basalt-accent"
         aria-label={`播放视频 ${index + 1}`}
         aria-haspopup={onPreview ? "dialog" : undefined}
         onClick={onPreview ?? (() => setPlaying(true))}
@@ -260,7 +260,7 @@ function PostMedia({
   return (
     <Button
       variant="ghost"
-      className="block h-auto w-full overflow-hidden border border-basalt-border/60 bg-basalt-background/60 p-0"
+      className="block h-auto w-full shrink overflow-hidden bg-basalt-background/60 p-0 ring-1 ring-inset ring-basalt-border/60"
       aria-label={`查看图片 ${index + 1}`}
       aria-haspopup={onPreview ? "dialog" : undefined}
       onClick={onPreview}
@@ -287,7 +287,7 @@ function MediaGrid({ media, compact = false }: { media: XMedia[]; compact?: bool
   return (
     <>
       <div
-        className={cn("relative", collage ? "columns-2 gap-1 space-y-1" : "grid gap-2")}
+        className={cn("relative", collage ? "columns-2 gap-1 space-y-1" : "grid grid-cols-1 gap-2")}
         data-testid="x-media-grid"
       >
         {visible.map((item, index) => (
@@ -619,7 +619,7 @@ export function XBookmarkContent({
               <span
                 key={label}
                 title={`${label} ${count}`}
-                className="inline-flex items-center justify-center gap-2 tabular-nums first:justify-start last:justify-end"
+                className="inline-flex min-w-0 items-center justify-center gap-2 tabular-nums first:justify-start last:justify-end"
               >
                 <Icon className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
                 <span aria-hidden className="font-medium">

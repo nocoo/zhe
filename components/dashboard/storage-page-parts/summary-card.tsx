@@ -22,7 +22,7 @@ export function SummaryCard({
 }: SummaryCardProps) {
   return (
     <LayerCard
-      className="animate-fade-up"
+      className="min-w-0 animate-fade-up"
       style={{ animationDelay: `calc(var(--motion-stagger) * ${index})` }}
     >
       <div className="flex items-center justify-between">

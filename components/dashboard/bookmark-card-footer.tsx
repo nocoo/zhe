@@ -112,7 +112,7 @@ export function BookmarkCardFooter({
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "min-w-0 shrink-0 text-basalt-xs font-normal tabular-nums text-basalt-muted-foreground [@media(pointer:coarse)]:min-h-11",
+                    "min-w-0 text-basalt-xs font-normal tabular-nums text-basalt-muted-foreground [@media(pointer:coarse)]:min-h-11",
                     meta ? "h-6 px-1" : "-ml-basalt-space-lg px-basalt-space-lg",
                   )}
                   aria-label="复制收藏时间"

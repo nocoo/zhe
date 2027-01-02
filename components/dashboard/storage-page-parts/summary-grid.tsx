@@ -24,7 +24,7 @@ export function SummaryGrid({
   const hasOrphans = data.r2.summary.orphanFiles > 0;
   const tmpStats = computeTmpStats(data.r2.files);
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <SummaryCard
         label="R2 总存储"
         value={formatBytes(data.r2.summary.totalSize)}

@@ -21,9 +21,9 @@ export function NewKeyBanner({ newKey, onDismiss }: { newKey: string; onDismiss:
       <p className="mb-2 text-sm font-medium text-basalt-warning">
         请立即复制此密钥。关闭后将无法再次查看。
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <code
-          className="flex-1 rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs break-all"
+          className="min-w-0 flex-1 rounded-basalt-xs bg-basalt-accent px-2 py-1 text-xs break-all"
           data-testid="new-key-value"
         >
           {newKey}
@@ -31,7 +31,6 @@ export function NewKeyBanner({ newKey, onDismiss }: { newKey: string; onDismiss:
         <Button
           variant="outline"
           size="md"
-          className="shrink-0 gap-1"
           onClick={() => handleCopy(newKey)}
           data-testid="copy-new-key-btn"
         >

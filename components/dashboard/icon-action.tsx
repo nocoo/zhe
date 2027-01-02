@@ -35,7 +35,7 @@ export const IconAction = forwardRef<
             size="sm"
             {...props}
             aria-label={label}
-            className={cn(DENSITY_CLASS[density], "shrink-0 p-0 [&_svg]:stroke-[1.5]", className)}
+            className={cn(DENSITY_CLASS[density], "p-0 [&_svg]:stroke-[1.5]", className)}
           >
             {children}
           </Button>

@@ -138,8 +138,8 @@ export function AiSettingsPage() {
                     OpenAI 兼容网关通常需要以 /v1 结尾。点「测试连接」做最终校验。
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="min-w-0 space-y-1">
                     <Label htmlFor="ai-sdk-type">协议</Label>
                     <Select
                       {...(vm.settings.sdkType ? { value: vm.settings.sdkType } : {})}
@@ -154,7 +154,7 @@ export function AiSettingsPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1">
                     <Label htmlFor="ai-auth-type">鉴权</Label>
                     <Select
                       {...(vm.settings.authType ? { value: vm.settings.authType } : {})}

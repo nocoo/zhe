@@ -152,7 +152,7 @@ export function Description({
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          className={`flex w-full items-start justify-start overflow-hidden p-0 text-left text-sm font-normal leading-5 hover:bg-transparent ${fill ? "h-full" : ""}`}
+          className={`flex w-full shrink items-start justify-start overflow-hidden whitespace-normal p-0 text-left text-sm font-normal leading-5 hover:bg-transparent ${fill ? "h-full" : ""}`}
           aria-label="查看收藏内容"
         >
           <span className={`${DESCRIPTION_CLAMP[lines]} whitespace-pre-wrap break-words`}>

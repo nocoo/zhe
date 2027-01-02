@@ -64,7 +64,7 @@ function LinkMetaRow({
         variant="ghost"
         size="icon-sm"
         aria-label={`Copy ${buildShortUrl(siteUrl, link.slug)}`}
-        className="h-5 w-5 shrink-0 text-basalt-muted-foreground/60 hover:text-basalt-foreground"
+        className="h-5 w-5 text-basalt-muted-foreground/60 hover:text-basalt-foreground"
         onClick={(e) => {
           e.stopPropagation();
           onCopyShortUrl(link.slug);
@@ -85,7 +85,7 @@ function LinkMetaRow({
           <Button
             variant="ghost"
             size="sm"
-            className="h-5 shrink-0 gap-1 px-1 text-basalt-xs font-normal text-basalt-muted-foreground/60 hover:text-basalt-foreground"
+            className="h-5 gap-1 px-1 text-basalt-xs font-normal text-basalt-muted-foreground/60 hover:text-basalt-foreground"
             onClick={(e) => {
               e.stopPropagation();
               if (link.folderId) onNavigateToFolder(link.folderId);

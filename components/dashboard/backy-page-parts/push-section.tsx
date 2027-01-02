@@ -40,7 +40,6 @@ function ConfigForm({ vm }: { vm: BackyViewModel }) {
           placeholder="https://backy.example.com/api/webhook/..."
           value={vm.webhookUrl}
           onChange={(e) => vm.setWebhookUrl(e.target.value)}
-          className="h-9"
         />
       </div>
       <div className="space-y-1">
@@ -54,7 +53,6 @@ function ConfigForm({ vm }: { vm: BackyViewModel }) {
           placeholder="输入 API Key"
           value={vm.apiKey}
           onChange={(e) => vm.setApiKey(e.target.value)}
-          className="h-9"
         />
       </div>
       {vm.error && (
@@ -146,9 +144,9 @@ function PushResult({ result }: { result: BackyViewModel["pushResult"] }) {
               <p>
                 文件: {result.request.fileName} ({formatFileSize(result.request.fileSizeBytes)})
               </p>
-              <div className="grid grid-cols-3 gap-x-4 gap-y-1">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
                 {Object.entries(result.request.backupStats).map(([key, count]) => (
-                  <span key={key}>
+                  <span key={key} className="min-w-0">
                     {STAT_LABELS[key] ?? key}: {count}
                   </span>
                 ))}
@@ -194,11 +192,11 @@ function HistoryPanel({ vm }: { vm: BackyViewModel }) {
       </div>
       {vm.history ? (
         vm.history.recent_backups.length > 0 ? (
-          <div className="grid gap-2 sm:grid-cols-2" data-testid="backy-history">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="backy-history">
             {vm.history.recent_backups.map((entry) => (
               <div
                 key={entry.id}
-                className="space-y-1 rounded-basalt-widget bg-basalt-background p-3 text-xs"
+                className="min-w-0 space-y-1 rounded-basalt-widget bg-basalt-background p-3 text-xs"
               >
                 <div className="flex items-center justify-between">
                   <Badge tone={entry.environment === "prod" ? "success" : "warning"}>

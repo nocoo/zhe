@@ -54,7 +54,7 @@ export function EditorSplit({
 
 export function ErrorToast({ error, onClear }: { error: string; onClear: () => void }) {
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
+    <div className="fixed bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))] right-[calc(var(--basalt-space-4)+var(--basalt-safe-right))] z-50 flex items-center gap-2 rounded-basalt-widget bg-basalt-danger-solid px-4 py-2 text-basalt-danger-solid-foreground shadow-basalt-floating">
       <span className="text-sm">{error}</span>
       <Button
         variant="ghost"

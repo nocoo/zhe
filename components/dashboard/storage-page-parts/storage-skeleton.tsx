@@ -5,9 +5,9 @@ import { LayerCard } from "@nocoo/basalt";
 export function StorageSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => `sk-${i}`).map((id) => (
-          <LayerCard key={id} className="h-22 animate-pulse motion-reduce:animate-none" />
+          <LayerCard key={id} className="h-22 min-w-0 animate-pulse motion-reduce:animate-none" />
         ))}
       </div>
       <div className="space-y-3">

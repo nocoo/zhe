@@ -71,7 +71,7 @@ function FolderItemEditor({ initialName, initialIcon, onSave, onCancel }: Folder
           size="icon"
           onClick={handleConfirm}
           aria-label="确认"
-          className="size-6 shrink-0 [&_svg]:size-3.5"
+          className="size-6 [&_svg]:size-3.5"
         >
           <Check aria-hidden />
         </Button>
@@ -80,7 +80,7 @@ function FolderItemEditor({ initialName, initialIcon, onSave, onCancel }: Folder
           size="icon"
           onClick={onCancel}
           aria-label="取消"
-          className="size-6 shrink-0 [&_svg]:size-3.5"
+          className="size-6 [&_svg]:size-3.5"
         >
           <X aria-hidden />
         </Button>

@@ -72,8 +72,7 @@ function AppShellInner({
   signOutAction: () => Promise<void>;
 }) {
   const openSearch = useOpenSearch();
-  const { collapsed, setCollapsed, isMobile, mobileOpen, setMobileOpen, closeMobileSidebar } =
-    useSidebar();
+  const { collapsed, setCollapsed, mobileOpen, setMobileOpen, closeMobileSidebar } = useSidebar();
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileSheetId = useId();
   const pathname = usePathname();
@@ -92,43 +91,38 @@ function AppShellInner({
     if (locationKey) closeMobileSidebar();
   }, [locationKey, closeMobileSidebar]);
 
-  const sidebar = <Sidebar {...(user ? { user } : {})} signOutAction={signOutAction} />;
-
   return (
     <BasaltAppShell>
       <AppSkipLink>Skip to main content</AppSkipLink>
-      {!isMobile ? (
+      <div className="hidden shrink-0 md:flex">
         <BasaltSidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
-          {sidebar}
+          <Sidebar {...(user ? { user } : {})} signOutAction={signOutAction} mode="desktop" />
         </BasaltSidebarProvider>
-      ) : null}
-      {isMobile ? (
-        <SidebarDrawer
-          id={mobileSheetId}
-          open={mobileOpen}
-          onOpenChange={setMobileOpen}
-          returnFocusRef={mobileTriggerRef}
-          title="导航"
-          description="Zhe 导航链接与账户操作"
-        >
-          {sidebar}
-        </SidebarDrawer>
-      ) : null}
+      </div>
+      <SidebarDrawer
+        id={mobileSheetId}
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+        returnFocusRef={mobileTriggerRef}
+        title="导航"
+        description="Zhe 导航链接与账户操作"
+      >
+        <Sidebar {...(user ? { user } : {})} signOutAction={signOutAction} mode="drawer" />
+      </SidebarDrawer>
       <AppMain>
-        {isMobile && (
-          <EnvironmentControl className="flex items-center justify-end gap-1 px-3 pt-1" />
-        )}
+        <EnvironmentControl className="flex items-center justify-end gap-1 px-3 pt-1 md:hidden" />
         <AppHeader
           leading={
-            isMobile ? (
-              <AppHeaderMenuButton
-                ref={mobileTriggerRef}
-                label="打开导航"
-                aria-controls={mobileSheetId}
-                onClick={() => setMobileOpen(true)}
-              />
-            ) : null
+            <AppHeaderMenuButton
+              ref={mobileTriggerRef}
+              className="md:hidden"
+              label="打开导航"
+              aria-expanded={mobileOpen}
+              aria-controls={mobileSheetId}
+              onClick={() => setMobileOpen(true)}
+            />
           }
+          titleAs="span"
           breadcrumbs={breadcrumbs}
           breadcrumbsLabel="面包屑导航"
           className={cn(
@@ -138,12 +132,16 @@ function AppShellInner({
           )}
           actions={
             <>
-              {isMobile && (
-                <Button variant="ghost" size="icon" aria-label="打开搜索" onClick={openSearch}>
-                  <Search aria-hidden />
-                </Button>
-              )}
-              {!isMobile && <EnvironmentControl />}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label="打开搜索"
+                onClick={openSearch}
+              >
+                <Search aria-hidden />
+              </Button>
+              <EnvironmentControl className="hidden items-center gap-1 md:flex" />
               <ProjectLinks
                 github="nocoo/zhe"
                 hexly="zhe"
@@ -163,9 +161,7 @@ function AppShellInner({
             </>
           }
         />
-        <div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-          <ContentIsland>{children}</ContentIsland>
-        </div>
+        <ContentIsland>{children}</ContentIsland>
         <GlobalCreateAction />
       </AppMain>
     </BasaltAppShell>

@@ -65,19 +65,13 @@
 }
 
 .link-card-back {
-  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   transform: rotateY(180deg);
   background: hsl(var(--basalt-secondary));
   box-shadow: var(--basalt-shadow-modal);
   outline: 1px solid hsl(var(--basalt-border) / 0.6);
-}
-
-@supports (height: 100dvh) {
-  .link-card-back {
-    max-height: calc(100dvh - 2rem);
-  }
 }
 
 .link-card-editor:not([data-phase="editing"]) .link-card-back {
@@ -124,6 +118,9 @@
   * {
     border-color: hsl(var(--basalt-border));
   }
+  html {
+    background-color: hsl(var(--basalt-background));
+  }
   html,
   html.light,
   html[data-mode="light"] {
@@ -135,7 +132,7 @@
   }
   html,
   body {
-    height: 100%;
+    min-height: 100%;
   }
   body {
     @apply bg-basalt-background text-basalt-foreground antialiased;
@@ -158,12 +155,12 @@
 }
 
 .global-create-fab {
-  right: calc(env(safe-area-inset-right) + var(--basalt-space-layout-lg));
-  bottom: calc(env(safe-area-inset-bottom) + var(--basalt-space-layout-lg));
+  right: calc(var(--basalt-safe-right) + var(--basalt-space-layout-lg));
+  bottom: calc(var(--basalt-safe-bottom) + var(--basalt-space-layout-lg));
 }
 
 body:has([data-floating-selection]) .global-create-fab {
-  bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  bottom: calc(var(--basalt-safe-bottom) + 6rem);
 }
 
 .create-dialog[data-state="open"] {

@@ -35,7 +35,6 @@ function MigratedKeyDisplay({
         <Button
           variant="ghost"
           size="icon"
-          className="shrink-0"
           onClick={() => onCopy(apiKey)}
           aria-label="复制 API Key"
           data-testid="copy-migrated-key-btn"
@@ -45,7 +44,7 @@ function MigratedKeyDisplay({
       </div>
       <p className="text-xs text-basalt-muted-foreground">
         使用方式：
-        <code className="bg-basalt-secondary px-1 rounded">
+        <code className="rounded-basalt-xs bg-basalt-secondary px-1">
           Authorization: Bearer {apiKey.substring(0, 12)}...
         </code>
       </p>

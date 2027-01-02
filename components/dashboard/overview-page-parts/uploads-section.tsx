@@ -11,7 +11,7 @@ export function UploadsSection({ stats }: { stats: OverviewStats }) {
   return (
     <SectionRule title="图床统计" data-testid="section-uploads">
       <div className="space-y-4 md:space-y-6">
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
           <StatCard
             label="总上传数"
             value={formatClickCount(stats.totalUploads)}
@@ -28,7 +28,7 @@ export function UploadsSection({ stats }: { stats: OverviewStats }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4">
-          <LayerCard className="lg:col-span-2">
+          <LayerCard className="min-w-0 lg:col-span-2">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <Upload className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -40,7 +40,7 @@ export function UploadsSection({ stats }: { stats: OverviewStats }) {
             </LayerCard.Body>
           </LayerCard>
 
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <FileType className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />

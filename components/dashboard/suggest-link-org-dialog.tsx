@@ -421,7 +421,6 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
                         variant="outline"
                         disabled={!newTag.trim() || busy}
                         onClick={() => void createTag()}
-                        className="shrink-0"
                       >
                         创建标签
                       </Button>
@@ -464,7 +463,7 @@ export function SuggestLinkOrgDialog({ vm }: { vm: SuggestLinkOrgViewModel }) {
             </div>
           </details>
         </div>
-        <DialogFooter className="mt-0 grid shrink-0 grid-cols-3 gap-2 border-t border-basalt-border pt-4 sm:flex sm:items-center [&>button]:whitespace-nowrap [&>button]:px-3">
+        <DialogFooter className="mt-0 grid shrink-0 grid-cols-3 gap-2 border-t border-basalt-border pt-4 sm:flex sm:items-center [&>button]:px-3">
           <Button
             variant="ghost"
             size="lg"

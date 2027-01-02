@@ -34,14 +34,13 @@ function TestInputArea({ vm }: { vm: XrayViewModel }) {
                 vm.handleFetchTweet();
               }
             }}
-            className="h-9 flex-1"
+            className="min-w-0 flex-1"
           />
           <Button
             onClick={vm.handleFetchTweet}
             disabled={!vm.extractedId || vm.isFetching}
             variant="outline"
             size="md"
-            className="h-9"
           >
             {vm.isFetching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             获取

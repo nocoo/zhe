@@ -19,7 +19,7 @@ function OverviewSkeleton() {
       <div className="space-y-8 md:space-y-10">
         <SectionRule title="链接统计">
           <div className="space-y-4 md:space-y-6">
-            <div className="grid grid-cols-2 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
               <StatSkeleton />
               <StatSkeleton />
             </div>
@@ -35,14 +35,14 @@ function OverviewSkeleton() {
           </div>
         </SectionRule>
         <SectionRule title="KV 缓存">
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
             <StatSkeleton />
             <StatSkeleton />
           </div>
         </SectionRule>
         <SectionRule title="图床统计">
           <div className="space-y-4 md:space-y-6">
-            <div className="grid grid-cols-2 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
               <StatSkeleton />
               <StatSkeleton />
             </div>

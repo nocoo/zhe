@@ -119,7 +119,7 @@ function SelectionControls({
       className={cn(
         "flex min-w-0 flex-wrap items-center justify-end gap-2",
         floating &&
-          "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 justify-center rounded-basalt-card border border-basalt-border bg-basalt-popover p-2 text-basalt-popover-foreground shadow-basalt-floating",
+          "fixed bottom-[calc(var(--basalt-space-4)+var(--basalt-safe-bottom))] left-1/2 z-40 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 justify-center rounded-basalt-card border border-basalt-border bg-basalt-popover p-2 text-basalt-popover-foreground shadow-basalt-floating",
       )}
       disabled={pending}
       aria-busy={pending}

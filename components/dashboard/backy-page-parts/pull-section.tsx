@@ -19,13 +19,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   }, [value]);
 
   return (
-    <Button
-      variant="ghost"
-      size="md"
-      className="h-7 w-7 p-0"
-      onClick={handleCopy}
-      aria-label={label}
-    >
+    <Button variant="ghost" size="icon-sm" onClick={handleCopy} aria-label={label}>
       {copied ? (
         <Check className="h-3.5 w-3.5 text-basalt-success" />
       ) : (

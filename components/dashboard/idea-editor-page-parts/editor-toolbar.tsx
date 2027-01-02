@@ -64,13 +64,7 @@ export function EditorToolbar({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <Button
-          variant="outline"
-          size="icon"
-          className="shrink-0"
-          onClick={onBack}
-          aria-label="返回想法列表"
-        >
+        <Button variant="outline" size="icon" onClick={onBack} aria-label="返回想法列表">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <Input

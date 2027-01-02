@@ -11,7 +11,7 @@ export function LinksSection({ stats }: { stats: OverviewStats }) {
   return (
     <SectionRule title="链接统计" data-testid="section-links">
       <div className="space-y-4 md:space-y-6">
-        <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
           <StatCard
             label="总链接数"
             value={formatClickCount(stats.totalLinks)}
@@ -28,7 +28,7 @@ export function LinksSection({ stats }: { stats: OverviewStats }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4">
-          <LayerCard className="lg:col-span-2 flex flex-col">
+          <LayerCard className="flex min-w-0 flex-col lg:col-span-2">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -40,7 +40,7 @@ export function LinksSection({ stats }: { stats: OverviewStats }) {
             </LayerCard.Body>
           </LayerCard>
 
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <Crown className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -54,7 +54,7 @@ export function LinksSection({ stats }: { stats: OverviewStats }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <Monitor className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -66,7 +66,7 @@ export function LinksSection({ stats }: { stats: OverviewStats }) {
             </LayerCard.Body>
           </LayerCard>
 
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <Globe className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -78,7 +78,7 @@ export function LinksSection({ stats }: { stats: OverviewStats }) {
             </LayerCard.Body>
           </LayerCard>
 
-          <LayerCard>
+          <LayerCard className="min-w-0">
             <LayerCard.Header>
               <div className="flex items-center gap-2">
                 <Monitor className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
