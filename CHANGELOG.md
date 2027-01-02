@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v2.5.13] - 2027-01-02
+
+### Changed
+- Upgrade `@nocoo/basalt` to `^3.10.5` and polish mobile Safari & 6-zone compliance (`viewport-fit=cover`, light/dark `theme-color`, responsive `AppShell` with `hidden md:flex` desktop sidebar + persistent `SidebarDrawer`, direct `ContentIsland`, `AppHeader` `titleAs="span"`, Todos `<SheetBody>`, safe-area bottom bars, `grid-cols-1` + `min-w-0` grids, and redundant primitive class cleanup).
+- Bump `@ai-sdk/openai` 4.0.144 to 4.0.145, `@ai-sdk/anthropic` 4.0.128 to 4.0.129, `ai` 7.1.19 to 7.1.23, and `vite` 8.4.5 to 8.4.6.
+
+### Fixed
+- Bump `ws` 8.23.1 to 8.23.4 (security).
+
 ## [v2.5.12] - 2026-12-29
 
 ### Fixed
